@@ -218,6 +218,13 @@ const DEFAULT_DEPARTMENTS = [
   },
 ];
 
+const CANONICAL_SLUGS = new Set([
+  'stock-masters-academy',
+  'excel-skill-development-center',
+  'lili-allied-health-center',
+  'career-placement',
+]);
+
 const ensureDefaultDepartments = async () => {
   const existing = await Department.find().select('slug').lean();
   if (existing.length === 0) {
@@ -229,9 +236,10 @@ const ensureDefaultDepartments = async () => {
     return;
   }
 
-  // If the DB only holds the legacy 7 auto-seeded defaults, replace them cleanly with the 4 canonical units
-  const onlyLegacy = existing.every((d) => LEGACY_DEFAULT_SLUGS.has(d.slug));
-  if (onlyLegacy) {
+  // If none of the 4 canonical units exist yet (e.g. old auto-seeded CenterTypes are present),
+  // clean out legacy defaults and seed the 4 canonical units.
+  const hasCanonical = existing.some((d) => CANONICAL_SLUGS.has(d.slug));
+  if (!hasCanonical) {
     await Department.deleteMany({ slug: { $in: Array.from(LEGACY_DEFAULT_SLUGS) } });
     try {
       await Department.insertMany(DEFAULT_DEPARTMENTS, { ordered: false });

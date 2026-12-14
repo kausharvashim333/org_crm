@@ -312,9 +312,48 @@ function GallerySlider({ photos }) {
   );
 }
 
+const DEFAULT_HERO_UNITS = [
+  {
+    name: "Stock Master's Academy",
+    slug: 'stock-masters-academy',
+    shortLabel: "Stock Master's Academy",
+    icon: 'trending',
+    themeColor: '#7c3aed',
+    isActive: true,
+    showInHero: true,
+  },
+  {
+    name: 'Excel Skill Development Center',
+    slug: 'excel-skill-development-center',
+    shortLabel: 'Excel Skill Development Center',
+    icon: 'briefcase',
+    themeColor: '#2563eb',
+    isActive: true,
+    showInHero: true,
+  },
+  {
+    name: 'Lili Allied Health Center',
+    slug: 'lili-allied-health-center',
+    shortLabel: 'Lili Allied Health Center',
+    icon: 'heart',
+    themeColor: '#dc2626',
+    isActive: true,
+    showInHero: true,
+  },
+  {
+    name: 'Career & Placement',
+    slug: 'career-placement',
+    shortLabel: 'Career & Placement',
+    icon: 'target',
+    themeColor: '#059669',
+    isActive: true,
+    showInHero: true,
+  },
+];
+
 export default function OrgHomepage() {
   const [hp, setHp] = useState(null);
-  const [departments, setDepartments] = useState([]);
+  const [departments, setDepartments] = useState(DEFAULT_HERO_UNITS);
   const [showCounselling, setShowCounselling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeCourseTab, setActiveCourseTab] = useState(0);
@@ -335,7 +374,12 @@ export default function OrgHomepage() {
       .then(res => { setHp(res.data.homepage); setLoading(false); })
       .catch(() => setLoading(false));
     getPublicCounselling().then((res) => setShowCounselling(!!res.data?.visible)).catch(() => {});
-    getPublicDepartments().then((res) => setDepartments(res.data?.departments || [])).catch(() => {});
+    getPublicDepartments()
+      .then((res) => {
+        const list = res.data?.departments || [];
+        if (list.length > 0) setDepartments(list);
+      })
+      .catch(() => {});
   }, []);
 
   const scrollToHash = useCallback(() => {
