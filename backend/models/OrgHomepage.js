@@ -29,6 +29,7 @@ const orgHomepageSchema = new mongoose.Schema({
     noticeBoardBadge: { type: String, default: 'Live Updates' },
     showDepartmentUnits: { type: Boolean, default: true },
     departmentUnitsTitle: { type: String, default: 'Explore Units & Departments' },
+    departmentUnitsLimit: { type: Number, default: 4 },
   },
 
   verticals: {

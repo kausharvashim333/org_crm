@@ -1162,6 +1162,15 @@ export default function Departments() {
         </div>
       </div>
 
+      <div className="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-indigo-900">
+        <div>
+          <strong>Hero Section Unit Limit:</strong> Default me Hero section ke stat cards ke niche sirf <strong>4</strong> active units dikhte hain. Aap yaha <strong>+ Add New Unit</strong> se aur bhi units add kar sakte hain aur <Link to="/admin/homepage?section=hero" className="underline font-bold">Hero &amp; CTA Editor</Link> me max limit (4+) adjust kar sakte hain.
+        </div>
+        <span className="px-3 py-1 rounded-full bg-white border border-indigo-200 font-bold text-indigo-700 shrink-0 w-fit">
+          {departments.filter(d => d.isActive !== false && d.showInHero !== false).length} Hero-Enabled / {departments.length} Total
+        </span>
+      </div>
+
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600" />

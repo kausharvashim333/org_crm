@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Save, Plus, Trash2, Globe, Upload, ArrowUp, ArrowDown, Edit, FileText, Star, Pencil, Bell, ArrowRight } from 'lucide-react';
-import { uploadOrgImage, uploadOrgLogo, uploadOrgFavicon, uploadOrgPdf } from '../../api';
+import { Link } from 'react-router-dom';
+import { Save, Plus, Trash2, Globe, Upload, ArrowUp, ArrowDown, Edit, FileText, Star, Pencil, Bell, ArrowRight, Layers } from 'lucide-react';
+import { uploadOrgImage, uploadOrgLogo, uploadOrgFavicon, uploadOrgPdf, getAdminDepartments, createAdminDepartment } from '../../api';
 import { useToast } from '../../context/ToastContext';
 import { refreshOrgSettings } from '../../hooks/useOrgSettings';
 
@@ -29,11 +30,48 @@ export function HeroEditor({ homepage, onSave, onGoToNotices }) {
       noticeBoardBadge: hero.noticeBoardBadge !== undefined ? hero.noticeBoardBadge : 'Live Updates',
       showDepartmentUnits: hero.showDepartmentUnits !== false,
       departmentUnitsTitle: hero.departmentUnitsTitle !== undefined ? hero.departmentUnitsTitle : 'Explore Units & Departments',
+      departmentUnitsLimit: typeof hero.departmentUnitsLimit === 'number' ? hero.departmentUnitsLimit : 4,
     };
   });
   const [newImageUrl, setNewImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [heroUnitsList, setHeroUnitsList] = useState([]);
+  const [showQuickAddUnit, setShowQuickAddUnit] = useState(false);
+  const [quickUnitForm, setQuickUnitForm] = useState({ name: '', shortLabel: '', themeColor: '#2563eb' });
+  const [addingUnit, setAddingUnit] = useState(false);
   const { showSuccess, showError } = useToast();
+
+  const loadUnits = () => {
+    getAdminDepartments()
+      .then((res) => setHeroUnitsList(res.data?.departments || []))
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadUnits();
+  }, []);
+
+  const handleQuickAddUnit = async (e) => {
+    e.preventDefault();
+    if (!quickUnitForm.name.trim()) return;
+    setAddingUnit(true);
+    try {
+      await createAdminDepartment({
+        name: quickUnitForm.name.trim(),
+        shortLabel: quickUnitForm.shortLabel.trim() || quickUnitForm.name.trim(),
+        themeColor: quickUnitForm.themeColor || '#2563eb',
+        showInHero: true,
+      });
+      showSuccess('New unit added! Manage full details in Units & Departments.');
+      setQuickUnitForm({ name: '', shortLabel: '', themeColor: '#2563eb' });
+      setShowQuickAddUnit(false);
+      loadUnits();
+    } catch (err) {
+      showError(err.response?.data?.message || 'Failed to add unit');
+    } finally {
+      setAddingUnit(false);
+    }
+  };
 
   const handleAddImage = () => {
     if (!newImageUrl.trim()) return;
@@ -326,24 +364,129 @@ export function HeroEditor({ homepage, onSave, onGoToNotices }) {
           </label>
         </div>
         {data.showDepartmentUnits !== false && (
-          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-            <div className="flex-1">
-              <Field label="Unit Buttons Section Heading">
-                <input
-                  type="text"
-                  value={data.departmentUnitsTitle !== undefined ? data.departmentUnitsTitle : 'Explore Units & Departments'}
-                  onChange={(e) => setData({ ...data, departmentUnitsTitle: e.target.value })}
-                  className="input-field text-xs font-medium bg-white"
-                  placeholder="e.g. Explore Units & Departments"
-                />
-              </Field>
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div className="sm:col-span-6">
+                <Field label="Unit Buttons Section Heading">
+                  <input
+                    type="text"
+                    value={data.departmentUnitsTitle !== undefined ? data.departmentUnitsTitle : 'Explore Units & Departments'}
+                    onChange={(e) => setData({ ...data, departmentUnitsTitle: e.target.value })}
+                    className="input-field text-xs font-medium bg-white"
+                    placeholder="e.g. Explore Units & Departments"
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-3">
+                <Field label="Hero Units Limit (Default: 4)">
+                  <input
+                    type="number"
+                    min="1"
+                    max="12"
+                    value={data.departmentUnitsLimit === '' ? '' : (typeof data.departmentUnitsLimit === 'number' ? data.departmentUnitsLimit : 4)}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setData({ ...data, departmentUnitsLimit: v === '' ? '' : Math.max(1, Math.min(12, parseInt(v, 10) || 4)) });
+                    }}
+                    className="input-field text-xs font-bold bg-white"
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowQuickAddUnit(!showQuickAddUnit)}
+                  className="flex-1 btn-primary text-xs flex items-center justify-center gap-1 px-3 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg whitespace-nowrap font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Unit
+                </button>
+                <Link
+                  to="/admin/departments"
+                  className="btn-secondary text-xs flex items-center justify-center gap-1 px-3 py-2.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-lg whitespace-nowrap font-semibold"
+                  title="Full Department Manager"
+                >
+                  <Layers className="w-3.5 h-3.5" /> Manage
+                </Link>
+              </div>
             </div>
-            <a
-              href="/admin/departments"
-              className="btn-secondary text-xs flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-lg whitespace-nowrap font-semibold"
-            >
-              Manage Units & Departments <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+
+            {showQuickAddUnit && (
+              <form onSubmit={handleQuickAddUnit} className="bg-white p-3 rounded-xl border border-blue-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end shadow-2xs">
+                <div className="sm:col-span-5">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Unit / Department Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={quickUnitForm.name}
+                    onChange={(e) => setQuickUnitForm({ ...quickUnitForm, name: e.target.value })}
+                    placeholder="e.g. Digital Marketing Wing"
+                    className="input-field text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Button Label (Optional)</label>
+                  <input
+                    type="text"
+                    value={quickUnitForm.shortLabel}
+                    onChange={(e) => setQuickUnitForm({ ...quickUnitForm, shortLabel: e.target.value })}
+                    placeholder="Short button text"
+                    className="input-field text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-1">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Color</label>
+                  <input
+                    type="color"
+                    value={quickUnitForm.themeColor}
+                    onChange={(e) => setQuickUnitForm({ ...quickUnitForm, themeColor: e.target.value })}
+                    className="w-full h-9 rounded border border-slate-200 cursor-pointer"
+                  />
+                </div>
+                <div className="sm:col-span-2 flex gap-1">
+                  <button
+                    type="submit"
+                    disabled={addingUnit}
+                    className="flex-1 btn-primary text-xs py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold"
+                  >
+                    {addingUnit ? '...' : 'Create'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {heroUnitsList.length > 0 && (
+              <div className="bg-white/90 p-3 rounded-xl border border-blue-100 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                  <span>
+                    Active Hero Units ({Math.min(heroUnitsList.filter(u => u.isActive !== false && u.showInHero !== false).length, typeof data.departmentUnitsLimit === 'number' ? data.departmentUnitsLimit : 4)} shown of {heroUnitsList.length} total units)
+                  </span>
+                  <Link to="/admin/departments" className="text-blue-600 hover:underline font-bold inline-flex items-center gap-1">
+                    Open Department Manager <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {heroUnitsList.map((u, idx) => {
+                    const limit = typeof data.departmentUnitsLimit === 'number' ? data.departmentUnitsLimit : 4;
+                    const activeHeroUnits = heroUnitsList.filter(x => x.isActive !== false && x.showInHero !== false);
+                    const isShownInHero = u.isActive !== false && u.showInHero !== false && activeHeroUnits.findIndex(x => x._id === u._id) < limit;
+                    return (
+                      <span
+                        key={u._id || idx}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                          isShownInHero
+                            ? 'bg-blue-50 border-blue-200 text-blue-800'
+                            : 'bg-slate-50 border-slate-200 text-slate-400'
+                        }`}
+                      >
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: u.themeColor || '#2563eb' }} />
+                        {u.shortLabel || u.name}
+                        {!isShownInHero && <span className="text-[9px] uppercase">(Hidden/Over limit)</span>}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -355,6 +498,7 @@ export function HeroEditor({ homepage, onSave, onGoToNotices }) {
           headingFontSize: typeof cleanData.headingFontSize === 'number' ? cleanData.headingFontSize : 48,
           subheadingFontSize: typeof cleanData.subheadingFontSize === 'number' ? cleanData.subheadingFontSize : 14,
           descriptionFontSize: typeof cleanData.descriptionFontSize === 'number' ? cleanData.descriptionFontSize : 16,
+          departmentUnitsLimit: typeof cleanData.departmentUnitsLimit === 'number' ? cleanData.departmentUnitsLimit : 4,
         });
       }} className="btn-primary flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2"><Save className="w-4 h-4" /> Save</button>
     </div>

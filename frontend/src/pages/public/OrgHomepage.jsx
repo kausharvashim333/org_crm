@@ -683,7 +683,12 @@ export default function OrgHomepage() {
 
                   {/* Unit-wise Department Quick Navigation Buttons */}
                   {hp.hero?.showDepartmentUnits !== false && (() => {
-                    const heroUnits = departments.filter(d => d.isActive !== false && d.showInHero !== false);
+                    const heroLimit = typeof hp.hero?.departmentUnitsLimit === 'number' && hp.hero.departmentUnitsLimit > 0
+                      ? hp.hero.departmentUnitsLimit
+                      : 4;
+                    const heroUnits = departments
+                      .filter(d => d.isActive !== false && d.showInHero !== false)
+                      .slice(0, heroLimit);
                     if (heroUnits.length === 0) return null;
                     return (
                       <Reveal delay={500} className="w-full">
