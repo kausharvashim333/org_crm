@@ -1,6 +1,5 @@
 const express = require('express');
 const Department = require('../models/Department');
-const CenterType = require('../models/CenterType');
 const Course = require('../models/Course');
 const Partner = require('../models/Partner');
 const { protect, superAdminOnly } = require('../middleware/auth');
@@ -14,384 +13,231 @@ const makeSlug = (text = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
+const LEGACY_DEFAULT_SLUGS = new Set([
+  'computer-it-training',
+  'paramedical-training',
+  'health-yoga-training',
+  'skill-development-projects',
+  'stock-market-finance',
+  'ug-pg-courses',
+  'competitive-coaching',
+]);
+
 const DEFAULT_DEPARTMENTS = [
   {
-    name: 'Computer & IT Training',
-    slug: 'computer-it-training',
-    shortLabel: 'Computer & IT',
-    code: 'UNIT-IT',
-    centerTypeMatch: 'Computer & IT Training',
-    icon: 'monitor',
-    themeColor: '#2563eb',
-    order: 1,
-    hero: {
-      badge: 'IT & Software Unit',
-      heading: 'Computer & IT Training Department',
-      subheading: 'Software Development • Tally Prime GST • Office Automation • AI & Data Skills',
-      description: 'Industry-aligned computer education, modern practical labs, coding bootcamps, and government-recognized IT certifications.',
-      ctaPrimaryText: 'Apply for IT Admission',
-      ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'Browse IT Courses',
-      ctaSecondaryLink: '/courses',
-    },
-    stats: [
-      { label: 'IT Modules', value: '25+', icon: 'monitor' },
-      { label: 'Practical Labs', value: '100%', icon: 'zap' },
-      { label: 'Placement Support', value: '85%', icon: 'briefcase' },
-      { label: 'Certified Alumni', value: '5,000+', icon: 'users' },
-    ],
-    about: {
-      title: 'About Computer & IT Unit',
-      description: 'Our Computer & IT department equips students with practical digital literacy, financial accounting software, full-stack web development, and modern programming skills.',
-      mission: 'Bridge the digital divide with job-ready IT training across urban and rural centers.',
-      vision: 'Build skilled technology professionals and self-reliant digital entrepreneurs.',
-      highlights: [
-        { icon: 'monitor', title: 'Hands-On Lab Practice', description: 'Dedicated 1:1 computer lab sessions for every enrolled student.' },
-        { icon: 'award', title: 'ISO & Govt Aligned', description: 'Verifiable certificates accepted for office and technical roles.' },
-        { icon: 'briefcase', title: 'Career & Freelance Prep', description: 'Live project portfolios, resume guidance, and placement drives.' },
-      ],
-    },
-    services: [
-      {
-        title: 'Diploma & Office Automation (DCA / ADCA)',
-        duration: '6 - 12 Months',
-        description: 'Complete computer fundamentals, MS Office, internet productivity, and desktop publishing.',
-        topics: ['Computer Fundamentals', 'MS Word & Excel', 'PowerPoint', 'Internet & Email', 'Tally Prime'],
-      },
-      {
-        title: 'Software & Web Development',
-        duration: '4 - 12 Months',
-        description: 'Modern programming, responsive websites, database design, and full-stack projects.',
-        topics: ['HTML/CSS/JS', 'React & Node.js', 'Python Programming', 'SQL Databases'],
-      },
-    ],
-  },
-  {
-    name: 'Paramedical Training',
-    slug: 'paramedical-training',
-    shortLabel: 'Paramedical',
-    code: 'UNIT-MED',
-    centerTypeMatch: 'Paramedical Training',
-    icon: 'heart',
-    themeColor: '#dc2626',
-    order: 2,
-    hero: {
-      badge: 'Healthcare & Clinical Unit',
-      heading: 'Paramedical & Allied Health Department',
-      subheading: 'Medical Lab Tech • Nursing Care • Diagnostic Support • Emergency First Aid',
-      description: 'Practical healthcare and diagnostic training preparing compassionate allied health professionals for hospitals, clinics, and diagnostic labs.',
-      ctaPrimaryText: 'Apply for Paramedical',
-      ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'Explore Healthcare Courses',
-      ctaSecondaryLink: '/courses',
-    },
-    stats: [
-      { label: 'Clinical Programs', value: '15+', icon: 'heart' },
-      { label: 'Lab Practicals', value: '100%', icon: 'shield' },
-      { label: 'Hospital Tie-Ups', value: '40+', icon: 'building' },
-      { label: 'Healthcare Alumni', value: '3,000+', icon: 'users' },
-    ],
-    about: {
-      title: 'About Paramedical Department',
-      description: 'Dedicated to building competent paramedical technicians and patient-care assistants through structured classroom theory and clinical lab demonstrations.',
-      mission: 'Strengthen community healthcare with well-trained diagnostic and patient-care staff.',
-      vision: 'Set high standards in allied health education and ethical clinical practice.',
-      highlights: [
-        { icon: 'heart', title: 'Clinical Diagnostics Lab', description: 'Training on microscopes, centrifuges, hematology, and pathology procedures.' },
-        { icon: 'users', title: 'Medical Faculty', description: 'Guided by experienced healthcare educators and practitioners.' },
-        { icon: 'award', title: 'Recognized Certification', description: 'Structured syllabus aligned with national healthcare skill standards.' },
-      ],
-    },
-    services: [
-      {
-        title: 'Medical Laboratory Technology (DMLT / CMLT)',
-        duration: '1 - 2 Years',
-        description: 'Hands-on diagnostic pathology, biochemistry, microbiology, and sample testing workflows.',
-        topics: ['Anatomy & Physiology', 'Hematology', 'Clinical Biochemistry', 'Pathology Lab'],
-      },
-      {
-        title: 'Nursing & Patient Care Assistance',
-        duration: '6 - 12 Months',
-        description: 'Essential bedside nursing care, vital monitoring, and hospital ward assistance.',
-        topics: ['Patient Care', 'First Aid & Trauma', 'Hospital Hygiene', 'Pharmacology Basics'],
-      },
-    ],
-  },
-  {
-    name: 'Health & Yoga Training',
-    slug: 'health-yoga-training',
-    shortLabel: 'Health & Yoga',
-    code: 'UNIT-YOGA',
-    centerTypeMatch: 'Health & Yoga Training',
-    icon: 'sparkles',
-    themeColor: '#059669',
-    order: 3,
-    hero: {
-      badge: 'Wellness & Yoga Unit',
-      heading: 'Health, Yoga & Naturopathy Department',
-      subheading: 'Yoga Teacher Training • Pranayama • Naturopathy • Holistic Wellness',
-      description: 'Authentic yoga science, therapeutic asanas, mindfulness, and holistic lifestyle training for aspiring wellness instructors and therapists.',
-      ctaPrimaryText: 'Join Yoga Program',
-      ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'Explore Yoga Courses',
-      ctaSecondaryLink: '/courses',
-    },
-    stats: [
-      { label: 'Wellness Tracks', value: '10+', icon: 'sparkles' },
-      { label: 'Daily Practice', value: 'Live', icon: 'zap' },
-      { label: 'Certified Coaches', value: '1,200+', icon: 'users' },
-      { label: 'Holistic Focus', value: '100%', icon: 'heart' },
-    ],
-    about: {
-      title: 'About Health & Yoga Unit',
-      description: 'Combining traditional yogic wisdom with modern anatomy and wellness coaching to prepare certified yoga trainers and naturopathy guides.',
-      mission: 'Promote preventive health and mental wellbeing through certified yoga educators.',
-      vision: 'Create community wellness leaders across schools, studios, and healthcare centers.',
-      highlights: [
-        { icon: 'sparkles', title: 'Asana & Pranayama Mastery', description: 'Structured posture alignment, breathing science, and meditation methods.' },
-        { icon: 'heart', title: 'Therapeutic Yoga', description: 'Tailored routines for lifestyle disorders, posture, and stress relief.' },
-        { icon: 'award', title: 'Instructor Certification', description: 'Teaching methodology to lead group classes and personal coaching.' },
-      ],
-    },
-    services: [
-      {
-        title: 'Yoga Teacher & Wellness Certification',
-        duration: '3 - 12 Months',
-        description: 'Comprehensive training in yoga philosophy, anatomy, asanas, and class instruction.',
-        topics: ['Hatha & Ashtanga Basics', 'Pranayama & Dhyana', 'Yogic Anatomy', 'Diet & Naturopathy'],
-      },
-    ],
-  },
-  {
-    name: 'Skill Development Projects',
-    slug: 'skill-development-projects',
-    shortLabel: 'Skill Projects',
-    code: 'UNIT-SKILL',
-    centerTypeMatch: 'Skill Development Projects',
-    icon: 'briefcase',
-    themeColor: '#d97706',
-    order: 4,
-    hero: {
-      badge: 'Vocational & Govt Projects Unit',
-      heading: 'Skill Development Projects Department',
-      subheading: 'NSDC & Skill India Aligned • Vocational Trades • Self-Employment Training',
-      description: 'Empowering youth and women with practical vocational trades, entrepreneurship support, and government-aligned skill certification projects.',
-      ctaPrimaryText: 'Apply for Skill Training',
-      ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'Explore Skill Programs',
-      ctaSecondaryLink: '/courses',
-    },
-    stats: [
-      { label: 'Vocational Trades', value: '18+', icon: 'briefcase' },
-      { label: 'Partner Centers', value: '50+', icon: 'building' },
-      { label: 'Job Fairs', value: 'Regular', icon: 'target' },
-      { label: 'Trained Youth', value: '8,000+', icon: 'users' },
-    ],
-    about: {
-      title: 'About Skill Development Unit',
-      description: 'Focused on execution of vocational skill projects, technical trade workshops, and livelihood programs across partner training centers.',
-      mission: 'Enable sustainable livelihoods through practical, demand-driven trade skills.',
-      vision: 'Support Atmanirbhar skilled workforce development nationwide.',
-      highlights: [
-        { icon: 'briefcase', title: 'Trade Workshops', description: 'Practical hands-on equipment training for real workplace readiness.' },
-        { icon: 'target', title: 'Entrepreneurship Guidance', description: 'Support for starting micro-enterprises and self-employment units.' },
-        { icon: 'building', title: 'Pan-India Execution', description: 'Delivered seamlessly through verified training partner centers.' },
-      ],
-    },
-    services: [
-      {
-        title: 'Technical & Vocational Trade Programs',
-        duration: '3 - 6 Months',
-        description: 'Hands-on vocational certifications across electrical, fashion, retail, and service trades.',
-        topics: ['Practical Trade Skills', 'Workplace Safety', 'Soft Skills', 'Entrepreneurship'],
-      },
-    ],
-  },
-  {
-    name: 'Stock Market & Finance',
-    slug: 'stock-market-finance',
-    shortLabel: 'Stock Market',
-    code: 'UNIT-FIN',
+    name: "Stock Master's Academy",
+    slug: 'stock-masters-academy',
+    shortLabel: "Stock Master's Academy",
+    code: 'UNIT-SMA',
     centerTypeMatch: 'Stock Market & Finance',
     icon: 'trending',
     themeColor: '#7c3aed',
-    order: 5,
+    order: 1,
     hero: {
-      badge: 'Financial Literacy & Markets Unit',
-      heading: 'Stock Market & Finance Department',
-      subheading: 'Technical Analysis • Fundamental Research • Risk Management • Financial Literacy',
-      description: 'Structured financial market education covering equity analysis, charting tools, derivatives concepts, and disciplined risk management.',
-      ctaPrimaryText: 'Enroll in Finance',
+      badge: 'Financial Markets & Trading Unit',
+      heading: "Stock Master's Academy",
+      subheading: 'Technical Analysis • Fundamental Research • Price Action • Risk Management',
+      description: 'Structured capital market education covering equity analysis, charting tools, derivatives concepts, and disciplined risk management.',
+      ctaPrimaryText: 'Apply for Admission',
       ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'Explore Finance Courses',
+      ctaSecondaryText: 'Explore Courses',
       ctaSecondaryLink: '/courses',
     },
     stats: [
-      { label: 'Market Modules', value: '8+', icon: 'trending' },
-      { label: 'Live Chart Labs', value: 'Weekly', icon: 'monitor' },
-      { label: 'Risk Focus', value: '100%', icon: 'shield' },
+      { label: 'Market Modules', value: '10+', icon: 'trending' },
+      { label: 'Charting Labs', value: 'Live', icon: 'monitor' },
+      { label: 'Risk Discipline', value: '100%', icon: 'shield' },
       { label: 'Learners Trained', value: '2,500+', icon: 'users' },
     ],
     about: {
-      title: 'About Stock Market & Finance Unit',
-      description: 'Provides purely educational training in capital markets, price-action charting, balance sheet reading, and disciplined portfolio literacy.',
-      mission: 'Promote informed, risk-aware financial education without misleading promises.',
-      vision: 'Empower learners with analytical clarity in equity and financial domains.',
+      title: "About Stock Master's Academy",
+      description: 'Provides educational training in stock markets, candlestick charting, financial statement reading, and disciplined portfolio literacy.',
+      mission: 'Promote informed, risk-aware financial literacy without misleading promises.',
+      vision: 'Empower learners with analytical clarity across equity and financial domains.',
       highlights: [
-        { icon: 'trending', title: 'Charting & Price Action', description: 'Step-by-step candlestick, trend, and indicator education.' },
-        { icon: 'shield', title: 'Risk & Capital Discipline', description: 'Emphasis on position sizing, psychology, and SEBI educational compliance.' },
-        { icon: 'book', title: 'Accounting & Taxation Link', description: 'Integrated foundation in financial statements and taxation.' },
+        { icon: 'trending', title: 'Charting & Price Action', description: 'Step-by-step technical analysis, trend structure, and indicator education.' },
+        { icon: 'shield', title: 'Risk & Capital Discipline', description: 'Focus on position sizing, psychology, and SEBI educational compliance.' },
+        { icon: 'book', title: 'Fundamental Valuation', description: 'Practical foundation in company financials and market mechanics.' },
       ],
     },
     services: [
       {
-        title: 'Capital Markets & Technical Analysis',
+        title: 'Stock Market & Technical Analysis',
         duration: '2 - 6 Months',
-        description: 'Educational modules on equity markets, technical charts, and fundamental valuation.',
+        description: 'Educational modules on equity markets, technical charts, and fundamental research.',
         topics: ['Market Mechanics', 'Candlestick Patterns', 'Financial Statements', 'Risk Management'],
       },
     ],
   },
   {
-    name: 'UG & PG Courses',
-    slug: 'ug-pg-courses',
-    shortLabel: 'UG & PG',
-    code: 'UNIT-ACAD',
-    centerTypeMatch: 'UG & PG Courses',
-    icon: 'graduation',
-    themeColor: '#0891b2',
-    order: 6,
+    name: 'Excel Skill Development Center',
+    slug: 'excel-skill-development-center',
+    shortLabel: 'Excel Skill Development Center',
+    code: 'UNIT-ESDC',
+    centerTypeMatch: 'Skill Development Projects',
+    icon: 'briefcase',
+    themeColor: '#2563eb',
+    order: 2,
     hero: {
-      badge: 'Higher Education Unit',
-      heading: 'UG & PG Academic Guidance Department',
-      subheading: 'Degree Counselling • Academic Support • Career Pathways • Exam Preparation',
-      description: 'Comprehensive academic counseling and structured support for undergraduate and postgraduate degree learners across multiple streams.',
-      ctaPrimaryText: 'Apply for Guidance',
+      badge: 'IT & Vocational Skill Unit',
+      heading: 'Excel Skill Development Center',
+      subheading: 'Computer & IT • Tally Prime GST • Vocational Trades • Govt Skill Programs',
+      description: 'Industry-aligned computer education, modern practical labs, vocational skill trades, and job-ready certification programs.',
+      ctaPrimaryText: 'Apply for Skill Training',
       ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'View Programs',
+      ctaSecondaryText: 'Explore Skill Courses',
       ctaSecondaryLink: '/courses',
     },
     stats: [
-      { label: 'Academic Streams', value: '12+', icon: 'book' },
-      { label: 'Study Support', value: 'Dedicated', icon: 'users' },
-      { label: 'Mentorship', value: '1-on-1', icon: 'compass' },
-      { label: 'Guided Learners', value: '4,000+', icon: 'award' },
+      { label: 'Skill Programs', value: '25+', icon: 'briefcase' },
+      { label: 'Practical Labs', value: '100%', icon: 'monitor' },
+      { label: 'Partner Centers', value: '50+', icon: 'building' },
+      { label: 'Certified Youth', value: '8,000+', icon: 'users' },
     ],
     about: {
-      title: 'About UG & PG Academic Unit',
-      description: 'Helping students choose the right higher-education degree paths with clear subject guidance, assignment mentoring, and career planning.',
-      mission: 'Make higher education accessible and well-guided for working and regular students.',
-      vision: 'Support academic completion alongside practical job-ready skill development.',
+      title: 'About Excel Skill Development Center',
+      description: 'Equips students and youth with practical digital literacy, Tally & accounting, software tools, and vocational trade skills for employment and self-reliance.',
+      mission: 'Enable sustainable livelihoods through practical, demand-driven skill education.',
+      vision: 'Build a skilled, job-ready workforce across every community.',
       highlights: [
-        { icon: 'book', title: 'Stream Counselling', description: 'Guidance across Arts, Commerce, Science, Management, and Computer streams.' },
-        { icon: 'compass', title: 'Academic Mentorship', description: 'Structured study plans and exam readiness support.' },
+        { icon: 'monitor', title: 'Hands-On Lab Practice', description: 'Dedicated practical lab sessions and real-world project workflows.' },
+        { icon: 'award', title: 'Govt & ISO Aligned', description: 'Verifiable certifications recognized for jobs and entrepreneurship.' },
+        { icon: 'building', title: 'Pan-India Centers', description: 'Delivered seamlessly through verified training partner centers.' },
       ],
     },
     services: [
       {
-        title: 'UG & PG Academic Support',
-        duration: '1 - 3 Years',
-        description: 'Stream guidance, syllabus planning, and skill add-ons for degree students.',
-        topics: ['Stream Selection', 'Exam Preparation', 'Skill Add-ons', 'Career Counselling'],
+        title: 'Computer Applications & Office Automation',
+        duration: '3 - 12 Months',
+        description: 'DCA, ADCA, MS Office, Tally Prime with GST, and web/software foundations.',
+        topics: ['MS Office & Excel', 'Tally Prime GST', 'Web & IT Basics', 'Practical Labs'],
+      },
+      {
+        title: 'Vocational & Entrepreneurship Trades',
+        duration: '3 - 6 Months',
+        description: 'Practical trade workshops designed for workplace readiness and micro-enterprise setup.',
+        topics: ['Trade Workshops', 'Workplace Safety', 'Soft Skills', 'Self-Employment'],
       },
     ],
   },
   {
-    name: 'Competitive Coaching',
-    slug: 'competitive-coaching',
-    shortLabel: 'Competitive',
-    code: 'UNIT-EXAM',
-    centerTypeMatch: 'Competitive Coaching',
-    icon: 'award',
-    themeColor: '#e11d48',
-    order: 7,
+    name: 'Lili Allied Health Center',
+    slug: 'lili-allied-health-center',
+    shortLabel: 'Lili Allied Health Center',
+    code: 'UNIT-LAHC',
+    centerTypeMatch: 'Paramedical Training',
+    icon: 'heart',
+    themeColor: '#dc2626',
+    order: 3,
     hero: {
-      badge: 'Exam Prep Unit',
-      heading: 'Competitive Exam Coaching Department',
-      subheading: 'SSC • Banking • Railways • State Govt Exams • Mock Tests & Mentorship',
-      description: 'Focused coaching batches, quantitative aptitude drills, reasoning mastery, and regular mock test series for government and competitive exams.',
-      ctaPrimaryText: 'Join Coaching Batch',
+      badge: 'Allied Health & Paramedical Unit',
+      heading: 'Lili Allied Health Center',
+      subheading: 'Paramedical Sciences • Medical Lab Tech • Nursing Assistance • Health & Wellness',
+      description: 'Practical healthcare, diagnostic lab, and allied health training preparing compassionate professionals for hospitals, clinics, and wellness centers.',
+      ctaPrimaryText: 'Apply for Allied Health',
       ctaPrimaryLink: '/admission',
-      ctaSecondaryText: 'Explore Batches',
+      ctaSecondaryText: 'Explore Health Courses',
       ctaSecondaryLink: '/courses',
     },
     stats: [
-      { label: 'Mock Tests', value: '100+', icon: 'award' },
-      { label: 'Daily Practice', value: 'Live', icon: 'zap' },
-      { label: 'Expert Mentors', value: '20+', icon: 'users' },
-      { label: 'Selection Focus', value: 'High', icon: 'target' },
+      { label: 'Health Programs', value: '15+', icon: 'heart' },
+      { label: 'Lab Practicals', value: '100%', icon: 'shield' },
+      { label: 'Clinical Tie-Ups', value: '40+', icon: 'building' },
+      { label: 'Health Alumni', value: '3,000+', icon: 'users' },
     ],
     about: {
-      title: 'About Competitive Coaching Unit',
-      description: 'Structured test preparation designed to build speed, accuracy, and conceptual clarity for state and central competitive examinations.',
-      mission: 'Provide affordable, high-discipline exam coaching with regular performance analytics.',
-      vision: 'Empower aspirants from every town to succeed in competitive examinations.',
+      title: 'About Lili Allied Health Center',
+      description: 'Dedicated to building competent paramedical technicians, nursing care assistants, and wellness practitioners through structured theory and clinical lab practice.',
+      mission: 'Strengthen community healthcare with well-trained allied health personnel.',
+      vision: 'Set high standards in allied health education and ethical clinical support.',
       highlights: [
-        { icon: 'target', title: 'Weekly Mock Series', description: 'Timed tests with detailed error review and rank tracking.' },
-        { icon: 'book', title: 'Updated Study Material', description: 'Topic-wise notes covering Quant, Reasoning, English, and GS.' },
+        { icon: 'heart', title: 'Clinical Diagnostics Lab', description: 'Training on microscopes, centrifuges, hematology, and pathology workflows.' },
+        { icon: 'users', title: 'Experienced Faculty', description: 'Guided by qualified healthcare educators and clinical mentors.' },
+        { icon: 'award', title: 'Structured Certification', description: 'Curriculum aligned with allied healthcare and wellness standards.' },
       ],
     },
     services: [
       {
-        title: 'Foundation & Target Exam Batches',
+        title: 'Medical Laboratory & Diagnostic Technology',
+        duration: '1 - 2 Years',
+        description: 'Hands-on pathology, biochemistry, microbiology, and diagnostic testing procedures.',
+        topics: ['Anatomy & Physiology', 'Hematology', 'Clinical Biochemistry', 'Pathology Lab'],
+      },
+      {
+        title: 'Patient Care & Holistic Health',
         duration: '6 - 12 Months',
-        description: 'Complete syllabus coverage with doubt-clearing sessions and test series.',
-        topics: ['Quantitative Aptitude', 'Logical Reasoning', 'General Awareness', 'Current Affairs'],
+        description: 'Bedside patient assistance, emergency first aid, and preventive wellness training.',
+        topics: ['Patient Care', 'First Aid & Emergency', 'Hospital Hygiene', 'Preventive Wellness'],
+      },
+    ],
+  },
+  {
+    name: 'Career & Placement',
+    slug: 'career-placement',
+    shortLabel: 'Career & Placement',
+    code: 'UNIT-CP',
+    centerTypeMatch: 'Career & Placement',
+    icon: 'target',
+    themeColor: '#059669',
+    order: 4,
+    hero: {
+      badge: 'Placement & Career Guidance Unit',
+      heading: 'Career & Placement Cell',
+      subheading: 'Job Drives • Interview Preparation • Resume Building • Corporate Tie-Ups',
+      description: 'Dedicated career mentorship, employer tie-ups, campus placement drives, and internship support connecting trained graduates with hiring organizations.',
+      ctaPrimaryText: 'Register for Placement',
+      ctaPrimaryLink: '/admission',
+      ctaSecondaryText: 'Explore Opportunities',
+      ctaSecondaryLink: '/courses',
+    },
+    stats: [
+      { label: 'Hiring Partners', value: '200+', icon: 'building' },
+      { label: 'Placement Drives', value: 'Regular', icon: 'target' },
+      { label: 'Interview Prep', value: '1-on-1', icon: 'users' },
+      { label: 'Career Support', value: '100%', icon: 'award' },
+    ],
+    about: {
+      title: 'About Career & Placement Unit',
+      description: 'Bridges the gap between classroom training and real employment through mock interviews, soft-skill grooming, corporate referrals, and job fairs.',
+      mission: 'Help every skilled learner transition confidently into meaningful employment or entrepreneurship.',
+      vision: 'Be the most trusted placement and career acceleration network for vocational graduates.',
+      highlights: [
+        { icon: 'target', title: 'Campus Job Fairs', description: 'Regular recruitment drives with regional and national employers.' },
+        { icon: 'users', title: 'Interview & Resume Clinic', description: 'Personalized mock interviews, CV review, and workplace readiness.' },
+        { icon: 'briefcase', title: 'Internship Pathways', description: 'Practical on-the-job exposure across IT, healthcare, finance, and services.' },
+      ],
+    },
+    services: [
+      {
+        title: 'Placement Readiness & Corporate Connect',
+        duration: 'Ongoing Support',
+        description: 'End-to-end interview coaching, employer matching, and career counselling.',
+        topics: ['Resume Building', 'Mock Interviews', 'Communication Skills', 'Employer Referrals'],
       },
     ],
   },
 ];
 
 const ensureDefaultDepartments = async () => {
-  const count = await Department.countDocuments();
-  if (count > 0) return;
-
-  const existingCenterTypes = await CenterType.find({ isActive: true }).sort({ order: 1, name: 1 }).lean();
-  const docsToInsert = [...DEFAULT_DEPARTMENTS];
-
-  if (existingCenterTypes.length > 0) {
-    existingCenterTypes.forEach((ct, idx) => {
-      const already = docsToInsert.some(
-        d => d.name.toLowerCase() === ct.name.toLowerCase() || d.centerTypeMatch.toLowerCase() === ct.name.toLowerCase()
-      );
-      if (!already) {
-        const slug = ct.slug || makeSlug(ct.name);
-        docsToInsert.push({
-          name: ct.name,
-          slug,
-          shortLabel: ct.name.split('&')[0].trim().slice(0, 18) || ct.name,
-          code: `UNIT-${docsToInsert.length + 1}`,
-          centerTypeMatch: ct.name,
-          icon: 'building',
-          themeColor: ct.color || '#2563eb',
-          order: ct.order || docsToInsert.length + idx + 1,
-          hero: {
-            badge: 'Organization Unit',
-            heading: `${ct.name} Department`,
-            subheading: ct.description || 'Specialized Training & Academic Management Unit',
-            description: ct.description || `Explore courses, programs, notices, and services offered under ${ct.name}.`,
-            ctaPrimaryText: 'Apply for Admission',
-            ctaPrimaryLink: '/admission',
-            ctaSecondaryText: 'Explore Courses',
-            ctaSecondaryLink: '/courses',
-          },
-          stats: [
-            { label: 'Programs', value: '10+', icon: 'book' },
-            { label: 'Training Mode', value: 'Practical', icon: 'monitor' },
-          ],
-          about: {
-            title: `About ${ct.name}`,
-            description: ct.description || `Dedicated organizational unit managing ${ct.name} programs, training quality, and student outcomes.`,
-          },
-        });
-      }
-    });
+  const existing = await Department.find().select('slug').lean();
+  if (existing.length === 0) {
+    try {
+      await Department.insertMany(DEFAULT_DEPARTMENTS, { ordered: false });
+    } catch (e) {
+      // Ignore duplicate key races on startup
+    }
+    return;
   }
 
-  try {
-    await Department.insertMany(docsToInsert, { ordered: false });
-  } catch (e) {
-    // Ignore duplicate key races on startup
+  // If the DB only holds the legacy 7 auto-seeded defaults, replace them cleanly with the 4 canonical units
+  const onlyLegacy = existing.every((d) => LEGACY_DEFAULT_SLUGS.has(d.slug));
+  if (onlyLegacy) {
+    await Department.deleteMany({ slug: { $in: Array.from(LEGACY_DEFAULT_SLUGS) } });
+    try {
+      await Department.insertMany(DEFAULT_DEPARTMENTS, { ordered: false });
+    } catch (e) {
+      // Ignore duplicate key races
+    }
   }
 };
 
