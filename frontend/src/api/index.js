@@ -340,3 +340,13 @@ export const getAdminCourseStudents = (courseId) => API.get(`/trainer/admin/cour
 export const enrollStudentsToBatch = (batchId, studentIds) => API.post(`/trainer/admin/batches/${batchId}/enroll-students`, { studentIds });
 export const removeStudentFromBatch = (batchId, studentId) => API.post(`/trainer/admin/batches/${batchId}/remove-student`, { studentId });
 
+// Departments / Organization Units APIs
+export const getPublicDepartments = () => API.get('/departments/public');
+export const getPublicDepartmentBySlug = (slug) => API.get(`/departments/public/${slug}`);
+export const getAdminDepartments = () => API.get('/departments');
+export const getAdminDepartmentById = (id) => API.get(`/departments/${id}`);
+export const createAdminDepartment = (data) => API.post('/departments', data);
+export const updateAdminDepartment = (id, data) => API.put(`/departments/${id}`, data);
+export const deleteAdminDepartment = (id) => API.delete(`/departments/${id}`);
+
+

@@ -27,6 +27,8 @@ const orgHomepageSchema = new mongoose.Schema({
     showNoticeBoard: { type: Boolean, default: true },
     noticeBoardTitle: { type: String, default: 'Live notifications & circulars' },
     noticeBoardBadge: { type: String, default: 'Live Updates' },
+    showDepartmentUnits: { type: Boolean, default: true },
+    departmentUnitsTitle: { type: String, default: 'Explore Units & Departments' },
   },
 
   verticals: {

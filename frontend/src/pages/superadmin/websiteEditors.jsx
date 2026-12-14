@@ -27,6 +27,8 @@ export function HeroEditor({ homepage, onSave, onGoToNotices }) {
       showNoticeBoard: hero.showNoticeBoard !== false,
       noticeBoardTitle: hero.noticeBoardTitle !== undefined ? hero.noticeBoardTitle : 'Live notifications & circulars',
       noticeBoardBadge: hero.noticeBoardBadge !== undefined ? hero.noticeBoardBadge : 'Live Updates',
+      showDepartmentUnits: hero.showDepartmentUnits !== false,
+      departmentUnitsTitle: hero.departmentUnitsTitle !== undefined ? hero.departmentUnitsTitle : 'Explore Units & Departments',
     };
   });
   const [newImageUrl, setNewImageUrl] = useState('');
@@ -303,6 +305,47 @@ export function HeroEditor({ homepage, onSave, onGoToNotices }) {
             </button>
           )}
         </div>
+      </div>
+
+      {/* Hero Unit / Department Quick Buttons Config */}
+      <div className="border border-blue-100 bg-blue-50/40 p-4 rounded-xl space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h4 className="font-bold text-sm text-slate-800">Hero Unit / Department Buttons (Below Stat Cards)</h4>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Display quick unit-wise buttons below the hero stat cards linking to each department homepage.
+            </p>
+          </div>
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs w-fit shrink-0">
+            <input
+              type="checkbox"
+              checked={data.showDepartmentUnits !== false}
+              onChange={(e) => setData({ ...data, showDepartmentUnits: e.target.checked })}
+            />
+            Show Unit Buttons
+          </label>
+        </div>
+        {data.showDepartmentUnits !== false && (
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div className="flex-1">
+              <Field label="Unit Buttons Section Heading">
+                <input
+                  type="text"
+                  value={data.departmentUnitsTitle !== undefined ? data.departmentUnitsTitle : 'Explore Units & Departments'}
+                  onChange={(e) => setData({ ...data, departmentUnitsTitle: e.target.value })}
+                  className="input-field text-xs font-medium bg-white"
+                  placeholder="e.g. Explore Units & Departments"
+                />
+              </Field>
+            </div>
+            <a
+              href="/admin/departments"
+              className="btn-secondary text-xs flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-lg whitespace-nowrap font-semibold"
+            >
+              Manage Units & Departments <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        )}
       </div>
 
       <button onClick={() => {

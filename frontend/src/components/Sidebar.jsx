@@ -5,7 +5,7 @@ import {
   Calendar, FileText, Globe, Settings, LogOut, Building2, Briefcase,
   Bell, Award, FolderOpen, ChevronDown, MessageSquare, Megaphone, Image,
   Info, BarChart3, Camera, MessageCircle, ClipboardList, MousePointerClick,
-  Contact, Palette, ShieldCheck, UserCheck, History, Lock, X, ShoppingBag, Tag, Package, Wallet
+  Contact, Palette, ShieldCheck, UserCheck, History, Lock, X, ShoppingBag, Tag, Package, Wallet, Layers
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { getNotifications, markAllNotificationsRead, getOrgHomepagePublic, getMyAddons } from '../api';
@@ -89,6 +89,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
       icon: Settings,
       links: [
         { to: '/admin/homepage', icon: Globe, label: 'Website CMS & Pages' },
+        { to: '/admin/departments', icon: Layers, label: 'Units & Departments' },
         { to: '/admin/settings', icon: Settings, label: 'Organization Settings' },
         { to: '/admin/roles', icon: ShieldCheck, label: 'Staff Roles & Permissions' },
         { to: '/admin/security', icon: Lock, label: 'Security & Backup' },

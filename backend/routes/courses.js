@@ -7,11 +7,14 @@ const router = express.Router();
 
 router.get('/store', async (req, res) => {
   try {
-    const { category, search, level, sort, minPrice, maxPrice, courseType } = req.query;
+    const { category, centerType, search, level, sort, minPrice, maxPrice, courseType } = req.query;
     let filter = { isActive: true, approvalStatus: 'approved' };
 
     if (category && category !== 'All') {
       filter.category = category;
+    }
+    if (centerType && centerType !== 'All') {
+      filter.centerType = centerType;
     }
     if (level && level !== 'All') {
       filter.level = level;

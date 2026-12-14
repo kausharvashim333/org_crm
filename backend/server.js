@@ -135,6 +135,7 @@ app.use('/api/students', require('./routes/students'));
 app.use('/api/courses', require('./routes/courses'));
 app.use('/api/course-categories', require('./routes/courseCategories'));
 app.use('/api/center-types', require('./routes/centerTypes'));
+app.use('/api/departments', require('./routes/departments'));
 app.use('/api/batches', require('./routes/batches'));
 app.use('/api/fees', require('./routes/fees'));
 app.use('/api/staff', require('./routes/staff'));

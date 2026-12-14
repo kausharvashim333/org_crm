@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { getOrgHomepagePublic, getPublicCounselling } from '../../api';
+import { getOrgHomepagePublic, getPublicCounselling, getPublicDepartments } from '../../api';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
@@ -24,6 +24,7 @@ const iconMap = {
   monitor: Monitor, building: Building, wifi: Award, target: Target,
   heart: Heart, trending: TrendingUp, shield: Shield, rocket: Rocket,
   compass: Compass, check: CheckCircle2, sparkles: Sparkles, zap: Zap,
+  graduation: GraduationCap, layers: Layers,
 };
 
 function useInView() {
@@ -313,6 +314,7 @@ function GallerySlider({ photos }) {
 
 export default function OrgHomepage() {
   const [hp, setHp] = useState(null);
+  const [departments, setDepartments] = useState([]);
   const [showCounselling, setShowCounselling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeCourseTab, setActiveCourseTab] = useState(0);
@@ -333,6 +335,7 @@ export default function OrgHomepage() {
       .then(res => { setHp(res.data.homepage); setLoading(false); })
       .catch(() => setLoading(false));
     getPublicCounselling().then((res) => setShowCounselling(!!res.data?.visible)).catch(() => {});
+    getPublicDepartments().then((res) => setDepartments(res.data?.departments || [])).catch(() => {});
   }, []);
 
   const scrollToHash = useCallback(() => {
@@ -661,7 +664,7 @@ export default function OrgHomepage() {
                         {(hp.stats?.items || []).slice(0, 4).map((s, i) => {
                           const Icon = iconMap[s.icon] || Building;
                           return (
-                            <div className="flex flex-col items-center text-center p-2.5 rounded-xl liquid-glass liquid-glow transition-all" style={{ animationDelay: `${i * 0.5}s` }}>
+                            <div key={i} className="flex flex-col items-center text-center p-2.5 rounded-xl liquid-glass liquid-glow transition-all" style={{ animationDelay: `${i * 0.5}s` }}>
                               <Icon className="w-4 h-4 mb-1" style={{ color: themeColor }} />
                               <p className="text-base font-black text-slate-900 leading-tight">
                                 {(() => {
@@ -677,6 +680,46 @@ export default function OrgHomepage() {
                       </div>
                     </Reveal>
                   )}
+
+                  {/* Unit-wise Department Quick Navigation Buttons */}
+                  {hp.hero?.showDepartmentUnits !== false && (() => {
+                    const heroUnits = departments.filter(d => d.isActive !== false && d.showInHero !== false);
+                    if (heroUnits.length === 0) return null;
+                    return (
+                      <Reveal delay={500} className="w-full">
+                        <div className="pt-3 border-t border-slate-200/70 w-full">
+                          <div className={`flex items-center gap-2 mb-2.5 ${hp.hero?.showNoticeBoard !== false ? 'justify-center lg:justify-start' : 'justify-center'}`}>
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                              <Layers className="w-3.5 h-3.5" style={{ color: themeColor }} />
+                              {hp.hero?.departmentUnitsTitle || 'Explore Units & Departments'}
+                            </span>
+                          </div>
+                          <div className={`flex flex-wrap gap-2 ${hp.hero?.showNoticeBoard !== false ? 'justify-center lg:justify-start' : 'justify-center'}`}>
+                            {heroUnits.map((unit) => {
+                              const UnitIcon = iconMap[unit.icon] || Building;
+                              const unitColor = unit.themeColor || themeColor;
+                              return (
+                                <Link
+                                  key={unit._id || unit.slug}
+                                  to={`/department/${unit.slug}`}
+                                  className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl liquid-glass liquid-refraction border border-slate-200/80 hover:border-slate-300 bg-white/80 hover:bg-white text-slate-800 shadow-xs hover:shadow-md transition-all hover:-translate-y-0.5 text-xs font-bold"
+                                >
+                                  <span
+                                    className="w-6 h-6 rounded-lg flex items-center justify-center text-white shrink-0 shadow-xs transition-transform group-hover:scale-110"
+                                    style={{ backgroundColor: unitColor }}
+                                  >
+                                    <UnitIcon className="w-3.5 h-3.5" />
+                                  </span>
+                                  <span className="whitespace-nowrap">{unit.shortLabel || unit.name}</span>
+                                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </Reveal>
+                    );
+                  })()}
 
                 </div>
 

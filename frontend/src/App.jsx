@@ -40,6 +40,7 @@ const PartnerFacultyPage = lazy(() => import('./pages/public/PartnerFacultyPage'
 const PartnerGalleryPage = lazy(() => import('./pages/public/PartnerGalleryPage'));
 const PartnerNoticesPage = lazy(() => import('./pages/public/PartnerNoticesPage'));
 const DisclaimerPage = lazy(() => import('./pages/public/DisclaimerPage'));
+const DepartmentHomepage = lazy(() => import('./pages/public/DepartmentHomepage'));
 
 // SuperAdmin Pages (Lazy)
 const SuperAdminLogin = lazy(() => import('./pages/superadmin/Login'));
@@ -57,6 +58,7 @@ const AdminMaterials = lazy(() => import('./pages/superadmin/Materials'));
 const AdminNotifications = lazy(() => import('./pages/superadmin/Notifications'));
 const AdminSettings = lazy(() => import('./pages/superadmin/Settings'));
 const OrgHomepageEditor = lazy(() => import('./pages/superadmin/OrgHomepageEditor'));
+const Departments = lazy(() => import('./pages/superadmin/Departments'));
 const AdminInquiries = lazy(() => import('./pages/superadmin/AdminInquiries'));
 const RolesAndPermissions = lazy(() => import('./pages/superadmin/RolesAndPermissions'));
 const SubAdminStaff = lazy(() => import('./pages/superadmin/SubAdminStaff'));
@@ -167,6 +169,8 @@ export default function App() {
         <Route path="/franchises" element={<FranchisesList />} />
         <Route path="/verify-certificate" element={<CertificateVerify />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />
+        <Route path="/department/:slug" element={<DepartmentHomepage />} />
+        <Route path="/unit/:slug" element={<DepartmentHomepage />} />
         <Route path="/notices" element={<OrgNoticesPage />} />
         <Route path="/gallery" element={<OrgGalleryPage />} />
         <Route path="/admission" element={<UniversalAdmissionPage />} />
@@ -205,6 +209,7 @@ export default function App() {
                 <Route path="materials" element={<AdminMaterials />} />
                 <Route path="notifications" element={<AdminNotifications />} />
                 <Route path="homepage" element={<OrgHomepageEditor />} />
+                <Route path="departments" element={<Departments />} />
                 <Route path="inquiries" element={<AdminInquiries />} />
                 <Route path="roles" element={<RolesAndPermissions />} />
                 <Route path="staff-users" element={<SubAdminStaff />} />
