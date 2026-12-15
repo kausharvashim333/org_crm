@@ -11,19 +11,21 @@ const Inquiry = require('../models/Inquiry');
 const Certificate = require('../models/Certificate');
 const Order = require('../models/Order');
 const { protect, superAdminOnly, partnerOrAdmin } = require('../middleware/auth');
+const { getSuperAdminVisibilityOr } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
 router.get('/super-admin', protect, superAdminOnly, async (req, res) => {
   try {
+    const scopeFilter = { $or: getSuperAdminVisibilityOr() };
     const totalPartners = await Partner.countDocuments({ status: 'active' });
     const pendingPartners = await Partner.countDocuments({ status: 'pending' });
-    const totalStudents = await Student.countDocuments({ status: 'active' });
-    const totalCourses = await Course.countDocuments({ isActive: true });
+    const totalStudents = await Student.countDocuments({ status: 'active', ...scopeFilter });
+    const totalCourses = await Course.countDocuments({ isActive: true, ...scopeFilter });
     const totalProjects = await Project.countDocuments({ status: 'active' });
-    const totalInquiries = await Inquiry.countDocuments({ status: 'new' });
-    const pendingCerts = await Certificate.countDocuments({ status: 'requested' });
-    const pendingCourses = await Course.countDocuments({ approvalStatus: 'pending' });
+    const totalInquiries = await Inquiry.countDocuments({ status: 'new', ...scopeFilter });
+    const pendingCerts = await Certificate.countDocuments({ status: 'requested', ...scopeFilter });
+    const pendingCourses = await Course.countDocuments({ approvalStatus: 'pending', ...scopeFilter });
     const AuditLog = require('../models/AuditLog');
     const recentLogs = await AuditLog.find().sort({ createdAt: -1 }).limit(5);
 
@@ -71,7 +73,7 @@ router.get('/super-admin', protect, superAdminOnly, async (req, res) => {
     const totalRevenue = courseRevenue + franchiseRevenue + royaltyRevenue;
 
     const recentPartners = await Partner.find().sort({ createdAt: -1 }).limit(5).select('instituteName city state status paymentInfo franchiseFee createdAt');
-    const recentStudents = await Student.find().sort({ createdAt: -1 }).limit(5).populate('partnerId', 'instituteName').select('fullName phone createdAt');
+    const recentStudents = await Student.find(scopeFilter).sort({ createdAt: -1 }).limit(5).populate('partnerId', 'instituteName').select('fullName phone createdAt');
     const partnersByCity = await Partner.aggregate([
       { $match: { status: 'active' } },
       { $group: { _id: '$city', count: { $sum: 1 } } },

@@ -5,6 +5,7 @@ const Partner = require('../models/Partner');
 const OrgHomepage = require('../models/OrgHomepage');
 const { protect, partnerOrAdmin } = require('../middleware/auth');
 const requireAddon = require('../middleware/addonGate');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -52,6 +53,8 @@ router.get('/', protect, partnerOrAdmin, requireAddon('exam_system'), async (req
     if (req.query.batchId) filter.batchId = req.query.batchId;
     if (req.query.departmentSlug) filter.departmentSlug = req.query.departmentSlug;
 
+    applySuperAdminScopeFilter(filter, req.user);
+
     const exams = await Exam.find(filter)
       .populate('batchId', 'name')
       .populate('courseId', 'name code')
@@ -75,6 +78,8 @@ router.get('/admin/registrations', protect, partnerOrAdmin, requireAddon('exam_s
       filter.partnerId = req.user.partnerId;
     }
     if (req.query.departmentSlug) filter.departmentSlug = req.query.departmentSlug;
+
+    applySuperAdminScopeFilter(filter, req.user);
 
     const exams = await Exam.find(filter)
       .populate('courseId', 'name code')
@@ -111,6 +116,8 @@ router.get('/admin/re-evaluations', protect, partnerOrAdmin, requireAddon('exam_
       filter.partnerId = req.user.partnerId;
     }
     if (req.query.departmentSlug) filter.departmentSlug = req.query.departmentSlug;
+
+    applySuperAdminScopeFilter(filter, req.user);
 
     const exams = await Exam.find(filter)
       .populate('courseId', 'name code')
@@ -149,7 +156,7 @@ router.get('/student/available', protect, async (req, res) => {
     const batchIds = student.batchIds || [];
     const courseIds = student.courseId || [];
 
-    // Match exams in student's batches, student's enrolled courses (central/org exams with no batch or open registration), or already registered
+    // Match exams in student's batches, student's enrolled courses, or already registered
     const queryOr = [];
     if (batchIds.length > 0) queryOr.push({ batchId: { $in: batchIds } });
     if (courseIds.length > 0) queryOr.push({ courseId: { $in: courseIds } });
@@ -158,10 +165,15 @@ router.get('/student/available', protect, async (req, res) => {
     queryOr.push({ 'results.studentId': student._id });
     queryOr.push({ 'submissions.studentId': student._id });
 
-    const allExams = await Exam.find({
+    const examQuery = {
       $or: queryOr,
       status: { $ne: 'cancelled' },
-    })
+    };
+    if (req.user.unitScope === 'excel-skill-development-center' || student.unitScope === 'excel-skill-development-center') {
+      examQuery.unitScope = 'excel-skill-development-center';
+    }
+
+    const allExams = await Exam.find(examQuery)
       .populate('courseId', 'name code')
       .populate('batchId', 'name')
       .sort({ date: -1 })

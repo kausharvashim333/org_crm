@@ -95,6 +95,9 @@ const courseSchema = new mongoose.Schema({
     isCompulsory: { type: Boolean, default: true },
     docType: { type: String, enum: ['image', 'document', 'id_proof', 'any'], default: 'document' },
   }],
+  unitScope: { type: String, default: '' },
+  sharedWithSuperAdmin: { type: Boolean, default: false },
+  sharedAt: { type: Date },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Course', courseSchema);

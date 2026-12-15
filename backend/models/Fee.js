@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const feeSchema = new mongoose.Schema({
-  partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partner', required: true },
+  partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partner', required: false },
   studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
   courseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
   batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch' },
@@ -34,6 +34,9 @@ const feeSchema = new mongoose.Schema({
     enum: ['pending', 'partial', 'paid', 'refunded'],
     default: 'pending',
   },
+  unitScope: { type: String, default: '' },
+  sharedWithSuperAdmin: { type: Boolean, default: false },
+  sharedAt: { type: Date },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Fee', feeSchema);

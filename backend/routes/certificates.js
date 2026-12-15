@@ -3,6 +3,7 @@ const Certificate = require('../models/Certificate');
 const Student = require('../models/Student');
 const { protect, partnerOrAdmin, superAdminOnly } = require('../middleware/auth');
 const { sendPushNotification } = require('./pushNotifications');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ router.get('/', protect, async (req, res) => {
       filter.studentId = req.user._id;
     }
     if (req.query.status) filter.status = req.query.status;
+    applySuperAdminScopeFilter(filter, req.user);
     const certificates = await Certificate.find(filter)
       .populate('studentId', 'fullName phone photo')
       .populate('courseId', 'name')

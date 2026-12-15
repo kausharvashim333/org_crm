@@ -7,6 +7,12 @@ const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 const getRoleKeysForPath = (path = window.location.pathname) => {
+  if (path.startsWith('/excel-skill/admin')) {
+    return { tokenKey: 'excel_admin_token', userKey: 'excel_admin_user', role: 'unit_admin' };
+  }
+  if (path.startsWith('/excel-skill/student')) {
+    return { tokenKey: 'excel_student_token', userKey: 'excel_student_user', role: 'student' };
+  }
   if (path.startsWith('/admin')) {
     return { tokenKey: 'admin_token', userKey: 'admin_user', role: 'super_admin' };
   }
@@ -31,7 +37,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const path = window.location.pathname;
-    const isProtectedRoute = path.startsWith('/admin') || path.startsWith('/partner') || path.startsWith('/student') || path.startsWith('/counsellor') || path.startsWith('/trainer');
+    const isProtectedRoute = (path.startsWith('/excel-skill/admin') && !path.includes('login')) || (path.startsWith('/excel-skill/student') && !path.includes('login')) || path.startsWith('/admin') || path.startsWith('/partner') || path.startsWith('/student') || path.startsWith('/counsellor') || path.startsWith('/trainer');
 
     // On public pages, don't attempt getMe() — the request interceptor won't attach
     // a token on public routes, so getMe() would return 401 and wrongly clear the token.
@@ -85,12 +91,18 @@ export const AuthProvider = ({ children }) => {
     let tokenKey = 'admin_token';
     let userKey = 'admin_user';
 
-    if (role === 'partner') {
+    if (role === 'unit_admin') {
+      tokenKey = 'excel_admin_token';
+      userKey = 'excel_admin_user';
+    } else if (role === 'partner') {
       tokenKey = 'partner_token';
       userKey = 'partner_user';
     } else if (role === 'student') {
-      tokenKey = 'student_token';
-      userKey = 'student_user';
+      const isExcelStudent =
+        userData.user?.unitScope === 'excel-skill-development-center' ||
+        window.location.pathname.includes('excel-skill');
+      tokenKey = isExcelStudent ? 'excel_student_token' : 'student_token';
+      userKey = isExcelStudent ? 'excel_student_user' : 'student_user';
     } else if (role === 'counsellor') {
       tokenKey = 'counsellor_token';
       userKey = 'counsellor_user';

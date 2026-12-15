@@ -22,6 +22,9 @@ const inquirySchema = new mongoose.Schema({
     date: { type: Date, default: Date.now },
     addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   }],
+  unitScope: { type: String, default: '' },
+  sharedWithSuperAdmin: { type: Boolean, default: false },
+  sharedAt: { type: Date },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Inquiry', inquirySchema);

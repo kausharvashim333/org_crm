@@ -2,6 +2,7 @@ const express = require('express');
 const Material = require('../models/Material');
 const { protect, partnerOrAdmin, superAdminOnly } = require('../middleware/auth');
 const upload = require('../middleware/upload');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -21,6 +22,7 @@ router.get('/', protect, async (req, res) => {
     }
     if (req.query.courseId) filter.courseIds = req.query.courseId;
     if (req.query.type) filter.type = req.query.type;
+    applySuperAdminScopeFilter(filter, req.user);
     const materials = await Material.find(filter).populate('courseIds', 'name').sort({ createdAt: -1 });
     res.json({ success: true, count: materials.length, materials });
   } catch (error) {

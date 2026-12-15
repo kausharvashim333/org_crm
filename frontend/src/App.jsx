@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { getCachedSettings, applySettings } from './hooks/useOrgSettings';
 
-import { SuperAdminRoute, PartnerRoute, CounsellorRoute, TrainerRoute } from './components/ProtectedRoute';
+import { SuperAdminRoute, PartnerRoute, CounsellorRoute, TrainerRoute, ExcelAdminRoute, ExcelStudentRoute } from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import ErrorBoundary from './components/ErrorBoundary';
 import ScrollProgress from './components/ui/ScrollProgress';
@@ -42,6 +42,8 @@ const PartnerNoticesPage = lazy(() => import('./pages/public/PartnerNoticesPage'
 const DisclaimerPage = lazy(() => import('./pages/public/DisclaimerPage'));
 const DepartmentHomepage = lazy(() => import('./pages/public/DepartmentHomepage'));
 const ExcelSkillLogin = lazy(() => import('./pages/public/ExcelSkillLogin'));
+const ExcelAdminPortal = lazy(() => import('./pages/excelskill/ExcelAdminPortal'));
+const ExcelStudentPortal = lazy(() => import('./pages/excelskill/ExcelStudentPortal'));
 
 // SuperAdmin Pages (Lazy)
 const SuperAdminLogin = lazy(() => import('./pages/superadmin/Login'));
@@ -172,6 +174,10 @@ export default function App() {
         <Route path="/verify-certificate" element={<CertificateVerify />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />
         <Route path="/department/:slug" element={<DepartmentHomepage />} />
+        <Route path="/excel-skill/student-login" element={<ExcelSkillLogin mode="student" />} />
+        <Route path="/excel-skill/admin-login" element={<ExcelSkillLogin mode="admin" />} />
+        <Route path="/excel-skill/admin/*" element={<ExcelAdminRoute><ExcelAdminPortal /></ExcelAdminRoute>} />
+        <Route path="/excel-skill/student/*" element={<ExcelStudentRoute><ExcelStudentPortal /></ExcelStudentRoute>} />
         <Route path="/department/excel-skill-development-center/student-login" element={<ExcelSkillLogin mode="student" />} />
         <Route path="/department/excel-skill-development-center/admin-login" element={<ExcelSkillLogin mode="admin" />} />
         <Route path="/unit/:slug" element={<DepartmentHomepage />} />

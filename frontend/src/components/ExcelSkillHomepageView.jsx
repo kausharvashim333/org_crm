@@ -164,13 +164,13 @@ export default function ExcelSkillHomepageView({
             )}
             <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
               <Link
-                to="/department/excel-skill-development-center/student-login"
+                to="/excel-skill/student-login"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
               >
                 <LogIn className="w-3 h-3" /> Student Login
               </Link>
               <Link
-                to="/department/excel-skill-development-center/admin-login"
+                to="/excel-skill/admin-login"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
               >
                 <Lock className="w-3 h-3" /> Admin Login
@@ -311,14 +311,14 @@ export default function ExcelSkillHomepageView({
                 </a>
 
                 <Link
-                  to="/department/excel-skill-development-center/student-login"
+                  to="/excel-skill/student-login"
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
                 >
                   <LogIn className="w-4 h-4" style={{ color: themeColor }} />
                   <span>Student Login</span>
                 </Link>
                 <Link
-                  to="/department/excel-skill-development-center/admin-login"
+                  to="/excel-skill/admin-login"
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
                 >
                   <Lock className="w-4 h-4 text-slate-700" />

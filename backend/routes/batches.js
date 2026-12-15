@@ -1,6 +1,7 @@
 const express = require('express');
 const Batch = require('../models/Batch');
 const { protect, partnerOrAdmin } = require('../middleware/auth');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -15,6 +16,7 @@ router.get('/', protect, partnerOrAdmin, async (req, res) => {
     }
     if (req.query.status) filter.status = req.query.status;
     if (req.query.courseId) filter.courseId = req.query.courseId;
+    applySuperAdminScopeFilter(filter, req.user);
     const batches = await Batch.find(filter)
       .populate('courseId', 'name fee duration code')
       .populate('teacherId', 'name')

@@ -358,4 +358,37 @@ export const createAdminDepartment = (data) => API.post('/departments', data);
 export const updateAdminDepartment = (id, data) => API.put(`/departments/${id}`, data);
 export const deleteAdminDepartment = (id) => API.delete(`/departments/${id}`);
 
+// Excel Skill Isolated Unit APIs
+export const excelSkillLogin = (data) => API.post('/excel-skill/auth/login', data);
+export const getExcelAdminDashboard = () => API.get('/excel-skill/admin/dashboard');
+export const getExcelAdminStudents = () => API.get('/excel-skill/admin/students');
+export const createExcelAdminStudent = (data) => API.post('/excel-skill/admin/students', data);
+export const updateExcelAdminStudent = (id, data) => API.put(`/excel-skill/admin/students/${id}`, data);
+export const deleteExcelAdminStudent = (id) => API.delete(`/excel-skill/admin/students/${id}`);
+export const getExcelAdminCourses = () => API.get('/excel-skill/admin/courses');
+export const createExcelAdminCourse = (data) => API.post('/excel-skill/admin/courses', data);
+export const updateExcelAdminCourse = (id, data) => API.put(`/excel-skill/admin/courses/${id}`, data);
+export const deleteExcelAdminCourse = (id) => API.delete(`/excel-skill/admin/courses/${id}`);
+export const getExcelAdminExams = () => API.get('/excel-skill/admin/exams');
+export const createExcelAdminExam = (data) => API.post('/excel-skill/admin/exams', data);
+export const updateExcelAdminExam = (id, data) => API.put(`/excel-skill/admin/exams/${id}`, data);
+export const deleteExcelAdminExam = (id) => API.delete(`/excel-skill/admin/exams/${id}`);
+export const updateExcelExamRegistration = (examId, regId, data) => API.put(`/excel-skill/admin/exams/${examId}/registrations/${regId}`, data);
+export const approveAllExcelExamRegistrations = (examId) => API.post(`/excel-skill/admin/exams/${examId}/registrations/approve-all`);
+export const toggleExcelAdmitCardsPublish = (examId, published) => API.put(`/excel-skill/admin/exams/${examId}/admit-cards/publish`, { published });
+export const saveExcelExamResults = (examId, results) => API.post(`/excel-skill/admin/exams/${examId}/results`, { results });
+export const resolveExcelExamReEvaluation = (examId, reqId, data) => API.put(`/excel-skill/admin/exams/${examId}/re-evaluations/${reqId}`, data);
+export const getExcelAdminFees = () => API.get('/excel-skill/admin/fees');
+export const createExcelAdminFee = (data) => API.post('/excel-skill/admin/fees', data);
+export const addExcelAdminFeePayment = (id, data) => API.post(`/excel-skill/admin/fees/${id}/payment`, data);
+export const getExcelAdminCertificates = () => API.get('/excel-skill/admin/certificates');
+export const createExcelAdminCertificate = (data) => API.post('/excel-skill/admin/certificates', data);
+export const getExcelAdminInquiries = () => API.get('/excel-skill/admin/inquiries');
+export const createExcelAdminInquiry = (data) => API.post('/excel-skill/admin/inquiries', data);
+export const updateExcelAdminInquiry = (id, data) => API.put(`/excel-skill/admin/inquiries/${id}`, data);
+export const toggleExcelShareWithSuperAdmin = (model, id, shared) => API.patch(`/excel-skill/admin/share/${model}/${id}`, { shared });
+export const bulkExcelShareWithSuperAdmin = (model, ids, shared) => API.post('/excel-skill/admin/share/bulk', { model, ids, shared });
+export const getExcelStudentDashboard = () => API.get('/excel-skill/student/dashboard');
+
+
 

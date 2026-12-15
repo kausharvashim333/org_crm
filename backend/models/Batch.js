@@ -27,6 +27,9 @@ const batchSchema = new mongoose.Schema({
     default: 'upcoming',
   },
   projectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Project' },
+  unitScope: { type: String, default: '' },
+  sharedWithSuperAdmin: { type: Boolean, default: false },
+  sharedAt: { type: Date },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Batch', batchSchema);

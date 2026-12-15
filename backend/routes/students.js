@@ -13,6 +13,7 @@ const Attendance = require('../models/Attendance');
 const upload = require('../middleware/upload');
 const { protect, partnerOrAdmin } = require('../middleware/auth');
 const { escapeRegex } = require('../utils/sanitize');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 const sendEmail = require('../utils/sendEmail');
 const { sendPushNotification, sendPushToAllPartners } = require('./pushNotifications');
 
@@ -75,6 +76,8 @@ router.get('/', protect, partnerOrAdmin, async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 200;
     const skip = (page - 1) * limit;
+
+    applySuperAdminScopeFilter(filter, req.user);
 
     let students = [];
     try {

@@ -15,12 +15,16 @@ API.interceptors.request.use((config) => {
   const path = window.location.pathname;
   let token = null;
 
-  if (path.startsWith('/admin') && !path.includes('/login')) {
+  if (path.startsWith('/excel-skill/admin') && !path.includes('login')) {
+    token = localStorage.getItem('excel_admin_token');
+  } else if (path.startsWith('/excel-skill/student') && !path.includes('login')) {
+    token = localStorage.getItem('excel_student_token');
+  } else if (path.startsWith('/admin') && !path.includes('/login')) {
     token = localStorage.getItem('admin_token');
   } else if (path.startsWith('/partner') && !path.includes('/login')) {
     token = localStorage.getItem('partner_token');
   } else if (path.startsWith('/student') && !path.includes('/login')) {
-    token = localStorage.getItem('student_token');
+    token = localStorage.getItem('student_token') || localStorage.getItem('excel_student_token');
   } else if (path.startsWith('/counsellor') && !path.includes('/login')) {
     token = localStorage.getItem('counsellor_token');
   } else if (path.startsWith('/trainer') && !path.includes('/login')) {
@@ -49,7 +53,17 @@ API.interceptors.response.use(
       
       if ((isTokenInvalid || isUserGone) && !isGetMe) {
         const path = window.location.pathname;
-        if (path.startsWith('/admin') && !path.includes('/login')) {
+        if (path.startsWith('/excel-skill/admin') && !path.includes('login')) {
+          isRedirecting = true;
+          localStorage.removeItem('excel_admin_token');
+          localStorage.removeItem('excel_admin_user');
+          window.location.href = '/excel-skill/admin-login';
+        } else if (path.startsWith('/excel-skill/student') && !path.includes('login')) {
+          isRedirecting = true;
+          localStorage.removeItem('excel_student_token');
+          localStorage.removeItem('excel_student_user');
+          window.location.href = '/excel-skill/student-login';
+        } else if (path.startsWith('/admin') && !path.includes('/login')) {
           isRedirecting = true;
           localStorage.removeItem('admin_token');
           localStorage.removeItem('admin_user');

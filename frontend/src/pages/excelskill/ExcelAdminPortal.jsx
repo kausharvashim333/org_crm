@@ -1,0 +1,1230 @@
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import {
+  getExcelAdminDashboard,
+  getExcelAdminStudents,
+  createExcelAdminStudent,
+  deleteExcelAdminStudent,
+  getExcelAdminCourses,
+  createExcelAdminCourse,
+  deleteExcelAdminCourse,
+  getExcelAdminExams,
+  createExcelAdminExam,
+  updateExcelAdminExam,
+  deleteExcelAdminExam,
+  updateExcelExamRegistration,
+  approveAllExcelExamRegistrations,
+  toggleExcelAdmitCardsPublish,
+  saveExcelExamResults,
+  resolveExcelExamReEvaluation,
+  getExcelAdminFees,
+  createExcelAdminFee,
+  addExcelAdminFeePayment,
+  getExcelAdminCertificates,
+  createExcelAdminCertificate,
+  getExcelAdminInquiries,
+  createExcelAdminInquiry,
+  updateExcelAdminInquiry,
+  toggleExcelShareWithSuperAdmin,
+  bulkExcelShareWithSuperAdmin,
+} from '../../api';
+import {
+  LayoutDashboard, Users, BookOpen, ClipboardList, IndianRupee, Award,
+  MessageSquare, Share2, LogOut, Plus, Trash2, Printer, CheckCircle2,
+  Eye, EyeOff, RefreshCw, Menu, X, Calendar, Clock, MapPin, Save,
+  ExternalLink, ShieldCheck, AlertCircle, Lock
+} from 'lucide-react';
+
+function ShareBadgeButton({ shared, onToggle, label = '' }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      title={shared ? 'Visible in Super Admin Panel — click to make private' : 'Private to Excel Skill — click to share with Super Admin'}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+        shared
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+          : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+      }`}
+    >
+      {shared ? <Eye className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+      <span>{shared ? `Shared${label}` : `Private${label}`}</span>
+    </button>
+  );
+}
+
+export default function ExcelAdminPortal() {
+  const { user, logout } = useAuth();
+  const { showSuccess, showError } = useToast();
+  const navigate = useNavigate();
+
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const [stats, setStats] = useState(null);
+  const [students, setStudents] = useState([]);
+  const [courses, setCourses] = useState([]);
+  const [exams, setExams] = useState([]);
+  const [fees, setFees] = useState([]);
+  const [certificates, setCertificates] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+
+  // Quick Create Modals / Forms
+  const [showStudentModal, setShowStudentModal] = useState(false);
+  const [studentForm, setStudentForm] = useState({
+    fullName: '', email: '', phone: '', password: '', fatherName: '', city: '', courseIds: [], totalFee: 0, sharedWithSuperAdmin: false,
+  });
+
+  const [showCourseModal, setShowCourseModal] = useState(false);
+  const [courseForm, setCourseForm] = useState({
+    name: '', code: '', duration: '6 Months', fee: 0, isFree: false, category: 'Computer & IT', description: '', sharedWithSuperAdmin: false,
+  });
+
+  const [showExamModal, setShowExamModal] = useState(false);
+  const [examForm, setExamForm] = useState({
+    name: '', examCode: '', courseId: '', examType: 'internal', date: '', maxMarks: 100, passingMarks: 40,
+    sharedWithSuperAdmin: false,
+    schedule: { startTime: '10:00 AM', endTime: '11:30 AM', reportingTime: '09:30 AM', shift: 'Morning Shift', venue: 'Excel Skill Computer Lab', registrationOpen: true, autoApproveRegistration: false, admitCardPublished: false },
+    examSettings: { durationMinutes: 60, isOnline: true, instructions: 'Bring Admit Card and valid photo ID.' },
+  });
+
+  const [questionExam, setQuestionExam] = useState(null);
+  const [newQ, setNewQ] = useState({ type: 'mcq', questionText: '', opt0: '', opt1: '', opt2: '', opt3: '', correctOptionIndex: 0, marks: 1 });
+
+  const [examSubTab, setExamSubTab] = useState('schedule');
+  const [selectedResultExamId, setSelectedResultExamId] = useState('');
+  const [resultRows, setResultRows] = useState([]);
+  const [reviewReEval, setReviewReEval] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ status: 'approved', updatedMarks: '', adminRemarks: '' });
+
+  const [showFeeModal, setShowFeeModal] = useState(false);
+  const [feeForm, setFeeForm] = useState({ studentId: '', courseId: '', totalFee: '', paidNow: '', mode: 'cash', remarks: '', sharedWithSuperAdmin: false });
+  const [payModalFee, setPayModalFee] = useState(null);
+  const [payAmount, setPayAmount] = useState('');
+
+  const [showCertModal, setShowCertModal] = useState(false);
+  const [certForm, setCertForm] = useState({ studentId: '', courseId: '', grade: 'A', percentage: 85, sharedWithSuperAdmin: false });
+
+  const [showInqModal, setShowInqModal] = useState(false);
+  const [inqForm, setInqForm] = useState({ name: '', phone: '', email: '', courseInterest: '', message: '', sharedWithSuperAdmin: false });
+
+  const loadAll = async () => {
+    setLoading(true);
+    try {
+      const [dRes, sRes, cRes, eRes, fRes, certRes, iRes] = await Promise.all([
+        getExcelAdminDashboard().catch(() => ({ data: { stats: null } })),
+        getExcelAdminStudents().catch(() => ({ data: { students: [] } })),
+        getExcelAdminCourses().catch(() => ({ data: { courses: [] } })),
+        getExcelAdminExams().catch(() => ({ data: { exams: [] } })),
+        getExcelAdminFees().catch(() => ({ data: { fees: [] } })),
+        getExcelAdminCertificates().catch(() => ({ data: { certificates: [] } })),
+        getExcelAdminInquiries().catch(() => ({ data: { inquiries: [] } })),
+      ]);
+      setStats(dRes.data?.stats || null);
+      setStudents(sRes.data?.students || []);
+      setCourses(cRes.data?.courses || []);
+      const exList = eRes.data?.exams || [];
+      setExams(exList);
+      setFees(fRes.data?.fees || []);
+      setCertificates(certRes.data?.certificates || []);
+      setInquiries(iRes.data?.inquiries || []);
+      if (!selectedResultExamId && exList.length > 0) {
+        setSelectedResultExamId(exList[0]._id);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  useEffect(() => {
+    const ex = exams.find((e) => e._id === selectedResultExamId);
+    if (!ex) {
+      setResultRows([]);
+      return;
+    }
+    const existingMap = new Map();
+    (ex.results || []).forEach((r) => {
+      const sid = r.studentId?._id || r.studentId;
+      if (sid) existingMap.set(String(sid), r);
+    });
+    const rows = students.map((st) => {
+      const exR = existingMap.get(String(st._id));
+      const sub = (ex.submissions || []).find((s) => String(s.studentId?._id || s.studentId) === String(st._id));
+      return {
+        studentId: st._id,
+        fullName: st.fullName,
+        studentIdNo: st.studentIdNo,
+        marksObtained: exR?.marksObtained ?? sub?.totalMarksAwarded ?? '',
+        remarks: exR?.remarks || '',
+      };
+    });
+    setResultRows(rows);
+  }, [selectedResultExamId, exams, students]);
+
+  const handleToggleShare = async (model, id, currentShared) => {
+    try {
+      const res = await toggleExcelShareWithSuperAdmin(model, id, !currentShared);
+      showSuccess(res.data?.message || 'Sharing status updated');
+      loadAll();
+    } catch (err) {
+      showError(err.response?.data?.message || 'Failed to update sharing status');
+    }
+  };
+
+  const handleBulkShare = async (model, shared) => {
+    try {
+      const res = await bulkExcelShareWithSuperAdmin(model, [], shared);
+      showSuccess(res.data?.message || 'Bulk sharing updated');
+      loadAll();
+    } catch (err) {
+      showError(err.response?.data?.message || 'Bulk update failed');
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/excel-skill/admin-login');
+  };
+
+  const navItems = [
+    { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { key: 'students', label: `Students (${students.length})`, icon: Users },
+    { key: 'courses', label: `Courses (${courses.length})`, icon: BookOpen },
+    { key: 'exams', label: `Exam Suite (${exams.length})`, icon: ClipboardList },
+    { key: 'fees', label: `Fees & Receipts (${fees.length})`, icon: IndianRupee },
+    { key: 'certificates', label: `Certificates (${certificates.length})`, icon: Award },
+    { key: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: MessageSquare },
+    { key: 'sharing', label: 'Super Admin Sharing', icon: Share2 },
+  ];
+
+  // Derived registrations & re-evaluations
+  const allRegistrations = [];
+  const allReEvals = [];
+  exams.forEach((ex) => {
+    (ex.registrations || []).forEach((r) => allRegistrations.push({ ...r, examId: ex._id, examName: ex.name, courseName: ex.courseId?.name }));
+    (ex.reEvaluations || []).forEach((rv) => allReEvals.push({ ...rv, examId: ex._id, examName: ex.name, maxMarks: ex.maxMarks }));
+  });
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex font-inter">
+      {sidebarOpen && (
+        <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-slate-950/60 z-40 lg:hidden" />
+      )}
+
+      {/* Left Sidebar */}
+      <aside
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#070b14] text-white flex flex-col justify-between transition-transform duration-300 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        } border-r border-slate-800 shrink-0`}
+      >
+        <div className="p-5 border-b border-slate-800 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center font-black">
+                ES
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Unit Admin Panel</p>
+                <h2 className="font-extrabold text-sm leading-tight">Excel Skill Center</h2>
+              </div>
+            </div>
+            <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
+            <p className="font-bold text-white">{user?.name || 'Excel Skill Admin'}</p>
+            <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.key);
+                  setSidebarOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  active ? 'bg-blue-600 text-white shadow-md' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-slate-800 space-y-2">
+          <Link
+            to="/department/excel-skill-development-center"
+            target="_blank"
+            className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold flex items-center justify-center gap-2"
+          >
+            <ExternalLink className="w-3.5 h-3.5" /> Public Unit Page
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full py-2 px-3 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Workspace */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="bg-white border-b border-slate-200 h-16 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg bg-slate-100">
+              <Menu className="w-5 h-5" />
+            </button>
+            <div>
+              <h1 className="font-extrabold text-sm sm:text-base text-slate-900">
+                Excel Skill Development Center — Admin Portal
+              </h1>
+              <p className="text-[11px] text-slate-500">
+                Private unit workspace · Only records marked &quot;Shared&quot; appear in Super Admin Panel
+              </p>
+            </div>
+          </div>
+          <button type="button" onClick={loadAll} className="btn-secondary text-xs inline-flex items-center gap-1.5">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+        </header>
+
+        <main className="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
+          {/* DASHBOARD */}
+          {activeTab === 'dashboard' && (
+            <div className="space-y-6">
+              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-blue-950">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Data Privacy &amp; Selective Super Admin Sharing Active</p>
+                    <p className="text-blue-800 mt-0.5">
+                      Sabhi naye Excel Skill records default me <strong>Private</strong> rehte hain. Aap jis record ko chahein <strong>Share</strong> toggle se Super Admin Panel me bhej sakte hain.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('sharing')}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shrink-0"
+                >
+                  Manage Shared Data ({stats?.sharedSummary?.totalShared || 0})
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Excel Students', val: stats?.totalStudents ?? students.length, color: 'text-blue-600' },
+                  { label: 'Unit Courses', val: stats?.totalCourses ?? courses.length, color: 'text-indigo-600' },
+                  { label: 'Scheduled Exams', val: stats?.totalExams ?? exams.length, color: 'text-purple-600' },
+                  { label: 'Fees Collected', val: `₹${(stats?.totalFeeCollected || 0).toLocaleString('en-IN')}`, color: 'text-emerald-600' },
+                  { label: 'Pending Exam Regs', val: stats?.pendingRegistrations ?? 0, color: 'text-amber-600' },
+                  { label: 'Pending Re-evals', val: stats?.pendingReEvaluations ?? 0, color: 'text-rose-600' },
+                  { label: 'Certificates Issued', val: stats?.totalCertificates ?? certificates.length, color: 'text-cyan-600' },
+                  { label: 'Shared to Super Admin', val: stats?.sharedSummary?.totalShared ?? 0, color: 'text-emerald-700' },
+                ].map((kpi, i) => (
+                  <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{kpi.label}</p>
+                    <p className={`text-2xl font-black mt-1 ${kpi.color}`}>{kpi.val}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STUDENTS */}
+          {activeTab === 'students' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Students ({students.length})</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowStudentModal(true)}
+                  className="btn-primary text-xs inline-flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" /> Add Excel Student
+                </button>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                    <tr>
+                      <th className="p-3.5">Student ID &amp; Name</th>
+                      <th className="p-3.5">Contact</th>
+                      <th className="p-3.5">Courses</th>
+                      <th className="p-3.5">Super Admin Visibility</th>
+                      <th className="p-3.5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {students.length === 0 ? (
+                      <tr><td colSpan="5" className="p-8 text-center text-slate-400">No Excel Skill students added yet.</td></tr>
+                    ) : students.map((st) => (
+                      <tr key={st._id} className="hover:bg-slate-50">
+                        <td className="p-3.5">
+                          <p className="font-bold text-slate-900">{st.fullName}</p>
+                          <p className="text-[11px] font-mono text-blue-600">{st.studentIdNo}</p>
+                        </td>
+                        <td className="p-3.5">
+                          <p>{st.email}</p>
+                          <p className="text-slate-500">{st.phone}</p>
+                        </td>
+                        <td className="p-3.5">
+                          {(st.courseId || []).map((c) => c.name).join(', ') || '—'}
+                        </td>
+                        <td className="p-3.5">
+                          <ShareBadgeButton
+                            shared={st.sharedWithSuperAdmin}
+                            onToggle={() => handleToggleShare('student', st._id, st.sharedWithSuperAdmin)}
+                          />
+                        </td>
+                        <td className="p-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!window.confirm(`Delete student ${st.fullName}?`)) return;
+                              await deleteExcelAdminStudent(st._id);
+                              showSuccess('Student deleted');
+                              loadAll();
+                            }}
+                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* COURSES */}
+          {activeTab === 'courses' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Courses ({courses.length})</h2>
+                <button type="button" onClick={() => setShowCourseModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" /> Add Course
+                </button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {courses.length === 0 ? (
+                  <div className="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">
+                    No Excel Skill courses created yet.
+                  </div>
+                ) : courses.map((c) => (
+                  <div key={c._id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase text-blue-600">{c.code || c.category}</span>
+                        <h3 className="font-bold text-slate-900 text-base">{c.name}</h3>
+                        <p className="text-xs text-slate-500">{c.duration} · {c.isFree ? 'Free' : `₹${c.fee}`}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm('Delete course?')) return;
+                          await deleteExcelAdminCourse(c._id);
+                          showSuccess('Course deleted');
+                          loadAll();
+                        }}
+                        className="text-red-500 hover:text-red-700 p-1"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                      <ShareBadgeButton
+                        shared={c.sharedWithSuperAdmin}
+                        onToggle={() => handleToggleShare('course', c._id, c.sharedWithSuperAdmin)}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* EXAM SUITE */}
+          {activeTab === 'exams' && (
+            <div className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex gap-2 overflow-x-auto">
+                  {[
+                    { key: 'schedule', label: `Schedule (${exams.length})` },
+                    { key: 'registrations', label: `Registrations & Admit Cards (${allRegistrations.length})` },
+                    { key: 'results', label: 'Results & Grading' },
+                    { key: 're-evaluations', label: `Re-evaluations (${allReEvals.length})` },
+                  ].map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setExamSubTab(t.key)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
+                        examSubTab === t.key ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExamForm({ ...examForm, courseId: courses[0]?._id || '' });
+                    setShowExamModal(true);
+                  }}
+                  className="btn-primary text-xs inline-flex items-center gap-1.5 w-fit"
+                >
+                  <Plus className="w-4 h-4" /> Schedule Exam
+                </button>
+              </div>
+
+              {examSubTab === 'schedule' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {exams.map((ex) => (
+                    <div key={ex._id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-black uppercase text-blue-600">{ex.examCode || 'EXM'} · {ex.examType}</span>
+                          <h3 className="font-extrabold text-slate-900 text-base">{ex.name}</h3>
+                          <p className="text-xs text-slate-500">{ex.courseId?.name} · {new Date(ex.date).toLocaleDateString('en-IN')}</p>
+                        </div>
+                        <ShareBadgeButton
+                          shared={ex.sharedWithSuperAdmin}
+                          onToggle={() => handleToggleShare('exam', ex._id, ex.sharedWithSuperAdmin)}
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => setQuestionExam(ex)}
+                          className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold"
+                        >
+                          Questions ({ex.questions?.length || 0})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await toggleExcelAdmitCardsPublish(ex._id, !ex.schedule?.admitCardPublished);
+                            showSuccess('Admit card visibility updated');
+                            loadAll();
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 ${
+                            ex.schedule?.admitCardPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                          }`}
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          {ex.schedule?.admitCardPublished ? 'Admit Cards Live' : 'Publish Admit Cards'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm('Delete exam?')) return;
+                            await deleteExcelAdminExam(ex._id);
+                            showSuccess('Exam deleted');
+                            loadAll();
+                          }}
+                          className="ml-auto p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {examSubTab === 'registrations' && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {exams.map((ex) => {
+                      const pending = (ex.registrations || []).filter((r) => r.status === 'pending').length;
+                      return (
+                        <div key={ex._id} className="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-2">
+                          <div>
+                            <p className="font-bold text-xs text-slate-900">{ex.name}</p>
+                            <p className="text-[11px] text-slate-500">{pending} pending</p>
+                          </div>
+                          {pending > 0 && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await approveAllExcelExamRegistrations(ex._id);
+                                showSuccess('All pending approved!');
+                                loadAll();
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                            >
+                              Approve All
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                        <tr>
+                          <th className="p-3">Student</th>
+                          <th className="p-3">Exam</th>
+                          <th className="p-3">Roll / Seat</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {allRegistrations.map((reg) => (
+                          <tr key={reg._id}>
+                            <td className="p-3 font-bold">{reg.studentId?.fullName || 'Student'}</td>
+                            <td className="p-3">{reg.examName}</td>
+                            <td className="p-3 font-mono">{reg.rollNumber ? `${reg.rollNumber} (${reg.seatNo})` : '—'}</td>
+                            <td className="p-3 uppercase font-bold">{reg.status}</td>
+                            <td className="p-3 text-right space-x-1">
+                              {reg.status !== 'approved' && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await updateExcelExamRegistration(reg.examId, reg._id, { status: 'approved' });
+                                    showSuccess('Approved');
+                                    loadAll();
+                                  }}
+                                  className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold"
+                                >
+                                  Approve
+                                </button>
+                              )}
+                              {reg.status !== 'rejected' && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await updateExcelExamRegistration(reg.examId, reg._id, { status: 'rejected' });
+                                    showSuccess('Rejected');
+                                    loadAll();
+                                  }}
+                                  className="px-2.5 py-1 rounded bg-red-50 text-red-700 font-bold"
+                                >
+                                  Reject
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {examSubTab === 'results' && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <select
+                      value={selectedResultExamId}
+                      onChange={(e) => setSelectedResultExamId(e.target.value)}
+                      className="input-field text-xs max-w-sm"
+                    >
+                      <option value="">-- Select Exam --</option>
+                      {exams.map((ex) => (
+                        <option key={ex._id} value={ex._id}>{ex.name}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const payload = resultRows.filter((r) => r.marksObtained !== '').map((r) => ({
+                          studentId: r.studentId,
+                          marksObtained: Number(r.marksObtained),
+                          remarks: r.remarks,
+                        }));
+                        await saveExcelExamResults(selectedResultExamId, payload);
+                        showSuccess('Results declared!');
+                        loadAll();
+                      }}
+                      className="btn-primary text-xs px-4 py-2 bg-emerald-600 hover:bg-emerald-700"
+                    >
+                      <Save className="w-3.5 h-3.5 inline mr-1" /> Save &amp; Declare Results
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                        <tr>
+                          <th className="p-3">Student</th>
+                          <th className="p-3">Marks</th>
+                          <th className="p-3">Remarks</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {resultRows.map((row, i) => (
+                          <tr key={row.studentId}>
+                            <td className="p-3 font-bold">{row.fullName} <span className="text-slate-400 font-normal">({row.studentIdNo})</span></td>
+                            <td className="p-3">
+                              <input
+                                type="number"
+                                value={row.marksObtained}
+                                onChange={(e) => {
+                                  const copy = [...resultRows];
+                                  copy[i].marksObtained = e.target.value;
+                                  setResultRows(copy);
+                                }}
+                                className="input-field text-xs w-28"
+                              />
+                            </td>
+                            <td className="p-3">
+                              <input
+                                type="text"
+                                value={row.remarks}
+                                onChange={(e) => {
+                                  const copy = [...resultRows];
+                                  copy[i].remarks = e.target.value;
+                                  setResultRows(copy);
+                                }}
+                                className="input-field text-xs"
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {examSubTab === 're-evaluations' && (
+                <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                  {allReEvals.length === 0 ? (
+                    <div className="p-8 text-center text-slate-400 text-sm">No re-evaluation requests yet.</div>
+                  ) : allReEvals.map((rv) => (
+                    <div key={rv._id} className="p-4 flex items-center justify-between gap-4 text-xs">
+                      <div>
+                        <p className="font-bold text-slate-900">{rv.studentId?.fullName || 'Student'} · {rv.examName}</p>
+                        <p className="text-slate-600">{rv.reason}</p>
+                        <p className="text-slate-500">Previous: {rv.previousMarks}/{rv.maxMarks} · Status: <strong>{rv.status}</strong></p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReviewReEval(rv);
+                          setReviewForm({ status: 'approved', updatedMarks: rv.previousMarks ?? '', adminRemarks: rv.adminRemarks || '' });
+                        }}
+                        className="btn-primary text-xs px-3 py-1.5"
+                      >
+                        Review
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* FEES */}
+          {activeTab === 'fees' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Fee Ledger</h2>
+                <button type="button" onClick={() => setShowFeeModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" /> Collect / Add Fee
+                </button>
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                    <tr>
+                      <th className="p-3.5">Student</th>
+                      <th className="p-3.5">Total / Paid / Pending</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Super Admin Visibility</th>
+                      <th className="p-3.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {fees.map((f) => (
+                      <tr key={f._id}>
+                        <td className="p-3.5 font-bold">{f.studentId?.fullName} <span className="text-slate-400 font-normal">({f.courseId?.name || 'Tuition'})</span></td>
+                        <td className="p-3.5">₹{f.totalFee} / <strong className="text-emerald-600">₹{f.paidAmount}</strong> / <strong className="text-red-600">₹{f.pendingAmount}</strong></td>
+                        <td className="p-3.5 uppercase font-bold">{f.status}</td>
+                        <td className="p-3.5">
+                          <ShareBadgeButton shared={f.sharedWithSuperAdmin} onToggle={() => handleToggleShare('fee', f._id, f.sharedWithSuperAdmin)} />
+                        </td>
+                        <td className="p-3.5 text-right">
+                          {f.pendingAmount > 0 && (
+                            <button type="button" onClick={() => { setPayModalFee(f); setPayAmount(String(f.pendingAmount)); }} className="px-3 py-1 rounded bg-blue-600 text-white font-bold">
+                              Add Payment
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* CERTIFICATES */}
+          {activeTab === 'certificates' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Certificates</h2>
+                <button type="button" onClick={() => setShowCertModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" /> Issue Certificate
+                </button>
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                    <tr>
+                      <th className="p-3.5">Cert No &amp; Code</th>
+                      <th className="p-3.5">Student &amp; Course</th>
+                      <th className="p-3.5">Grade / %</th>
+                      <th className="p-3.5">Super Admin Visibility</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {certificates.map((c) => (
+                      <tr key={c._id}>
+                        <td className="p-3.5 font-mono font-bold text-indigo-700">{c.certificateNo} <span className="text-slate-400">({c.verificationCode})</span></td>
+                        <td className="p-3.5 font-bold">{c.studentId?.fullName} — <span className="font-normal text-slate-500">{c.courseId?.name}</span></td>
+                        <td className="p-3.5 font-bold">{c.grade} ({c.percentage}%)</td>
+                        <td className="p-3.5">
+                          <ShareBadgeButton shared={c.sharedWithSuperAdmin} onToggle={() => handleToggleShare('certificate', c._id, c.sharedWithSuperAdmin)} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* INQUIRIES */}
+          {activeTab === 'inquiries' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Inquiries</h2>
+                <button type="button" onClick={() => setShowInqModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" /> Add Inquiry
+                </button>
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                    <tr>
+                      <th className="p-3.5">Lead</th>
+                      <th className="p-3.5">Interest &amp; Message</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Super Admin Visibility</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {inquiries.map((inq) => (
+                      <tr key={inq._id}>
+                        <td className="p-3.5 font-bold">{inq.name} <span className="block text-slate-500 font-normal">{inq.phone}</span></td>
+                        <td className="p-3.5">{inq.courseInterest} <span className="block text-slate-500">{inq.message}</span></td>
+                        <td className="p-3.5">
+                          <select
+                            value={inq.status}
+                            onChange={async (e) => {
+                              await updateExcelAdminInquiry(inq._id, { status: e.target.value });
+                              showSuccess('Status updated');
+                              loadAll();
+                            }}
+                            className="input-field text-xs h-8 min-h-0"
+                          >
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="admitted">Admitted</option>
+                            <option value="rejected">Rejected</option>
+                          </select>
+                        </td>
+                        <td className="p-3.5">
+                          <ShareBadgeButton shared={inq.sharedWithSuperAdmin} onToggle={() => handleToggleShare('inquiry', inq._id, inq.sharedWithSuperAdmin)} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* SUPER ADMIN SHARING CONTROL CENTER */}
+          {activeTab === 'sharing' && (
+            <div className="space-y-5">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">Super Admin Data Sharing Control Center</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Sirf wahi data Super Admin Panel me dikhega jise aap yaha ya har section me &quot;Shared&quot; mark karenge.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  { model: 'student', title: 'Students', total: students.length, shared: students.filter((x) => x.sharedWithSuperAdmin).length },
+                  { model: 'course', title: 'Courses', total: courses.length, shared: courses.filter((x) => x.sharedWithSuperAdmin).length },
+                  { model: 'exam', title: 'Exams & Results', total: exams.length, shared: exams.filter((x) => x.sharedWithSuperAdmin).length },
+                  { model: 'fee', title: 'Fee Records', total: fees.length, shared: fees.filter((x) => x.sharedWithSuperAdmin).length },
+                  { model: 'certificate', title: 'Certificates', total: certificates.length, shared: certificates.filter((x) => x.sharedWithSuperAdmin).length },
+                  { model: 'inquiry', title: 'Inquiries / Leads', total: inquiries.length, shared: inquiries.filter((x) => x.sharedWithSuperAdmin).length },
+                ].map((mod) => (
+                  <div key={mod.model} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-bold text-slate-900">{mod.title}</h3>
+                      <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-black">
+                        {mod.shared} / {mod.total} Shared
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleBulkShare(mod.model, true)}
+                        className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                      >
+                        Share All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleBulkShare(mod.model, false)}
+                        className="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                      >
+                        Make All Private
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Add Student Modal */}
+      {showStudentModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Add Excel Skill Student</h3>
+              <button type="button" onClick={() => setShowStudentModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await createExcelAdminStudent(studentForm);
+                showSuccess('Excel Skill student created');
+                setShowStudentModal(false);
+                setStudentForm({ fullName: '', email: '', phone: '', password: '', fatherName: '', city: '', courseIds: [], totalFee: 0, sharedWithSuperAdmin: false });
+                loadAll();
+              }}
+              className="space-y-3"
+            >
+              <input type="text" required placeholder="Full Name *" value={studentForm.fullName} onChange={(e) => setStudentForm({ ...studentForm, fullName: e.target.value })} className="input-field text-sm" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="email" required placeholder="Email *" value={studentForm.email} onChange={(e) => setStudentForm({ ...studentForm, email: e.target.value })} className="input-field text-sm" />
+                <input type="tel" required placeholder="Phone *" value={studentForm.phone} onChange={(e) => setStudentForm({ ...studentForm, phone: e.target.value })} className="input-field text-sm" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="password" placeholder="Login Password (default: Student@123)" value={studentForm.password} onChange={(e) => setStudentForm({ ...studentForm, password: e.target.value })} className="input-field text-sm" />
+                <input type="text" placeholder="City" value={studentForm.city} onChange={(e) => setStudentForm({ ...studentForm, city: e.target.value })} className="input-field text-sm" />
+              </div>
+              <select value={studentForm.courseIds[0] || ''} onChange={(e) => setStudentForm({ ...studentForm, courseIds: e.target.value ? [e.target.value] : [] })} className="input-field text-sm">
+                <option value="">-- Assign Course (Optional) --</option>
+                {courses.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              </select>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" checked={studentForm.sharedWithSuperAdmin} onChange={(e) => setStudentForm({ ...studentForm, sharedWithSuperAdmin: e.target.checked })} />
+                Share this student with Super Admin Panel immediately
+              </label>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Create Student</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Course Modal */}
+      {showCourseModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Add Excel Skill Course</h3>
+              <button type="button" onClick={() => setShowCourseModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await createExcelAdminCourse(courseForm);
+                showSuccess('Course created');
+                setShowCourseModal(false);
+                loadAll();
+              }}
+              className="space-y-3"
+            >
+              <input type="text" required placeholder="Course Name *" value={courseForm.name} onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })} className="input-field text-sm" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Code (e.g. ADCA)" value={courseForm.code} onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })} className="input-field text-sm" />
+                <input type="text" placeholder="Duration (e.g. 6 Months)" value={courseForm.duration} onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })} className="input-field text-sm" />
+              </div>
+              <input type="number" placeholder="Fee (₹)" value={courseForm.fee} onChange={(e) => setCourseForm({ ...courseForm, fee: e.target.value })} className="input-field text-sm" />
+              <textarea rows="2" placeholder="Description" value={courseForm.description} onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })} className="input-field text-sm" />
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" checked={courseForm.sharedWithSuperAdmin} onChange={(e) => setCourseForm({ ...courseForm, sharedWithSuperAdmin: e.target.checked })} />
+                Share with Super Admin Panel
+              </label>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Save Course</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Schedule Exam Modal */}
+      {showExamModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Schedule Excel Skill Exam</h3>
+              <button type="button" onClick={() => setShowExamModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await createExcelAdminExam(examForm);
+                showSuccess('Exam scheduled');
+                setShowExamModal(false);
+                loadAll();
+              }}
+              className="space-y-3"
+            >
+              <input type="text" required placeholder="Exam Name *" value={examForm.name} onChange={(e) => setExamForm({ ...examForm, name: e.target.value })} className="input-field text-sm" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Exam Code (e.g. ESDC-01)" value={examForm.examCode} onChange={(e) => setExamForm({ ...examForm, examCode: e.target.value })} className="input-field text-sm" />
+                <input type="date" required value={examForm.date} onChange={(e) => setExamForm({ ...examForm, date: e.target.value })} className="input-field text-sm" />
+              </div>
+              <select required value={examForm.courseId} onChange={(e) => setExamForm({ ...examForm, courseId: e.target.value })} className="input-field text-sm">
+                <option value="">-- Select Course * --</option>
+                {courses.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Venue" value={examForm.schedule.venue} onChange={(e) => setExamForm({ ...examForm, schedule: { ...examForm.schedule, venue: e.target.value } })} className="input-field text-xs" />
+                <input type="text" placeholder="Shift" value={examForm.schedule.shift} onChange={(e) => setExamForm({ ...examForm, schedule: { ...examForm.schedule, shift: e.target.value } })} className="input-field text-xs" />
+              </div>
+              <div className="flex flex-wrap gap-3 text-xs font-semibold">
+                <label className="flex items-center gap-1.5"><input type="checkbox" checked={examForm.schedule.registrationOpen} onChange={(e) => setExamForm({ ...examForm, schedule: { ...examForm.schedule, registrationOpen: e.target.checked } })} /> Registration Open</label>
+                <label className="flex items-center gap-1.5"><input type="checkbox" checked={examForm.schedule.admitCardPublished} onChange={(e) => setExamForm({ ...examForm, schedule: { ...examForm.schedule, admitCardPublished: e.target.checked } })} /> Publish Admit Cards</label>
+                <label className="flex items-center gap-1.5"><input type="checkbox" checked={examForm.sharedWithSuperAdmin} onChange={(e) => setExamForm({ ...examForm, sharedWithSuperAdmin: e.target.checked })} /> Share with Super Admin</label>
+              </div>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Create Exam</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Question Builder Modal */}
+      {questionExam && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Questions: {questionExam.name}</h3>
+              <button type="button" onClick={() => setQuestionExam(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {(questionExam.questions || []).map((q, idx) => (
+                <div key={idx} className="p-2.5 bg-slate-50 rounded-xl text-xs flex justify-between">
+                  <span><strong>Q{idx + 1}.</strong> {q.questionText}</span>
+                  <button type="button" onClick={async () => {
+                    const qs = [...questionExam.questions];
+                    qs.splice(idx, 1);
+                    const res = await updateExcelAdminExam(questionExam._id, { questions: qs });
+                    setQuestionExam(res.data.exam);
+                    loadAll();
+                  }} className="text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+              ))}
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const qObj = {
+                  type: newQ.type,
+                  questionText: newQ.questionText,
+                  options: newQ.type === 'mcq' ? [newQ.opt0, newQ.opt1, newQ.opt2, newQ.opt3].filter(Boolean) : [],
+                  correctOptionIndex: newQ.type === 'subjective' ? -1 : Number(newQ.correctOptionIndex),
+                  marks: Number(newQ.marks || 1),
+                };
+                const res = await updateExcelAdminExam(questionExam._id, { questions: [...(questionExam.questions || []), qObj] });
+                setQuestionExam(res.data.exam);
+                setNewQ({ type: 'mcq', questionText: '', opt0: '', opt1: '', opt2: '', opt3: '', correctOptionIndex: 0, marks: 1 });
+                showSuccess('Question added');
+                loadAll();
+              }}
+              className="space-y-2 border-t pt-3"
+            >
+              <textarea required rows="2" placeholder="Question text *" value={newQ.questionText} onChange={(e) => setNewQ({ ...newQ, questionText: e.target.value })} className="input-field text-xs" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Option 1 *" value={newQ.opt0} onChange={(e) => setNewQ({ ...newQ, opt0: e.target.value })} className="input-field text-xs" />
+                <input type="text" placeholder="Option 2 *" value={newQ.opt1} onChange={(e) => setNewQ({ ...newQ, opt1: e.target.value })} className="input-field text-xs" />
+                <input type="text" placeholder="Option 3" value={newQ.opt2} onChange={(e) => setNewQ({ ...newQ, opt2: e.target.value })} className="input-field text-xs" />
+                <input type="text" placeholder="Option 4" value={newQ.opt3} onChange={(e) => setNewQ({ ...newQ, opt3: e.target.value })} className="input-field text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select value={newQ.correctOptionIndex} onChange={(e) => setNewQ({ ...newQ, correctOptionIndex: Number(e.target.value) })} className="input-field text-xs">
+                  <option value={0}>Correct: Option 1</option>
+                  <option value={1}>Correct: Option 2</option>
+                  <option value={2}>Correct: Option 3</option>
+                  <option value={3}>Correct: Option 4</option>
+                </select>
+                <input type="number" min="1" placeholder="Marks" value={newQ.marks} onChange={(e) => setNewQ({ ...newQ, marks: e.target.value })} className="input-field text-xs" />
+              </div>
+              <button type="submit" className="btn-primary w-full text-xs py-2">Add Question</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Re-eval Modal */}
+      {reviewReEval && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Resolve Re-evaluation</h3>
+              <button type="button" onClick={() => setReviewReEval(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await resolveExcelExamReEvaluation(reviewReEval.examId, reviewReEval._id, reviewForm);
+                showSuccess('Re-evaluation updated');
+                setReviewReEval(null);
+                loadAll();
+              }}
+              className="space-y-3"
+            >
+              <select value={reviewForm.status} onChange={(e) => setReviewForm({ ...reviewForm, status: e.target.value })} className="input-field text-xs">
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="under_review">Under Review</option>
+              </select>
+              <input type="number" placeholder="Updated Marks" value={reviewForm.updatedMarks} onChange={(e) => setReviewForm({ ...reviewForm, updatedMarks: e.target.value })} className="input-field text-xs" />
+              <textarea rows="2" placeholder="Remarks" value={reviewForm.adminRemarks} onChange={(e) => setReviewForm({ ...reviewForm, adminRemarks: e.target.value })} className="input-field text-xs" />
+              <button type="submit" className="btn-primary w-full text-xs py-2">Save Decision</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Fee Modal */}
+      {showFeeModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Create Fee Record</h3>
+              <button type="button" onClick={() => setShowFeeModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <form onSubmit={async (e) => { e.preventDefault(); await createExcelAdminFee(feeForm); showSuccess('Fee created'); setShowFeeModal(false); loadAll(); }} className="space-y-3">
+              <select required value={feeForm.studentId} onChange={(e) => setFeeForm({ ...feeForm, studentId: e.target.value })} className="input-field text-xs">
+                <option value="">-- Select Student * --</option>
+                {students.map((s) => <option key={s._id} value={s._id}>{s.fullName} ({s.studentIdNo})</option>)}
+              </select>
+              <select value={feeForm.courseId} onChange={(e) => setFeeForm({ ...feeForm, courseId: e.target.value })} className="input-field text-xs">
+                <option value="">-- Course (Optional) --</option>
+                {courses.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="number" required placeholder="Total Fee (₹)" value={feeForm.totalFee} onChange={(e) => setFeeForm({ ...feeForm, totalFee: e.target.value })} className="input-field text-xs" />
+                <input type="number" placeholder="Paid Now (₹)" value={feeForm.paidNow} onChange={(e) => setFeeForm({ ...feeForm, paidNow: e.target.value })} className="input-field text-xs" />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={feeForm.sharedWithSuperAdmin} onChange={(e) => setFeeForm({ ...feeForm, sharedWithSuperAdmin: e.target.checked })} /> Share with Super Admin</label>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Save Fee</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Payment Modal */}
+      {payModalFee && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-3">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Record Payment</h3>
+              <button type="button" onClick={() => setPayModalFee(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <form onSubmit={async (e) => { e.preventDefault(); await addExcelAdminFeePayment(payModalFee._id, { amount: payAmount, mode: 'cash' }); showSuccess('Payment recorded'); setPayModalFee(null); loadAll(); }} className="space-y-3">
+              <input type="number" required value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="input-field text-sm" />
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Confirm Payment</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Issue Certificate Modal */}
+      {showCertModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Issue Excel Skill Certificate</h3>
+              <button type="button" onClick={() => setShowCertModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <form onSubmit={async (e) => { e.preventDefault(); await createExcelAdminCertificate(certForm); showSuccess('Certificate issued'); setShowCertModal(false); loadAll(); }} className="space-y-3">
+              <select required value={certForm.studentId} onChange={(e) => setCertForm({ ...certForm, studentId: e.target.value })} className="input-field text-xs">
+                <option value="">-- Select Student * --</option>
+                {students.map((s) => <option key={s._id} value={s._id}>{s.fullName}</option>)}
+              </select>
+              <select required value={certForm.courseId} onChange={(e) => setCertForm({ ...certForm, courseId: e.target.value })} className="input-field text-xs">
+                <option value="">-- Select Course * --</option>
+                {courses.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Grade (e.g. A+)" value={certForm.grade} onChange={(e) => setCertForm({ ...certForm, grade: e.target.value })} className="input-field text-xs" />
+                <input type="number" placeholder="Percentage" value={certForm.percentage} onChange={(e) => setCertForm({ ...certForm, percentage: e.target.value })} className="input-field text-xs" />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={certForm.sharedWithSuperAdmin} onChange={(e) => setCertForm({ ...certForm, sharedWithSuperAdmin: e.target.checked })} /> Share with Super Admin</label>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Issue Certificate</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Inquiry Modal */}
+      {showInqModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base">Add Excel Skill Inquiry</h3>
+              <button type="button" onClick={() => setShowInqModal(false)}><X className="w-4 h-4" /></button>
+            </div>
+            <form onSubmit={async (e) => { e.preventDefault(); await createExcelAdminInquiry(inqForm); showSuccess('Inquiry added'); setShowInqModal(false); loadAll(); }} className="space-y-3">
+              <input type="text" required placeholder="Name *" value={inqForm.name} onChange={(e) => setInqForm({ ...inqForm, name: e.target.value })} className="input-field text-xs" />
+              <input type="tel" required placeholder="Phone *" value={inqForm.phone} onChange={(e) => setInqForm({ ...inqForm, phone: e.target.value })} className="input-field text-xs" />
+              <input type="text" placeholder="Course Interest" value={inqForm.courseInterest} onChange={(e) => setInqForm({ ...inqForm, courseInterest: e.target.value })} className="input-field text-xs" />
+              <textarea rows="2" placeholder="Message" value={inqForm.message} onChange={(e) => setInqForm({ ...inqForm, message: e.target.value })} className="input-field text-xs" />
+              <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={inqForm.sharedWithSuperAdmin} onChange={(e) => setInqForm({ ...inqForm, sharedWithSuperAdmin: e.target.checked })} /> Share with Super Admin</label>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">Save Inquiry</button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

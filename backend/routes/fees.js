@@ -1,6 +1,7 @@
 const express = require('express');
 const Fee = require('../models/Fee');
 const { protect, partnerOrAdmin } = require('../middleware/auth');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -15,6 +16,7 @@ router.get('/', protect, partnerOrAdmin, async (req, res) => {
     }
     if (req.query.status) filter.status = req.query.status;
     if (req.query.studentId) filter.studentId = req.query.studentId;
+    applySuperAdminScopeFilter(filter, req.user);
     const fees = await Fee.find(filter)
       .populate('studentId', 'fullName phone')
       .populate('courseId', 'name')

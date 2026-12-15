@@ -1,6 +1,7 @@
 const express = require('express');
 const Inquiry = require('../models/Inquiry');
 const { protect, partnerOrAdmin, superAdminOnly } = require('../middleware/auth');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -71,6 +72,7 @@ router.get('/', protect, partnerOrAdmin, async (req, res) => {
       }
     }
     if (req.query.status) filter.status = req.query.status;
+    applySuperAdminScopeFilter(filter, req.user);
     const inquiries = await Inquiry.find(filter).sort({ createdAt: -1 });
     res.json({ success: true, count: inquiries.length, inquiries });
   } catch (error) {

@@ -8,9 +8,10 @@ const userSchema = new mongoose.Schema({
   phone: { type: String },
   role: {
     type: String,
-    enum: ['super_admin', 'partner', 'staff', 'student', 'counsellor', 'trainer'],
+    enum: ['super_admin', 'unit_admin', 'partner', 'staff', 'student', 'counsellor', 'trainer'],
     required: true,
   },
+  unitScope: { type: String, default: '' },
   partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partner' },
   isActive: { type: Boolean, default: true },
   roleId: { type: mongoose.Schema.Types.ObjectId, ref: 'Role' },

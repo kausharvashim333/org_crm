@@ -2,6 +2,7 @@ const express = require('express');
 const Course = require('../models/Course');
 const { protect, partnerOrAdmin, superAdminOnly } = require('../middleware/auth');
 const { escapeRegex } = require('../utils/sanitize');
+const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
 
 const router = express.Router();
 
@@ -139,6 +140,8 @@ router.get('/', protect, async (req, res) => {
     if (req.query.centerType && req.query.centerType !== 'All') {
       filter.centerType = { $in: [req.query.centerType, 'All'] };
     }
+
+    applySuperAdminScopeFilter(filter, req.user);
 
     const rawCourses = await Course.find(filter).sort({ displayOrder: 1, isStandard: -1, createdAt: -1 });
     const targetPartnerId = req.user.role === 'partner' ? req.user.partnerId : (req.query.partnerId || null);

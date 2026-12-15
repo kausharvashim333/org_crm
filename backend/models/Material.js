@@ -22,6 +22,9 @@ const materialSchema = new mongoose.Schema({
   uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   downloads: [{ studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student' }, date: { type: Date, default: Date.now } }],
   isActive: { type: Boolean, default: true },
+  unitScope: { type: String, default: '' },
+  sharedWithSuperAdmin: { type: Boolean, default: false },
+  sharedAt: { type: Date },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Material', materialSchema);

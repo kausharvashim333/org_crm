@@ -113,6 +113,9 @@ const studentSchema = new mongoose.Schema({
     transactionId: { type: String },
     paidAt: { type: Date },
   },
+  unitScope: { type: String, default: '' },
+  sharedWithSuperAdmin: { type: Boolean, default: false },
+  sharedAt: { type: Date },
 }, { timestamps: true });
 
 studentSchema.index({ partnerId: 1, phone: 1 });

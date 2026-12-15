@@ -29,6 +29,24 @@ export const TrainerRoute = ({ children }) => {
   return children;
 };
 
+export const ExcelAdminRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
+  if (!user || user.role !== 'unit_admin' || user.unitScope !== 'excel-skill-development-center') {
+    return <Navigate to="/excel-skill/admin-login" />;
+  }
+  return children;
+};
+
+export const ExcelStudentRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
+  if (!user || user.role !== 'student') {
+    return <Navigate to="/excel-skill/student-login" />;
+  }
+  return children;
+};
+
 export const PublicRoute = ({ children }) => {
   const { loading } = useAuth();
   if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
