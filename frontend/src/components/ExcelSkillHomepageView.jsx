@@ -164,63 +164,93 @@ export default function ExcelSkillHomepageView({
         </div>
       </div>
 
-      {/* Modern Hero Section */}
-      <section className="relative overflow-hidden bg-[#070b14] text-white border-b border-slate-800">
-        {/* Background Layer */}
-        {hero.bannerImage ? (
-          <div
-            className="absolute inset-0 opacity-30"
-            style={{
-              background: `url(${fixUrl(hero.bannerImage)}) center/cover no-repeat`,
-            }}
-          />
-        ) : null}
-        {/* Tech Grid & Radial Mesh */}
+      {/* Modern Light-Editorial Hero Banner Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/60 to-cyan-50/50 text-slate-900 border-b border-slate-200/80">
+        {/* Subtle Dot Grid & Ambient Mesh */}
         <div
-          className="absolute inset-0 opacity-[0.14] pointer-events-none"
+          className="absolute inset-0 opacity-[0.35] pointer-events-none"
           style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(148,163,184,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.22) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
+            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(37,99,235,0.16) 1px, transparent 0)',
+            backgroundSize: '28px 28px',
           }}
         />
         <div
-          className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full blur-[130px] opacity-30 pointer-events-none"
+          className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[120px] opacity-20 pointer-events-none"
           style={{ backgroundColor: themeColor }}
         />
-        <div className="absolute -bottom-32 right-0 w-[460px] h-[460px] rounded-full blur-[130px] opacity-20 bg-cyan-500 pointer-events-none" />
+        <div className="absolute -bottom-32 right-0 w-[440px] h-[440px] rounded-full blur-[120px] opacity-20 bg-cyan-400 pointer-events-none" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Column (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 space-y-8">
+          {/* Dedicated Crisp Framed Banner Showcase (when bannerImage is uploaded in Admin) */}
+          {hero.bannerImage && (
+            <div className="relative rounded-3xl overflow-hidden bg-white p-1.5 sm:p-2 shadow-xl shadow-blue-900/10 border border-slate-200/90 group">
+              <div className="relative rounded-2xl overflow-hidden bg-slate-900">
+                <img
+                  src={fixUrl(hero.bannerImage)}
+                  alt={hero.heading || department.name}
+                  className="w-full h-[200px] sm:h-[300px] lg:h-[380px] object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
+                />
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    {hero.badge || 'IT & Vocational Skill Unit'}
                   </span>
-                  {hero.badge || 'IT & Vocational Skill Unit'}
-                </span>
-                {department.code && (
-                  <span className="px-3 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-bold tracking-widest uppercase text-slate-300">
-                    {department.code}
-                  </span>
-                )}
+                  {department.code && (
+                    <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold tracking-widest uppercase">
+                      {department.code}
+                    </span>
+                  )}
+                </div>
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4">
+                  <Link
+                    to={hero.ctaPrimaryLink || '/admission'}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-lg transition-transform hover:scale-105"
+                    style={{ background: `linear-gradient(135deg, ${themeColor}, #0284c7)` }}
+                  >
+                    <span>{hero.ctaPrimaryText || 'Apply Now'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
+            </div>
+          )}
 
-              <div className="space-y-3">
-                <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.08] text-white">
+          {/* Split Editorial Hero Content + Visual Showcase Card */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column (7 cols) */}
+            <div className="lg:col-span-7 space-y-5">
+              {!hero.bannerImage && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-blue-200 text-xs font-bold uppercase tracking-wider shadow-xs"
+                    style={{ color: themeColor }}
+                  >
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    {hero.badge || 'IT & Vocational Skill Unit'}
+                  </span>
+                  {department.code && (
+                    <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold tracking-widest uppercase">
+                      {department.code}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-2.5">
+                <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black tracking-tight leading-[1.08] text-slate-900">
                   {hero.heading || department.name}
                 </h1>
                 {hero.subheading && (
-                  <p className="text-sm sm:text-base font-semibold text-cyan-300/95 tracking-wide">
+                  <p className="text-sm sm:text-base font-bold tracking-wide" style={{ color: themeColor }}>
                     {hero.subheading}
                   </p>
                 )}
               </div>
 
-              <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl leading-relaxed font-normal">
+              <p className="text-sm sm:text-base lg:text-lg text-slate-600 max-w-2xl leading-relaxed font-normal">
                 {hero.description ||
                   about.description ||
                   'Industry-aligned computer education, modern practical labs, vocational skill trades, and job-ready certification programs.'}
@@ -235,9 +265,9 @@ export default function ExcelSkillHomepageView({
                       key={idx}
                       type="button"
                       onClick={() => handlePillarClick(pill.query)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 hover:border-cyan-400/40 text-xs font-semibold text-slate-200 transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200/90 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 shadow-2xs transition-all"
                     >
-                      <PIcon className="w-3.5 h-3.5 text-cyan-400" />
+                      <PIcon className="w-3.5 h-3.5" style={{ color: themeColor }} />
                       <span>{pill.label}</span>
                     </button>
                   );
@@ -248,7 +278,7 @@ export default function ExcelSkillHomepageView({
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   to={hero.ctaPrimaryLink || '/admission'}
-                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 rounded-xl font-bold text-sm text-white shadow-xl shadow-blue-600/25 transition-all hover:scale-[1.03]"
+                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-blue-600/20 transition-all hover:scale-[1.03]"
                   style={{ background: `linear-gradient(135deg, ${themeColor}, #0284c7)` }}
                 >
                   <GraduationCap className="w-4 h-4" />
@@ -258,84 +288,84 @@ export default function ExcelSkillHomepageView({
 
                 <a
                   href="#excel-courses"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all"
                 >
-                  <BookOpen className="w-4 h-4" style={{ color: themeColor }} />
+                  <BookOpen className="w-4 h-4 text-cyan-300" />
                   <span>{hero.ctaSecondaryText || 'Explore Programs'}</span>
                 </a>
 
                 <a
                   href="#excel-contact"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/20 text-white font-bold text-sm transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
                 >
-                  <Phone className="w-4 h-4 text-cyan-300" />
+                  <Phone className="w-4 h-4" style={{ color: themeColor }} />
                   <span>Book Free Counselling</span>
                 </a>
               </div>
 
               {/* Trust Badges Row */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-white/10 text-xs text-slate-300 font-medium">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-slate-200/90 text-xs text-slate-600 font-semibold">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" /> Govt &amp; ISO Certified
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> Govt &amp; ISO Certified
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Laptop className="w-4 h-4 text-cyan-400" /> 100% Practical Computer Labs
+                  <Laptop className="w-4 h-4" style={{ color: themeColor }} /> 100% Practical Computer Labs
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <BadgeCheck className="w-4 h-4 text-blue-400" /> Online Verifiable Certificates
+                  <BadgeCheck className="w-4 h-4 text-indigo-600" /> Online Verifiable Certificates
                 </span>
               </div>
             </div>
 
-            {/* Right Column (5 cols) — Modern Bento Snapshot Card */}
+            {/* Right Column (5 cols) — Clean Modern White/Glass Snapshot Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-white/[0.06] backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-2xl space-y-5 relative overflow-hidden">
+              <div className="rounded-3xl bg-white/95 backdrop-blur-xl border border-slate-200/90 p-5 sm:p-6 shadow-xl shadow-slate-200/70 space-y-5 relative overflow-hidden">
                 <div
-                  className="absolute top-0 left-0 right-0 h-1"
+                  className="absolute top-0 left-0 right-0 h-1.5"
                   style={{ background: `linear-gradient(90deg, ${themeColor}, #06b6d4, ${themeColor})` }}
                 />
 
                 {/* Card Header */}
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-3">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-lg shrink-0"
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0"
                       style={{ background: `linear-gradient(135deg, ${themeColor}, #06b6d4)` }}
                     >
                       <Cpu className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                      <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: themeColor }}>
                         Skill Unit Snapshot
                       </p>
-                      <h2 className="text-base sm:text-lg font-extrabold text-white leading-tight">
+                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
                         {department.name}
                       </h2>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider shrink-0">
                     Active Batch
                   </span>
                 </div>
 
                 {/* Live KPI Bento Grid */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-slate-900/70 border border-white/10">
-                    <p className="text-2xl font-black text-white">{courses.length}</p>
-                    <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">
+                  <div className="p-3.5 rounded-2xl bg-slate-900 text-white">
+                    <p className="text-2xl font-black">{courses.length}</p>
+                    <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
                       Live Courses
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-slate-900/70 border border-white/10">
-                    <p className="text-2xl font-black text-white">{partnersCount}</p>
-                    <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">
+                  <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-100">
+                    <p className="text-2xl font-black" style={{ color: themeColor }}>{partnersCount}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">
                       Training Centers
                     </p>
                   </div>
                   {stats.slice(0, 2).map((s, idx) => (
-                    <div key={idx} className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10">
-                      <p className="text-xl font-black text-cyan-300">{s.value}</p>
-                      <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                    <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                      <p className="text-xl font-black text-slate-900">{s.value}</p>
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">
                         {s.label}
                       </p>
                     </div>
@@ -346,50 +376,50 @@ export default function ExcelSkillHomepageView({
                 {notices.length > 0 ? (
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                        <Bell className="w-3.5 h-3.5 text-amber-400" /> Latest Circulars
+                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                        <Bell className="w-3.5 h-3.5 text-amber-500" /> Latest Circulars
                       </span>
-                      <a href="#excel-notices" className="text-cyan-300 hover:underline font-semibold">
+                      <a href="#excel-notices" className="font-bold hover:underline" style={{ color: themeColor }}>
                         View all ({notices.length})
                       </a>
                     </div>
                     {notices.slice(0, 2).map((n, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
+                      <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-white line-clamp-1">{n.title}</span>
+                          <span className="font-bold text-slate-900 line-clamp-1">{n.title}</span>
                           {n.badge && (
-                            <span className="px-1.5 py-0.5 rounded bg-red-500 text-white text-[9px] font-black uppercase shrink-0">
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase shrink-0">
                               {n.badge}
                             </span>
                           )}
                         </div>
                         {n.description && (
-                          <p className="text-slate-400 text-[11px] line-clamp-1 mt-0.5">{n.description}</p>
+                          <p className="text-slate-500 text-[11px] line-clamp-1 mt-0.5">{n.description}</p>
                         )}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-600/20 to-cyan-600/15 border border-blue-400/25 space-y-2">
-                    <p className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <PlayCircle className="w-4 h-4 text-cyan-300" /> Career-First Curriculum
+                  <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-200/80 space-y-1.5">
+                    <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <PlayCircle className="w-4 h-4" style={{ color: themeColor }} /> Career-First Curriculum
                     </p>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
                       Practical assignments in MS Excel, Tally Prime GST, Office Automation, and Vocational Trades with verified certification.
                     </p>
                   </div>
                 )}
 
                 {contact.headName && (
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2 text-slate-300">
-                      <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-slate-600">
+                      <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span>
                         <span className="text-slate-400">{contact.headRole || 'Coordinator'}:</span>{' '}
-                        <strong className="text-white">{contact.headName}</strong>
+                        <strong className="text-slate-900">{contact.headName}</strong>
                       </span>
                     </div>
-                    {contact.phone && <span className="text-cyan-300 font-semibold">{contact.phone}</span>}
+                    {contact.phone && <span className="font-bold" style={{ color: themeColor }}>{contact.phone}</span>}
                   </div>
                 )}
               </div>
