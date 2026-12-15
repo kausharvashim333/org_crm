@@ -41,6 +41,7 @@ const PartnerGalleryPage = lazy(() => import('./pages/public/PartnerGalleryPage'
 const PartnerNoticesPage = lazy(() => import('./pages/public/PartnerNoticesPage'));
 const DisclaimerPage = lazy(() => import('./pages/public/DisclaimerPage'));
 const DepartmentHomepage = lazy(() => import('./pages/public/DepartmentHomepage'));
+const ExcelSkillLogin = lazy(() => import('./pages/public/ExcelSkillLogin'));
 
 // SuperAdmin Pages (Lazy)
 const SuperAdminLogin = lazy(() => import('./pages/superadmin/Login'));
@@ -67,6 +68,7 @@ const SecurityAndBackup = lazy(() => import('./pages/superadmin/SecurityAndBacku
 const AdminAddons = lazy(() => import('./pages/superadmin/AdminAddons'));
 const AdminCounselling = lazy(() => import('./pages/superadmin/AdminCounselling'));
 const PartnerSettlements = lazy(() => import('./pages/superadmin/PartnerSettlements'));
+const AdminExams = lazy(() => import('./pages/superadmin/AdminExams'));
 
 // Trainer Pages (Lazy)
 const TrainerLogin = lazy(() => import('./pages/trainer/Login'));
@@ -170,6 +172,8 @@ export default function App() {
         <Route path="/verify-certificate" element={<CertificateVerify />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />
         <Route path="/department/:slug" element={<DepartmentHomepage />} />
+        <Route path="/department/excel-skill-development-center/student-login" element={<ExcelSkillLogin mode="student" />} />
+        <Route path="/department/excel-skill-development-center/admin-login" element={<ExcelSkillLogin mode="admin" />} />
         <Route path="/unit/:slug" element={<DepartmentHomepage />} />
         <Route path="/notices" element={<OrgNoticesPage />} />
         <Route path="/gallery" element={<OrgGalleryPage />} />
@@ -201,6 +205,7 @@ export default function App() {
                 <Route path="courses" element={<AdminCourses />} />
                 <Route path="trainers" element={<AdminTrainers />} />
                 <Route path="batches" element={<AdminTrainers />} />
+                <Route path="exams" element={<AdminExams />} />
                 <Route path="orders" element={<AdminOrders />} />
                 <Route path="coupons" element={<AdminCoupons />} />
                 <Route path="projects" element={<AdminProjects />} />

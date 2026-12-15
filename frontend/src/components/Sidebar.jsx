@@ -63,6 +63,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
       links: [
         { to: '/admin/students', icon: Users, label: 'All Enrolled Students' },
         { to: '/admin/certificates', icon: Award, label: 'Verifiable Certificates' },
+        { to: '/admin/exams', icon: ClipboardList, label: 'Exams, Admit Cards & Results' },
         { to: '/admin/materials', icon: FolderOpen, label: 'Study Materials & Notes' },
         { to: '/admin/trainers', icon: GraduationCap, label: 'Trainers & Batches' },
       ],

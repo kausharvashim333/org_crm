@@ -28,23 +28,61 @@ const submissionSchema = new mongoose.Schema({
   tabSwitchCount: { type: Number, default: 0 },
 }, { _id: true });
 
+const registrationSchema = new mongoose.Schema({
+  studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
+  rollNumber: { type: String, default: '' },
+  seatNo: { type: String, default: '' },
+  admitCardCode: { type: String, default: '' },
+  status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+  remarks: { type: String, default: '' },
+  registeredAt: { type: Date, default: Date.now },
+  approvedAt: { type: Date },
+}, { _id: true });
+
+const reEvaluationSchema = new mongoose.Schema({
+  studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
+  reason: { type: String, required: true },
+  previousMarks: { type: Number, default: 0 },
+  updatedMarks: { type: Number },
+  status: { type: String, enum: ['pending', 'under_review', 'approved', 'rejected'], default: 'pending' },
+  adminRemarks: { type: String, default: '' },
+  requestedAt: { type: Date, default: Date.now },
+  resolvedAt: { type: Date },
+}, { _id: true });
+
 const examSchema = new mongoose.Schema({
-  partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partner', required: true },
-  batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch', required: true },
+  partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partner' },
+  batchId: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch' },
   courseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true },
+  departmentSlug: { type: String, default: 'excel-skill-development-center' },
   name: { type: String, required: true },
+  examCode: { type: String, default: '' },
   examType: { type: String, enum: ['internal', 'external', 'midterm', 'final'], default: 'internal' },
   date: { type: Date, required: true },
   maxMarks: { type: Number, default: 100 },
   passingMarks: { type: Number, default: 40 },
   syllabus: { type: String },
+  schedule: {
+    startTime: { type: String, default: '10:00 AM' },
+    endTime: { type: String, default: '11:30 AM' },
+    reportingTime: { type: String, default: '09:30 AM' },
+    shift: { type: String, default: 'Morning Shift' },
+    venue: { type: String, default: 'Online / Center Lab' },
+    registrationOpen: { type: Boolean, default: true },
+    autoApproveRegistration: { type: Boolean, default: false },
+    registrationDeadline: { type: Date },
+    admitCardPublished: { type: Boolean, default: false },
+  },
   questions: [questionSchema],
   submissions: [submissionSchema],
+  registrations: [registrationSchema],
+  reEvaluations: [reEvaluationSchema],
   results: [{
     studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student' },
     marksObtained: { type: Number },
     grade: { type: String },
     status: { type: String, enum: ['pass', 'fail', 'absent'] },
+    remarks: { type: String, default: '' },
   }],
   examSettings: {
     durationMinutes: { type: Number, default: 60 },

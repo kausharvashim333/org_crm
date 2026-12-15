@@ -9,7 +9,7 @@ import {
   Phone, Mail, MapPin, Target, Heart, TrendingUp, Monitor, Clock,
   Sparkles, Zap, Shield, Rocket, FileText, Bell, CheckCircle2,
   Compass, Layers, ArrowLeft, ArrowUpRight, Send, UserCheck, Image as ImageIcon,
-  Search, ShieldCheck, Laptop, Code2, Cpu, BadgeCheck, PlayCircle
+  Search, ShieldCheck, Laptop, Code2, Cpu, BadgeCheck, PlayCircle, LogIn, Lock
 } from 'lucide-react';
 
 const iconMap = {
@@ -141,26 +141,42 @@ export default function ExcelSkillHomepageView({
             </span>
           </div>
 
-          {otherDepartments.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5" style={{ scrollbarWidth: 'none' }}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
-                Other Units:
-              </span>
-              {otherDepartments.map((od) => {
-                const OdIcon = iconMap[od.icon] || Building;
-                return (
-                  <Link
-                    key={od._id || od.slug}
-                    to={`/department/${od.slug}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-[11px] font-bold whitespace-nowrap transition-colors shrink-0"
-                  >
-                    <OdIcon className="w-3 h-3" style={{ color: od.themeColor || themeColor }} />
-                    {od.shortLabel || od.name}
-                  </Link>
-                );
-              })}
+          <div className="flex flex-wrap items-center gap-2">
+            {otherDepartments.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5" style={{ scrollbarWidth: 'none' }}>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                  Other Units:
+                </span>
+                {otherDepartments.map((od) => {
+                  const OdIcon = iconMap[od.icon] || Building;
+                  return (
+                    <Link
+                      key={od._id || od.slug}
+                      to={`/department/${od.slug}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-[11px] font-bold whitespace-nowrap transition-colors shrink-0"
+                    >
+                      <OdIcon className="w-3 h-3" style={{ color: od.themeColor || themeColor }} />
+                      {od.shortLabel || od.name}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+            <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+              <Link
+                to="/department/excel-skill-development-center/student-login"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
+              >
+                <LogIn className="w-3 h-3" /> Student Login
+              </Link>
+              <Link
+                to="/department/excel-skill-development-center/admin-login"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
+              >
+                <Lock className="w-3 h-3" /> Admin Login
+              </Link>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
@@ -294,13 +310,20 @@ export default function ExcelSkillHomepageView({
                   <span>{hero.ctaSecondaryText || 'Explore Programs'}</span>
                 </a>
 
-                <a
-                  href="#excel-contact"
+                <Link
+                  to="/department/excel-skill-development-center/student-login"
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
                 >
-                  <Phone className="w-4 h-4" style={{ color: themeColor }} />
-                  <span>Book Free Counselling</span>
-                </a>
+                  <LogIn className="w-4 h-4" style={{ color: themeColor }} />
+                  <span>Student Login</span>
+                </Link>
+                <Link
+                  to="/department/excel-skill-development-center/admin-login"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
+                >
+                  <Lock className="w-4 h-4 text-slate-700" />
+                  <span>Admin Login</span>
+                </Link>
               </div>
 
               {/* Trust Badges Row */}

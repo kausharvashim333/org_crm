@@ -136,6 +136,15 @@ export const getExamQuestions = (id) => API.get(`/exams/${id}/questions`);
 export const submitExamAnswers = (id, data) => API.post(`/exams/${id}/submit`, data);
 export const getExamAnalytics = (id) => API.get(`/exams/${id}/analytics`);
 export const gradeSubmission = (examId, studentId, grades) => API.put(`/exams/${examId}/submissions/${studentId}/grade`, { grades });
+export const registerForExam = (id) => API.post(`/exams/${id}/register`);
+export const getExamAdmitCard = (id) => API.get(`/exams/${id}/admit-card`);
+export const requestExamReEvaluation = (id, reason) => API.post(`/exams/${id}/re-evaluation`, { reason });
+export const getAdminExamRegistrations = (params) => API.get('/exams/admin/registrations', { params });
+export const getAdminExamReEvaluations = (params) => API.get('/exams/admin/re-evaluations', { params });
+export const updateExamRegistration = (examId, regId, data) => API.put(`/exams/${examId}/registrations/${regId}`, data);
+export const approveAllExamRegistrations = (examId) => API.post(`/exams/${examId}/registrations/approve-all`);
+export const toggleAdmitCardsPublish = (examId, published) => API.put(`/exams/${examId}/admit-cards/publish`, { published });
+export const resolveExamReEvaluation = (examId, reqId, data) => API.put(`/exams/${examId}/re-evaluations/${reqId}`, data);
 
 // Question Bank
 export const getQuestionBank = (params) => API.get('/question-bank', { params });
