@@ -5,6 +5,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
 import Lightbox from '../../components/ui/Lightbox';
+import ExcelSkillHomepageView from '../../components/ExcelSkillHomepageView';
 import { useToast } from '../../context/ToastContext';
 import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
@@ -133,6 +134,21 @@ export default function DepartmentHomepage() {
         </div>
         <Footer />
       </div>
+    );
+  }
+
+  if (department.slug === 'excel-skill-development-center') {
+    return (
+      <ExcelSkillHomepageView
+        department={department}
+        courses={courses}
+        partnersCount={partnersCount}
+        otherDepartments={otherDepartments}
+        inquiryForm={inquiryForm}
+        setInquiryForm={setInquiryForm}
+        onInquirySubmit={handleInquirySubmit}
+        submitting={submitting}
+      />
     );
   }
 
