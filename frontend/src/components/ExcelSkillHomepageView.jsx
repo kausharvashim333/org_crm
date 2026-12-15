@@ -652,7 +652,7 @@ export default function ExcelSkillHomepageView({
                         Syllabus
                       </Link>
                       <Link
-                        to={`/checkout/${course._id}`}
+                        to={`/admission?courseId=${course._id}`}
                         className="px-3.5 py-1.5 rounded-lg text-white text-xs font-bold transition-all hover:opacity-95 inline-flex items-center gap-1 shadow-xs"
                         style={{ backgroundColor: themeColor }}
                       >

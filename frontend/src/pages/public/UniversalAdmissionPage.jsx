@@ -55,6 +55,8 @@ export default function UniversalAdmissionPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const paramPartnerId = searchParams.get('partnerId');
+  const paramCourseId = searchParams.get('courseId');
+  const paramCourseName = searchParams.get('course');
   const { showSuccess, showError } = useToast();
 
   const [step, setStep] = useState(1);
@@ -68,7 +70,7 @@ export default function UniversalAdmissionPage() {
   // Form State
   const [formData, setFormData] = useState({
     partnerId: paramPartnerId || '',
-    courseId: '',
+    courseId: paramCourseId || '',
     fullName: '',
     fatherName: '',
     motherName: '',
@@ -175,7 +177,8 @@ export default function UniversalAdmissionPage() {
 
           // Filter courses for target partner
           const pType = targetPartner.centerType || 'Computer & IT Training';
-          const filteredCourses = (coursesRes.data.courses || []).filter(c => {
+          const allCourses = coursesRes.data.courses || [];
+          const filteredCourses = allCourses.filter(c => {
             if (!c.isActive) return false;
             if (c.partnerId === targetPartner._id) return true;
             if (c.isStandard) {
@@ -183,11 +186,35 @@ export default function UniversalAdmissionPage() {
             }
             return false;
           });
+          if (paramCourseId) {
+            const matched = allCourses.find(c => c._id === paramCourseId);
+            if (matched && !filteredCourses.some(c => c._id === matched._id)) {
+              filteredCourses.unshift(matched);
+            }
+          }
           setCourses(filteredCourses);
         } else {
           setPartners(activePartners);
-          const activeCourses = (coursesRes.data.courses || []).filter(c => c.isActive);
+          const allCourses = coursesRes.data.courses || [];
+          const activeCourses = allCourses.filter(c => c.isActive);
           setCourses(activeCourses);
+
+          if (paramCourseId) {
+            const matched = activeCourses.find(c => c._id === paramCourseId) || allCourses.find(c => c._id === paramCourseId);
+            if (matched) {
+              if (!activeCourses.some(c => c._id === matched._id)) {
+                setCourses([matched, ...activeCourses]);
+              }
+              setFormData(prev => ({ ...prev, courseId: matched._id }));
+            }
+          } else if (paramCourseName) {
+            const q = paramCourseName.toLowerCase().trim();
+            const matched = activeCourses.find(c => c.name?.toLowerCase().trim() === q) ||
+              activeCourses.find(c => c.name?.toLowerCase().includes(q));
+            if (matched) {
+              setFormData(prev => ({ ...prev, courseId: matched._id }));
+            }
+          }
         }
 
         setHp(hpRes.data.homepage);
@@ -197,7 +224,7 @@ export default function UniversalAdmissionPage() {
         showError('Failed to load centers and courses');
         setLoading(false);
       });
-  }, [paramPartnerId]);
+  }, [paramPartnerId, paramCourseId, paramCourseName]);
 
   // Filter courses when partnerId changes manually
   useEffect(() => {

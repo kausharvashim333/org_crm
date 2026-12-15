@@ -1115,7 +1115,7 @@ export default function OrgHomepage() {
                                 Syllabus
                               </button>
                               <Link
-                                to="/admission"
+                                to={`/admission?course=${encodeURIComponent(c.name || '')}`}
                                 className="py-2 px-3 rounded-lg text-white text-xs font-bold text-center transition-all shadow-xs hover:shadow-md"
                                 style={{ backgroundColor: themeColor }}
                               >

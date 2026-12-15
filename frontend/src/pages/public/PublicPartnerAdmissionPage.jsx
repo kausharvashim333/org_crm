@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { getPublicHomepage, getPublicCourses, submitPublicAdmission } from '../../api';
 import API from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
@@ -24,6 +24,8 @@ const RULES_CHECKLIST = [
 
 export default function PublicPartnerAdmissionPage() {
   const { slug } = useParams();
+  const [searchParams] = useSearchParams();
+  const paramCourseId = searchParams.get('courseId');
   const { showSuccess, showError } = useToast();
 
   const [data, setData] = useState(null);
@@ -85,12 +87,15 @@ export default function PublicPartnerAdmissionPage() {
           .then(cRes => {
             const courseList = cRes.data.courses || [];
             setCourses(courseList);
+            if (paramCourseId && courseList.some(c => c._id === paramCourseId)) {
+              setFormData(prev => ({ ...prev, courseId: paramCourseId }));
+            }
             setLoading(false);
           })
           .catch(() => setLoading(false));
       })
       .catch(() => setLoading(false));
-  }, [slug]);
+  }, [slug, paramCourseId]);
 
   if (loading) {
     return (

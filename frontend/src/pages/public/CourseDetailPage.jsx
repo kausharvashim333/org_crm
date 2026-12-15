@@ -131,7 +131,7 @@ export default function CourseDetailPage() {
             <div className="p-4 bg-slate-800 text-slate-300 text-xs flex items-center justify-between">
               <span>Enjoy this free sample lesson. Full course includes all masterclass videos.</span>
               <Link
-                to={`/checkout/${course._id}?track=${isFreeCourse ? 'free' : 'paid'}`}
+                to={`/admission?courseId=${course._id}&track=${isFreeCourse ? 'free' : 'paid'}`}
                 className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs"
               >
                 Unlock All Lessons
@@ -399,7 +399,7 @@ export default function CourseDetailPage() {
               {/* CTAs */}
               <div className="space-y-2.5 mb-6">
                 <Link
-                  to={`/checkout/${course._id}?track=${isFreeCourse ? 'free' : 'paid'}`}
+                  to={`/admission?courseId=${course._id}&track=${isFreeCourse ? 'free' : 'paid'}`}
                   className={`w-full py-3.5 px-4 text-white text-center font-black rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 group cursor-pointer ${
                     isFreeCourse
                       ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25'
@@ -774,7 +774,7 @@ export default function CourseDetailPage() {
           </div>
         </div>
         <Link
-          to={`/checkout/${course._id}`}
+          to={`/admission?courseId=${course._id}`}
           className="py-3 px-6 bg-indigo-600 text-white font-bold rounded-xl text-sm shadow-md shadow-indigo-600/30"
         >
           Enroll Now

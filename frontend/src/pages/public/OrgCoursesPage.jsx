@@ -128,15 +128,7 @@ export default function OrgCoursesPage() {
   });
 
   const handleEnrollClick = (course, isPaidTrack = false) => {
-    if (!isPaidTrack) {
-      if (isStudentLoggedIn) {
-        setEnrollingCourse(course);
-      } else {
-        navigate(`/checkout/${course._id}?track=free`);
-      }
-    } else {
-      navigate(`/checkout/${course._id}?track=paid`);
-    }
+    navigate(`/admission?courseId=${course._id}&track=${isPaidTrack ? 'paid' : 'free'}`);
   };
 
   const handleConfirmFreeEnroll = async () => {

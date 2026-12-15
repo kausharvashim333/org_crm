@@ -440,7 +440,7 @@ export default function DepartmentHomepage() {
                         Details
                       </Link>
                       <Link
-                        to={`/checkout/${course._id}`}
+                        to={`/admission?courseId=${course._id}`}
                         className="px-3.5 py-2 rounded-xl text-white text-xs font-bold transition-all hover:opacity-90 inline-flex items-center gap-1"
                         style={{ backgroundColor: themeColor }}
                       >
