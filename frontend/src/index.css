@@ -215,14 +215,21 @@ body {
   animation: mascot-blink 3.6s ease-in-out infinite;
 }
 
-/* Synchronized "Hello! May I help you?" bubble popping over character head */
-@keyframes help-bubble-pop {
-  0%, 5% { opacity: 0; transform: translateY(8px) scale(0.84); }
-  12%, 88% { opacity: 1; transform: translateY(0px) scale(1); }
-  96%, 100% { opacity: 0; transform: translateY(6px) scale(0.88); }
+/* Moving ticker float above static Namaskar counselor */
+@keyframes ticker-float {
+  0%, 100% { transform: translate(0px, 0px); }
+  50% { transform: translate(-3px, -5px); }
 }
-.animate-help-bubble {
-  animation: help-bubble-pop 3.6s ease-in-out infinite;
+.animate-ticker-float {
+  animation: ticker-float 2.4s ease-in-out infinite;
+}
+
+@keyframes typing-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.animate-typing-cursor {
+  animation: typing-cursor-blink 0.8s step-end infinite;
 }
 
 /* Waving hand accent inside speech bubble */

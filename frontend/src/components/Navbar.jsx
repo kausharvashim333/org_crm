@@ -53,6 +53,44 @@ export default function Navbar({ activePage }) {
   const [mascotDismissed, setMascotDismissed] = useState(() => {
     try { return sessionStorage.getItem('hide_enquiry_mascot') === '1'; } catch { return false; }
   });
+  const tickerMessages = [
+    'Namaste! May I help you?',
+    'Need Admission Help?',
+    'Ask About Courses & Fees',
+  ];
+  const [tickerText, setTickerText] = useState(tickerMessages[0]);
+
+  useEffect(() => {
+    if (mascotDismissed) return;
+    let msgIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let pauseTicks = 0;
+    const timer = setInterval(() => {
+      const current = tickerMessages[msgIdx];
+      if (pauseTicks > 0) {
+        pauseTicks -= 1;
+        return;
+      }
+      if (!deleting) {
+        charIdx += 1;
+        setTickerText(current.slice(0, charIdx));
+        if (charIdx >= current.length) {
+          deleting = true;
+          pauseTicks = 28; // ~1.9s hold before deleting
+        }
+      } else {
+        charIdx -= 1;
+        setTickerText(current.slice(0, Math.max(0, charIdx)));
+        if (charIdx <= 0) {
+          deleting = false;
+          msgIdx = (msgIdx + 1) % tickerMessages.length;
+          pauseTicks = 4;
+        }
+      }
+    }, 68);
+    return () => clearInterval(timer);
+  }, [mascotDismissed]);
   const [enquiryForm, setEnquiryForm] = useState({
     name: '',
     email: '',
@@ -838,14 +876,17 @@ export default function Navbar({ activePage }) {
           <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end no-print">
             {showMascot && (
               <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2 group">
-                {/* Clean Static "Namaste! May I help you?" Bubble */}
+                {/* Gently Moving Ticker Bubble with Typing Animation Above Counselor */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-                  className="mb-1 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-lg text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 cursor-pointer"
+                  className="mb-1 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-lg text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 animate-ticker-float cursor-pointer"
                 >
                   <span className="text-sm leading-none">🙏</span>
-                  <span>Namaste! May I help you?</span>
+                  <span className="min-w-[132px] text-left">
+                    {tickerText}
+                    <span className="inline-block w-[1.5px] h-3 bg-indigo-600 align-middle ml-0.5 animate-typing-cursor" />
+                  </span>
                   <div className="w-2.5 h-2.5 bg-white border-r border-b border-indigo-200 rotate-45 absolute -bottom-1.5 right-8 sm:right-10" />
                 </button>
 

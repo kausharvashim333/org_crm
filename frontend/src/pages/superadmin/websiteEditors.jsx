@@ -2205,7 +2205,7 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Enquiry Counselor Character</label>
           <select value={mascotGender} onChange={(e) => setMascotGender(e.target.value)} className="input-field">
             <option value="female">Female Counselor (Namaskar)</option>
-            <option value="male">Male Counselor</option>
+            <option value="male">Male Counselor (Namaskar)</option>
             <option value="custom">Custom Uploaded Photo / GIF</option>
             <option value="none">Hidden / Only Button</option>
           </select>
