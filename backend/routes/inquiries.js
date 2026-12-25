@@ -694,6 +694,288 @@ router.get('/stats', protect, leadStaffAccess, async (req, res) => {
   }
 });
 
+// Comprehensive Analytics & Per-Telecaller Progress Report
+router.get('/reports', protect, leadAdminOrSuperAdmin, async (req, res) => {
+  try {
+    const range = req.query.range || '30d';
+    const now = new Date();
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 59, 999);
+
+    let rangeStart = null;
+    if (range === '7d') {
+      rangeStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    } else if (range === '30d') {
+      rangeStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    } else if (range === '90d') {
+      rangeStart = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+    }
+
+    const baseScope = {};
+    applySuperAdminScopeFilter(baseScope, req.user);
+
+    const createdMatch = rangeStart
+      ? { ...baseScope, createdAt: { $gte: rangeStart } }
+      : { ...baseScope };
+
+    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const activityDateCond = rangeStart ? { 'activities.createdAt': { $gte: rangeStart } } : {};
+
+    const [
+      totalInRange,
+      convertedInRange,
+      lostInRange,
+      untouched24h,
+      unassignedOpen,
+      overdueFollowUps,
+      todayDueFollowUps,
+      dailyNewAgg,
+      dailyConvAgg,
+      dailyCallsAgg,
+      callOutcomesAgg,
+      courseAgg,
+      sourceAgg,
+      stageAgg,
+      teamMembers,
+    ] = await Promise.all([
+      Inquiry.countDocuments(createdMatch),
+      Inquiry.countDocuments({ ...createdMatch, stage: 'converted' }),
+      Inquiry.countDocuments({ ...createdMatch, stage: 'lost' }),
+      Inquiry.countDocuments({ ...baseScope, stage: 'new', createdAt: { $lt: yesterday } }),
+      Inquiry.countDocuments({ ...baseScope, assignedTo: null, stage: { $nin: ['converted', 'lost'] } }),
+      Inquiry.countDocuments({ ...baseScope, stage: { $nin: ['converted', 'lost'] }, nextFollowUpAt: { $lt: now } }),
+      Inquiry.countDocuments({ ...baseScope, stage: { $nin: ['converted', 'lost'] }, nextFollowUpAt: { $gte: startOfDay, $lte: endOfDay } }),
+      Inquiry.aggregate([
+        { $match: createdMatch },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+      Inquiry.aggregate([
+        { $match: { ...createdMatch, stage: 'converted' } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: { $ifNull: ['$convertedAt', '$updatedAt'] } } }, count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+      Inquiry.aggregate([
+        { $match: baseScope },
+        { $unwind: '$activities' },
+        { $match: { 'activities.action': 'call_logged', ...activityDateCond } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$activities.createdAt' } }, count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+      Inquiry.aggregate([
+        { $match: baseScope },
+        { $unwind: '$activities' },
+        { $match: { 'activities.action': 'call_logged', 'activities.outcome': { $ne: '' }, ...activityDateCond } },
+        { $group: { _id: '$activities.outcome', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
+      Inquiry.aggregate([
+        { $match: createdMatch },
+        {
+          $group: {
+            _id: { $ifNull: ['$courseInterest', 'General Enquiry'] },
+            count: { $sum: 1 },
+            converted: { $sum: { $cond: [{ $eq: ['$stage', 'converted'] }, 1, 0] } },
+          },
+        },
+        { $sort: { count: -1 } },
+        { $limit: 10 },
+      ]),
+      Inquiry.aggregate([
+        { $match: createdMatch },
+        {
+          $group: {
+            _id: { $ifNull: ['$source', 'website_enquiry'] },
+            count: { $sum: 1 },
+            converted: { $sum: { $cond: [{ $eq: ['$stage', 'converted'] }, 1, 0] } },
+          },
+        },
+        { $sort: { count: -1 } },
+      ]),
+      Inquiry.aggregate([
+        { $match: baseScope },
+        { $group: { _id: { $ifNull: ['$stage', 'new'] }, count: { $sum: 1 } } },
+      ]),
+      User.find({ role: { $in: ['staff', 'lead_admin'] } })
+        .select('name email phone role staffType isActive autoAssignLeads dailyLeadCap lastLogin')
+        .sort({ createdAt: 1 })
+        .lean(),
+    ]);
+
+    // Merge daily trend map
+    const trendMap = new Map();
+    dailyNewAgg.forEach((d) => {
+      if (!trendMap.has(d._id)) trendMap.set(d._id, { date: d._id, newLeads: 0, convertedLeads: 0, callsLogged: 0 });
+      trendMap.get(d._id).newLeads = d.count;
+    });
+    dailyConvAgg.forEach((d) => {
+      if (!trendMap.has(d._id)) trendMap.set(d._id, { date: d._id, newLeads: 0, convertedLeads: 0, callsLogged: 0 });
+      trendMap.get(d._id).convertedLeads = d.count;
+    });
+    dailyCallsAgg.forEach((d) => {
+      if (!trendMap.has(d._id)) trendMap.set(d._id, { date: d._id, newLeads: 0, convertedLeads: 0, callsLogged: 0 });
+      trendMap.get(d._id).callsLogged = d.count;
+    });
+    const dailyTrend = Array.from(trendMap.values()).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+
+    let totalCallsLogged = 0;
+    let connectedCalls = 0;
+    callOutcomesAgg.forEach((c) => {
+      totalCallsLogged += c.count;
+      if (['connected', 'interested', 'callback_requested'].includes(c._id)) {
+        connectedCalls += c.count;
+      }
+    });
+
+    const totalWhatsappSentAgg = await Inquiry.aggregate([
+      { $match: baseScope },
+      { $unwind: '$activities' },
+      { $match: { 'activities.action': 'whatsapp_sent', ...activityDateCond } },
+      { $count: 'count' },
+    ]);
+
+    // Detailed per-telecaller & sales progress report
+    const telecallerProgress = await Promise.all(
+      teamMembers.map(async (m) => {
+        const ownerOr = [{ assignedTo: m._id }, { telecallerId: m._id }, { salesExecutiveId: m._id }];
+        const assignedFilter = rangeStart
+          ? { ...baseScope, $or: ownerOr, createdAt: { $gte: rangeStart } }
+          : { ...baseScope, $or: ownerOr };
+
+        const [
+          totalAssigned,
+          newUntouched,
+          activePipeline,
+          handedOverCount,
+          convertedCount,
+          lostCount,
+          overdueFollowUpsMember,
+          todayDueMember,
+          callsInRangeAgg,
+          callsTodayAgg,
+          waInRangeAgg,
+          connectedAgg,
+          lastActAgg,
+        ] = await Promise.all([
+          Inquiry.countDocuments(assignedFilter),
+          Inquiry.countDocuments({ ...baseScope, assignedTo: m._id, stage: 'new' }),
+          Inquiry.countDocuments({ ...baseScope, assignedTo: m._id, stage: { $nin: ['new', 'converted', 'lost'] } }),
+          Inquiry.countDocuments({ ...assignedFilter, $or: [{ stage: 'handed_over' }, { handedOverAt: { $exists: true, $ne: null } }] }),
+          Inquiry.countDocuments({ ...assignedFilter, stage: 'converted' }),
+          Inquiry.countDocuments({ ...assignedFilter, stage: 'lost' }),
+          Inquiry.countDocuments({ ...baseScope, assignedTo: m._id, stage: { $nin: ['converted', 'lost'] }, nextFollowUpAt: { $lt: now } }),
+          Inquiry.countDocuments({ ...baseScope, assignedTo: m._id, stage: { $nin: ['converted', 'lost'] }, nextFollowUpAt: { $gte: startOfDay, $lte: endOfDay } }),
+          Inquiry.aggregate([
+            { $match: baseScope },
+            { $unwind: '$activities' },
+            { $match: { 'activities.addedBy': m._id, 'activities.action': 'call_logged', ...activityDateCond } },
+            { $count: 'count' },
+          ]),
+          Inquiry.aggregate([
+            { $match: baseScope },
+            { $unwind: '$activities' },
+            { $match: { 'activities.addedBy': m._id, 'activities.action': 'call_logged', 'activities.createdAt': { $gte: startOfDay } } },
+            { $count: 'count' },
+          ]),
+          Inquiry.aggregate([
+            { $match: baseScope },
+            { $unwind: '$activities' },
+            { $match: { 'activities.addedBy': m._id, 'activities.action': 'whatsapp_sent', ...activityDateCond } },
+            { $count: 'count' },
+          ]),
+          Inquiry.aggregate([
+            { $match: baseScope },
+            { $unwind: '$activities' },
+            {
+              $match: {
+                'activities.addedBy': m._id,
+                'activities.action': 'call_logged',
+                'activities.outcome': { $in: ['connected', 'interested', 'callback_requested'] },
+                ...activityDateCond,
+              },
+            },
+            { $count: 'count' },
+          ]),
+          Inquiry.aggregate([
+            { $match: baseScope },
+            { $unwind: '$activities' },
+            { $match: { 'activities.addedBy': m._id } },
+            { $sort: { 'activities.createdAt': -1 } },
+            { $limit: 1 },
+            { $project: { createdAt: '$activities.createdAt' } },
+          ]),
+        ]);
+
+        const callsInRange = callsInRangeAgg[0]?.count || 0;
+        const connectedMember = connectedAgg[0]?.count || 0;
+
+        return {
+          ...m,
+          totalAssigned,
+          newUntouched,
+          activePipeline,
+          handedOverCount,
+          convertedCount,
+          lostCount,
+          overdueFollowUps: overdueFollowUpsMember,
+          todayDueFollowUps: todayDueMember,
+          callsInRange,
+          callsToday: callsTodayAgg[0]?.count || 0,
+          whatsappInRange: waInRangeAgg[0]?.count || 0,
+          connectedCallsInRange: connectedMember,
+          contactabilityRate: callsInRange > 0 ? Math.round((connectedMember / callsInRange) * 100) : 0,
+          conversionRate: totalAssigned > 0 ? Math.round((convertedCount / totalAssigned) * 100) : 0,
+          lastActivityAt: lastActAgg[0]?.createdAt || m.lastLogin || null,
+        };
+      })
+    );
+
+    // Rank by conversions then calls
+    telecallerProgress.sort((a, b) => (b.convertedCount - a.convertedCount) || (b.callsInRange - a.callsInRange));
+
+    res.json({
+      success: true,
+      report: {
+        range,
+        summary: {
+          totalInRange,
+          convertedInRange,
+          lostInRange,
+          untouched24h,
+          unassignedOpen,
+          overdueFollowUps,
+          todayDueFollowUps,
+          totalCallsLogged,
+          totalWhatsappSent: totalWhatsappSentAgg[0]?.count || 0,
+          connectedCalls,
+          contactabilityRate: totalCallsLogged > 0 ? Math.round((connectedCalls / totalCallsLogged) * 100) : 0,
+          conversionRate: totalInRange > 0 ? Math.round((convertedInRange / totalInRange) * 100) : 0,
+        },
+        dailyTrend,
+        callOutcomes: callOutcomesAgg.map((c) => ({ outcome: c._id, count: c.count })),
+        courseBreakdown: courseAgg.map((c) => ({
+          course: c._id || 'General Enquiry',
+          count: c.count,
+          converted: c.converted,
+          conversionRate: c.count > 0 ? Math.round((c.converted / c.count) * 100) : 0,
+        })),
+        sourceBreakdown: sourceAgg.map((s) => ({
+          source: s._id || 'website_enquiry',
+          count: s.count,
+          converted: s.converted,
+          conversionRate: s.count > 0 ? Math.round((s.converted / s.count) * 100) : 0,
+        })),
+        stageBreakdown: stageAgg.map((s) => ({ stage: s._id, count: s.count })),
+        telecallerProgress,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // ---- SINGLE LEAD ACTIONS ----
 
 router.get('/:id', protect, partnerOrAdmin, async (req, res) => {

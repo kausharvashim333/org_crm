@@ -197,6 +197,7 @@ export const deleteInquiry = (id) => API.delete(`/inquiries/${id}`);
 export const assignInquiry = (id, userId) => API.put(`/inquiries/${id}/assign`, { assignedTo: userId });
 export const handoverLead = (id, data) => API.post(`/inquiries/${id}/handover`, data);
 export const getInquiryStats = () => API.get('/inquiries/stats');
+export const getLeadReports = (params) => API.get('/inquiries/reports', { params });
 export const getLeadSettings = () => API.get('/inquiries/settings');
 export const updateLeadSettings = (data) => API.put('/inquiries/settings', data);
 export const getLeadTeam = () => API.get('/inquiries/team');

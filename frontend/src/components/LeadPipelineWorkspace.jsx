@@ -22,11 +22,12 @@ import { useToast } from '../context/ToastContext';
 import Modal from './Modal';
 import Pagination from './Pagination';
 import LeadDetailDrawer, { STAGE_OPTIONS, PRIORITY_META } from './LeadDetailDrawer';
+import LeadReportsPanel from './LeadReportsPanel';
 import {
   Users, Bell, Phone, MessageCircle, Search, Building, BookOpen, Trash2, Download,
   Upload, Plus, LayoutGrid, Table as TableIcon, Flame, Clock, AlertTriangle,
   CalendarCheck, CheckCircle2, RefreshCw, Settings, UserPlus, UserCheck, ShieldCheck,
-  TrendingUp, Filter, ArrowRightCircle, ToggleLeft, ToggleRight, Layers
+  TrendingUp, Filter, ArrowRightCircle, ToggleLeft, ToggleRight, Layers, BarChart3, Award, Sparkles
 } from 'lucide-react';
 
 const QUEUE_TABS = [
@@ -380,94 +381,150 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
 
   return (
     <div className="space-y-6">
-      {/* Top Action Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900">
-            {mode === 'staff'
-              ? `${isTelecaller ? 'Telecaller' : 'Sales Executive'} Lead Workspace`
-              : mode === 'lead_admin'
-                ? 'Lead Assignment Admin Desk'
-                : 'Leads & Assignment CRM'}
-          </h1>
-          <p className="text-sm text-slate-500">
-            {mode === 'staff'
-              ? 'Manage your assigned leads, log calls, schedule follow-ups, and drive admissions'
-              : 'Capture, route, assign to telecallers/sales staff, and track admission conversions'}
-          </p>
-        </div>
+      {/* Executive Command Header (Managers) or Staff Header */}
+      {isManager ? (
+        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white p-6 shadow-xl border border-indigo-500/20 relative overflow-hidden">
+          <div className="absolute -right-12 -top-12 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-bold text-indigo-200">
+                <Sparkles className="w-3.5 h-3.5" />
+                {mode === 'lead_admin' ? 'Lead Assignment Control Center' : 'Central Lead CRM & Routing Command'}
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                {mode === 'lead_admin' ? 'Lead Assignment Admin Desk' : 'Leads, Routing & Sales Desk'}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                <button
+                  onClick={() => { setQueueFilter('unassigned'); setSectionTab('leads'); }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-bold transition-all ${
+                    (stats?.unassignedCount || 0) > 0
+                      ? 'bg-amber-500/20 border-amber-400/40 text-amber-200 hover:bg-amber-500/30'
+                      : 'bg-white/5 border-white/10 text-slate-300'
+                  }`}
+                >
+                  <Bell className="w-3.5 h-3.5" /> {stats?.unassignedCount || 0} Unassigned Leads
+                </button>
+                <button
+                  onClick={() => { setQueueFilter('overdue'); setSectionTab('leads'); }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-bold transition-all ${
+                    (stats?.overdueFollowUps || 0) > 0
+                      ? 'bg-rose-500/20 border-rose-400/40 text-rose-200 hover:bg-rose-500/30'
+                      : 'bg-white/5 border-white/10 text-slate-300'
+                  }`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" /> {stats?.overdueFollowUps || 0} Overdue SLA
+                </button>
+                <button
+                  onClick={() => handleToggleSetting({ autoAssignEnabled: !settings?.autoAssignEnabled })}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-bold transition-all ${
+                    settings?.autoAssignEnabled
+                      ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                      : 'bg-white/5 border-white/10 text-slate-300'
+                  }`}
+                  title="Click to toggle Round-Robin Auto Assignment"
+                >
+                  Round-Robin: {settings?.autoAssignEnabled ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {isManager && (
-            <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <button
-                onClick={() => setSectionTab('leads')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sectionTab === 'leads' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`}
-              >
-                Pipeline & Assign
+            <div className="flex flex-wrap items-center gap-2">
+              <button onClick={() => setShowManualModal(true)} className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md">
+                <Plus className="w-4 h-4" /> Add Lead
               </button>
-              <button
-                onClick={() => setSectionTab('team')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sectionTab === 'team' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`}
-              >
-                Telecaller & Sales Team ({team.length})
+              <button onClick={() => setShowImportModal(true)} className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 border border-white/15">
+                <Upload className="w-4 h-4" /> Import CSV
               </button>
-              <button
-                onClick={() => setSectionTab('settings_analytics')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sectionTab === 'settings_analytics' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`}
-              >
-                Routing & Funnel
+              <button onClick={() => setSectionTab('telecaller_progress')} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <Award className="w-4 h-4" /> Telecaller Progress
+              </button>
+              <button onClick={loadAll} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15" title="Refresh">
+                <RefreshCw className="w-4 h-4" />
               </button>
             </div>
-          )}
+          </div>
 
-          <button onClick={() => setShowManualModal(true)} className="btn-primary text-xs px-3.5 py-2 inline-flex items-center gap-1.5">
-            <Plus className="w-4 h-4" /> Add Lead
-          </button>
-          {isManager && (
-            <button onClick={() => setShowImportModal(true)} className="btn-secondary text-xs px-3.5 py-2 inline-flex items-center gap-1.5">
-              <Upload className="w-4 h-4" /> Import CSV
-            </button>
-          )}
-          <button onClick={loadAll} className="btn-secondary text-xs p-2" title="Refresh">
-            <RefreshCw className="w-4 h-4" />
-          </button>
+          {/* Primary Navigation Tabs */}
+          <div className="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+            {[
+              { id: 'leads', label: 'Pipeline & Assignment', icon: Layers },
+              { id: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
+              { id: 'telecaller_progress', label: 'Telecaller Progress Report', icon: Award },
+              { id: 'team', label: `Team & Routing (${team.length})`, icon: Users },
+            ].map((t) => {
+              const Icon = t.icon;
+              const active = sectionTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setSectionTab(t.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    active
+                      ? 'bg-white text-slate-950 shadow-md'
+                      : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" /> {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-black text-slate-900">
+              {isTelecaller ? 'Telecaller Lead Workspace' : 'Sales Executive Lead Workspace'}
+            </h1>
+            <p className="text-sm text-slate-500">
+              Manage your assigned leads, log calls, schedule follow-ups, and drive admissions
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setShowManualModal(true)} className="btn-primary text-xs px-3.5 py-2 inline-flex items-center gap-1.5">
+              <Plus className="w-4 h-4" /> Add Lead
+            </button>
+            <button onClick={loadAll} className="btn-secondary text-xs p-2" title="Refresh">
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
-      {/* KPI Cards */}
-      {stats && (
+      {/* Interactive KPI Cards (shown on leads tab & staff workspace) */}
+      {stats && (sectionTab === 'leads' || !isManager) && (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-          <div className="card p-3.5">
+          <button onClick={() => { setQueueFilter(''); setStageFilter(''); }} className="card p-3.5 text-left hover:border-indigo-300 transition-all">
             <p className="text-[10px] font-bold text-slate-500 uppercase">Total Leads</p>
             <p className="text-xl font-black text-slate-900 mt-0.5">{stats.grandTotal}</p>
-          </div>
+          </button>
           {isManager && (
-            <div className="card p-3.5 border-l-4 border-l-amber-500">
+            <button onClick={() => setQueueFilter('unassigned')} className="card p-3.5 text-left border-l-4 border-l-amber-500 hover:bg-amber-50/40 transition-all">
               <p className="text-[10px] font-bold text-amber-600 uppercase">Unassigned</p>
               <p className="text-xl font-black text-amber-600 mt-0.5">{stats.unassignedCount || 0}</p>
-            </div>
+            </button>
           )}
-          <div className="card p-3.5 border-l-4 border-l-rose-500">
+          <button onClick={() => setQueueFilter('overdue')} className="card p-3.5 text-left border-l-4 border-l-rose-500 hover:bg-rose-50/40 transition-all">
             <p className="text-[10px] font-bold text-rose-600 uppercase">Overdue Calls</p>
             <p className="text-xl font-black text-rose-600 mt-0.5">{stats.overdueFollowUps || 0}</p>
-          </div>
-          <div className="card p-3.5 border-l-4 border-l-indigo-500">
+          </button>
+          <button onClick={() => setQueueFilter('today')} className="card p-3.5 text-left border-l-4 border-l-indigo-500 hover:bg-indigo-50/40 transition-all">
             <p className="text-[10px] font-bold text-indigo-600 uppercase">Due Today</p>
             <p className="text-xl font-black text-indigo-600 mt-0.5">{stats.todayDueFollowUps || 0}</p>
-          </div>
+          </button>
           <div className="card p-3.5">
-            <p className="text-[10px] font-bold text-slate-500 uppercase">Today's New</p>
+            <p className="text-[10px] font-bold text-slate-500 uppercase">Today&apos;s New</p>
             <p className="text-xl font-black text-cyan-600 mt-0.5">{stats.todayLeads || 0}</p>
           </div>
-          <div className="card p-3.5">
+          <button onClick={() => setQueueFilter('re_enquired')} className="card p-3.5 text-left hover:bg-orange-50/40 transition-all">
             <p className="text-[10px] font-bold text-slate-500 uppercase">Re-Enquired</p>
             <p className="text-xl font-black text-orange-600 mt-0.5">{stats.reEnquiredCount || 0}</p>
-          </div>
-          <div className="card p-3.5 border-l-4 border-l-emerald-500">
+          </button>
+          <button onClick={() => { setQueueFilter(''); setStageFilter('converted'); }} className="card p-3.5 text-left border-l-4 border-l-emerald-500 hover:bg-emerald-50/40 transition-all">
             <p className="text-[10px] font-bold text-emerald-600 uppercase">Converted ({stats.conversionRate}%)</p>
             <p className="text-xl font-black text-emerald-600 mt-0.5">{stats.stages?.converted || 0}</p>
-          </div>
+          </button>
         </div>
       )}
 
@@ -825,9 +882,27 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
         </div>
       )}
 
-      {/* TAB 2: TELECALLER & SALES TEAM MANAGEMENT */}
+      {/* TAB 2: EXECUTIVE REPORTS & ANALYTICS */}
+      {isManager && sectionTab === 'reports' && (
+        <LeadReportsPanel view="reports" />
+      )}
+
+      {/* TAB 3: TELECALLER & SALES PROGRESS REPORT */}
+      {isManager && sectionTab === 'telecaller_progress' && (
+        <LeadReportsPanel
+          view="telecallers"
+          onInspectMemberLeads={(memberId) => {
+            setAssigneeFilter(memberId);
+            setQueueFilter('');
+            setStageFilter('');
+            setSectionTab('leads');
+          }}
+        />
+      )}
+
+      {/* TAB 4: TELECALLER & SALES TEAM + ROUTING SETTINGS */}
       {isManager && sectionTab === 'team' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-black text-slate-900">Telecallers, Sales Executives & Lead Admins</h2>
@@ -865,25 +940,37 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
                     <p className="text-xs text-slate-500">{m.email}</p>
                     {m.phone && <p className="text-xs text-slate-500">{m.phone}</p>}
                   </div>
-                  <button
-                    onClick={() => {
-                      setEditMember(m);
-                      setMemberForm({
-                        name: m.name,
-                        email: m.email,
-                        phone: m.phone || '',
-                        password: '',
-                        role: m.role,
-                        staffType: m.staffType || 'telecaller',
-                        autoAssignLeads: m.autoAssignLeads !== false,
-                        dailyLeadCap: m.dailyLeadCap || 0,
-                      });
-                      setShowTeamModal(true);
-                    }}
-                    className="text-xs font-bold text-indigo-600 hover:underline"
-                  >
-                    Edit
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setAssigneeFilter(m._id);
+                        setQueueFilter('');
+                        setSectionTab('leads');
+                      }}
+                      className="text-[11px] font-bold text-slate-600 hover:text-indigo-600"
+                    >
+                      Leads
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditMember(m);
+                        setMemberForm({
+                          name: m.name,
+                          email: m.email,
+                          phone: m.phone || '',
+                          password: '',
+                          role: m.role,
+                          staffType: m.staffType || 'telecaller',
+                          autoAssignLeads: m.autoAssignLeads !== false,
+                          dailyLeadCap: m.dailyLeadCap || 0,
+                        });
+                        setShowTeamModal(true);
+                      }}
+                      className="text-xs font-bold text-indigo-600 hover:underline"
+                    >
+                      Edit
+                    </button>
+                  </div>
                 </div>
 
                 {m.metrics && (
@@ -893,8 +980,8 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
                       <p className="text-sm font-black text-slate-800">{m.metrics.totalAssigned}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-slate-400 font-bold">Active</p>
-                      <p className="text-sm font-black text-indigo-600">{m.metrics.activeLeads}</p>
+                      <p className="text-[10px] text-slate-400 font-bold">Calls Today</p>
+                      <p className="text-sm font-black text-cyan-600">{m.metrics.todayCalls || 0}</p>
                     </div>
                     <div>
                       <p className="text-[10px] text-rose-400 font-bold">Overdue</p>
@@ -919,23 +1006,18 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
               </div>
             ))}
           </div>
-        </div>
-      )}
 
-      {/* TAB 3: ROUTING SETTINGS & FUNNEL ANALYTICS */}
-      {isManager && sectionTab === 'settings_analytics' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Routing Settings */}
-          <div className="card p-5 space-y-4">
-            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-              <Settings className="w-4 h-4 text-indigo-600" /> Lead Routing & Deduplication Rules
-            </h2>
-            {settings && (
-              <div className="space-y-4 text-xs">
+          {/* Routing Settings embedded cleanly below team */}
+          {settings && (
+            <div className="card p-5 space-y-4">
+              <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+                <Settings className="w-4 h-4 text-indigo-600" /> Lead Routing &amp; Deduplication Rules
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs items-center">
                 <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                   <div>
                     <p className="font-bold text-slate-900">Round-Robin Auto Assignment</p>
-                    <p className="text-slate-500">Automatically distribute new central leads equally across active staff</p>
+                    <p className="text-[11px] text-slate-500">Auto-distribute new central leads</p>
                   </div>
                   <button
                     onClick={() => handleToggleSetting({ autoAssignEnabled: !settings.autoAssignEnabled })}
@@ -952,9 +1034,9 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
                     onChange={(e) => handleToggleSetting({ autoAssignTarget: e.target.value })}
                     className="input-field text-xs"
                   >
-                    <option value="telecaller">Telecallers Only (Recommended — 2-tier funnel)</option>
+                    <option value="telecaller">Telecallers Only (2-tier funnel)</option>
                     <option value="sales_executive">Sales Executives Only</option>
-                    <option value="both">Both Telecallers & Sales Executives</option>
+                    <option value="both">Both Telecallers &amp; Sales Executives</option>
                   </select>
                 </div>
 
@@ -965,51 +1047,11 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
                     onChange={(e) => handleToggleSetting({ duplicatePhoneAction: e.target.value })}
                     className="input-field text-xs"
                   >
-                    <option value="update_existing">Merge & Log Re-Enquiry on Existing Lead (Recommended)</option>
+                    <option value="update_existing">Merge &amp; Log Re-Enquiry (Recommended)</option>
                     <option value="create_new">Always Create Separate Lead</option>
                   </select>
                 </div>
               </div>
-            )}
-          </div>
-
-          {/* Funnel & Source Analytics */}
-          {stats && (
-            <div className="card p-5 space-y-4">
-              <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-emerald-600" /> Conversion Funnel & Source ROI
-              </h2>
-              <div className="space-y-2">
-                {STAGE_OPTIONS.map((stg) => {
-                  const count = stats.stages?.[stg.value] || 0;
-                  const pct = stats.grandTotal > 0 ? Math.round((count / stats.grandTotal) * 100) : 0;
-                  return (
-                    <div key={stg.value} className="space-y-1 text-xs">
-                      <div className="flex justify-between font-semibold text-slate-700">
-                        <span>{stg.label}</span>
-                        <span>{count} ({pct}%)</span>
-                      </div>
-                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {stats.sources?.length > 0 && (
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <p className="text-xs font-black uppercase text-slate-500">Top Sources</p>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    {stats.sources.slice(0, 6).map((s) => (
-                      <div key={s.source} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                        <span className="capitalize truncate font-semibold text-slate-700">{s.source.replace(/_/g, ' ')}</span>
-                        <span className="font-black text-slate-900">{s.count} <span className="text-emerald-600">({s.converted}✓)</span></span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>

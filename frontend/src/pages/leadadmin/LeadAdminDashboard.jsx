@@ -29,7 +29,9 @@ export default function LeadAdminDashboard() {
           <div className="flex items-center gap-3">
             <OrgLogo logo={orgSettings?.logo} fallback={Layers} className="w-10 h-10 bg-indigo-600" iconClass="w-5 h-5 text-white" />
             <div>
-              <h1 className="text-sm font-black tracking-wide">Lead Assignment Admin Panel</h1>
+              <h1 className="text-sm font-black tracking-wide">
+                {orgSettings?.orgName ? `${orgSettings.orgName} — Lead Admin Desk` : 'Lead Assignment Admin Panel'}
+              </h1>
               <p className="text-[11px] text-slate-400">
                 Signed in as <span className="text-white font-semibold">{user?.name}</span> ({user?.role})
               </p>
