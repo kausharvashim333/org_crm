@@ -1,0 +1,1342 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Navbar from './Navbar';
+import Footer from './Footer';
+import SEO from './SEO';
+import Lightbox from './ui/Lightbox';
+import {
+  GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
+  Phone, Mail, MapPin, Target, Heart, TrendingUp, Monitor, Clock,
+  Sparkles, Zap, Shield, Rocket, FileText, Bell, CheckCircle2,
+  Compass, Layers, ArrowLeft, ArrowUpRight, Send, UserCheck, Image as ImageIcon,
+  Search, ShieldCheck, Laptop, Code2, Cpu, BadgeCheck, PlayCircle, LogIn, Lock,
+  BarChart3, Microscope, Stethoscope, HeartPulse
+} from 'lucide-react';
+
+const iconMap = {
+  book: BookOpen,
+  briefcase: Briefcase,
+  users: Users,
+  award: Award,
+  monitor: Monitor,
+  building: Building,
+  target: Target,
+  heart: Heart,
+  trending: TrendingUp,
+  shield: Shield,
+  rocket: Rocket,
+  compass: Compass,
+  check: CheckCircle2,
+  sparkles: Sparkles,
+  zap: Zap,
+  graduation: GraduationCap,
+  layers: Layers,
+  microscope: Microscope,
+  stethoscope: Stethoscope,
+  barchart: BarChart3,
+};
+
+const fixUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('/uploads/')) return `/api${url}`;
+  return url;
+};
+
+/**
+ * Tailored theme, curriculum pillars, accreditation standards, and copy presets
+ * for each of the four flagship organization units while keeping a unified modern layout.
+ */
+const UNIT_PRESETS = {
+  'excel-skill-development-center': {
+    defaultTheme: '#2563eb',
+    accentColor: '#0284c7',
+    snapAccent: '#06b6d4',
+    heroGradient: 'from-slate-50 via-blue-50/60 to-cyan-50/50',
+    glowClass: 'bg-cyan-400',
+    dotRgba: 'rgba(37,99,235,0.16)',
+    seoSubtitle: 'Modern Skill & IT Training',
+    seoDescription: 'Industry-aligned computer education, Tally Prime GST, Advanced Excel, and vocational skill programs.',
+    heroBadgeFallback: 'IT & Vocational Skill Unit',
+    heroDescFallback: 'Industry-aligned computer education, modern practical labs, vocational skill trades, and job-ready certification programs.',
+    ctaPrimaryFallback: 'Apply for Skill Training',
+    ctaSecondaryFallback: 'Explore Programs',
+    hasUnitPortals: true,
+    snapshotLabel: 'Skill Unit Snapshot',
+    snapshotStatus: 'Active Batch',
+    snapshotIcon: Cpu,
+    kpiCoursesLabel: 'Live Courses',
+    kpiCentersLabel: 'Training Centers',
+    fallbackPanelTitle: 'Career-First Curriculum',
+    fallbackPanelIcon: PlayCircle,
+    fallbackPanelDesc: 'Practical assignments in MS Excel, Tally Prime GST, Office Automation, and Vocational Trades with verified certification.',
+    pillars: [
+      { label: 'MS Office & Advanced Excel', icon: Laptop, query: 'Excel' },
+      { label: 'Tally Prime & GST', icon: TrendingUp, query: 'Tally' },
+      { label: 'DCA / ADCA Diploma', icon: Monitor, query: 'DCA' },
+      { label: 'Web & Python Coding', icon: Code2, query: 'Web' },
+      { label: 'Vocational Skill Trades', icon: Briefcase, query: '' },
+    ],
+    trustBadges: [
+      { label: 'Govt & ISO Certified', icon: ShieldCheck, iconColor: 'text-emerald-600' },
+      { label: '100% Practical Computer Labs', icon: Laptop },
+      { label: 'Online Verifiable Certificates', icon: BadgeCheck, iconColor: 'text-indigo-600' },
+    ],
+    standardsLabel: 'Aligned Skill Standards:',
+    standards: ['Skill India', 'NSDC Aligned', 'ISO 9001:2015', 'Digital India', 'Job-Ready Labs'],
+    catalogBadge: 'Skill Catalog',
+    catalogTitle: 'Certified Courses & Skill Tracks',
+    catalogSubtitle: 'Explore practical computer, accounting, and vocational skill courses managed under Excel Skill Development Center.',
+    searchPlaceholder: 'Search Excel, Tally, DCA...',
+    emptyTitle: 'Skill Courses Updating Soon',
+    aboutFallback: 'Equips students and youth with practical digital literacy, Tally & accounting, software tools, and vocational trade skills for employment and self-reliance.',
+    defaultHighlights: [
+      { icon: 'monitor', title: 'Hands-On Lab Practice', description: 'Dedicated practical lab sessions and real-world project workflows.' },
+      { icon: 'award', title: 'Govt & ISO Aligned', description: 'Verifiable certifications recognized for jobs and entrepreneurship.' },
+      { icon: 'building', title: 'Pan-India Centers', description: 'Delivered seamlessly through verified training partner centers.' },
+    ],
+    journeyBadge: 'Training Methodology',
+    journeyHeading: 'From Classroom to Career Readiness',
+    journeySteps: [
+      { step: '01', title: 'Admission & Track Selection', desc: 'Choose a job-ready IT, accounting, or vocational trade batch aligned with your career goal.' },
+      { step: '02', title: '1:1 Practical Lab Sessions', desc: 'Hands-on computer lab exercises, Tally GST entries, Excel dashboards, and live projects.' },
+      { step: '03', title: 'Skill Assessment & Viva', desc: 'Structured practical tests and online evaluations to validate real workplace competence.' },
+      { step: '04', title: 'Verified Certificate & Career', desc: 'Receive an online-verifiable certificate plus resume & placement cell assistance.' },
+    ],
+    domainsTitle: 'Specialized Training Domains',
+    galleryBadge: 'Practical Labs & Events',
+    galleryTitle: 'Campus & Workshop Gallery',
+    helpdeskBadge: 'Skill Helpdesk',
+    helpdeskHeadingPrefix: 'Start Learning at',
+    helpdeskDesc: 'Need help choosing between DCA, ADCA, Tally Prime GST, Advanced Excel, or Vocational Skill batches? Connect with our academic team.',
+    formTitle: 'Request Batch & Fee Details',
+    messagePlaceholder: 'Ask about Excel, Tally Prime GST, ADCA, fees, or upcoming batches...',
+  },
+
+  'stock-masters-academy': {
+    defaultTheme: '#7c3aed',
+    accentColor: '#4f46e5',
+    snapAccent: '#6366f1',
+    heroGradient: 'from-slate-50 via-violet-50/65 to-indigo-50/50',
+    glowClass: 'bg-violet-400',
+    dotRgba: 'rgba(124,58,237,0.15)',
+    seoSubtitle: 'Financial Markets & Technical Analysis Academy',
+    seoDescription: 'Structured stock market literacy covering technical analysis, candlestick charting, fundamental research, and disciplined risk management.',
+    heroBadgeFallback: 'Financial Markets & Trading Unit',
+    heroDescFallback: 'Structured capital market education covering equity analysis, live charting tools, derivatives concepts, and disciplined risk management.',
+    ctaPrimaryFallback: 'Apply for Admission',
+    ctaSecondaryFallback: 'Explore Market Programs',
+    hasUnitPortals: false,
+    snapshotLabel: 'Market Academy Snapshot',
+    snapshotStatus: 'Live Batches',
+    snapshotIcon: BarChart3,
+    kpiCoursesLabel: 'Market Programs',
+    kpiCentersLabel: 'Study Centers',
+    fallbackPanelTitle: 'Disciplined Market Education',
+    fallbackPanelIcon: TrendingUp,
+    fallbackPanelDesc: 'Practical training in candlestick price action, market structure, balance sheet analysis, and position sizing without false guarantees.',
+    pillars: [
+      { label: 'Technical & Chart Analysis', icon: TrendingUp, query: 'Technical' },
+      { label: 'Price Action & Candlesticks', icon: BarChart3, query: 'Price' },
+      { label: 'Fundamental Research', icon: BookOpen, query: 'Fundamental' },
+      { label: 'Risk & Capital Discipline', icon: Shield, query: 'Risk' },
+      { label: 'All Market Modules', icon: Briefcase, query: '' },
+    ],
+    trustBadges: [
+      { label: 'Live Charting & Market Labs', icon: Monitor, iconColor: 'text-violet-600' },
+      { label: 'Risk & Capital Discipline', icon: ShieldCheck, iconColor: 'text-emerald-600' },
+      { label: 'Verified Market Certification', icon: BadgeCheck, iconColor: 'text-indigo-600' },
+    ],
+    standardsLabel: 'Core Market Curriculum:',
+    standards: ['Equity Mechanics', 'Technical Charting', 'Fundamental Analysis', 'Risk Discipline', 'Trading Psychology'],
+    catalogBadge: 'Market Catalog',
+    catalogTitle: 'Stock Market & Finance Tracks',
+    catalogSubtitle: "Browse technical analysis, equity research, and disciplined financial literacy programs managed under Stock Master's Academy.",
+    searchPlaceholder: 'Search Technical, Price Action, Equity...',
+    emptyTitle: 'Market Modules Updating Soon',
+    aboutFallback: 'Provides structured education in stock markets, technical charting, financial statement reading, and disciplined portfolio risk literacy.',
+    defaultHighlights: [
+      { icon: 'trending', title: 'Charting & Price Action', description: 'Step-by-step technical analysis, trend structure, and indicator education.' },
+      { icon: 'shield', title: 'Risk & Capital Discipline', description: 'Emphasis on position sizing, risk-reward discipline, and educational ethics.' },
+      { icon: 'book', title: 'Fundamental Valuation', description: 'Practical foundation in reading financial statements and company fundamentals.' },
+    ],
+    journeyBadge: 'Learning Roadmap',
+    journeyHeading: 'From Beginner to Disciplined Analyst',
+    journeySteps: [
+      { step: '01', title: 'Market Foundation', desc: 'Understand exchange mechanics, equity basics, market participants, and order types clearly.' },
+      { step: '02', title: 'Charting & Price Action Lab', desc: 'Hands-on candlestick patterns, support-resistance zones, volume, and trend analysis.' },
+      { step: '03', title: 'Fundamental & Risk Framework', desc: 'Financial ratio analysis, risk-per-trade rules, drawdown control, and mindset discipline.' },
+      { step: '04', title: 'Case Study & Certification', desc: 'Guided chart reviews, assessment tests, and verifiable certificate upon completion.' },
+    ],
+    domainsTitle: 'Specialized Finance & Market Domains',
+    galleryBadge: 'Market Labs & Seminars',
+    galleryTitle: 'Trading Desk & Workshop Gallery',
+    helpdeskBadge: 'Academy Helpdesk',
+    helpdeskHeadingPrefix: 'Start Learning at',
+    helpdeskDesc: 'Questions about Technical Analysis, Price Action, Equity Research, batch timings, or mentorship support? Reach out to our academy advisors.',
+    formTitle: 'Request Market Program Details',
+    messagePlaceholder: 'Ask about Technical Analysis, Price Action, batch schedule, or fees...',
+  },
+
+  'lili-allied-health-center': {
+    defaultTheme: '#dc2626',
+    accentColor: '#e11d48',
+    snapAccent: '#f43f5e',
+    heroGradient: 'from-slate-50 via-rose-50/60 to-orange-50/40',
+    glowClass: 'bg-rose-400',
+    dotRgba: 'rgba(220,38,38,0.14)',
+    seoSubtitle: 'Paramedical & Allied Health Sciences',
+    seoDescription: 'Practical healthcare, medical laboratory technology, nursing assistance, and allied health education preparing compassionate professionals.',
+    heroBadgeFallback: 'Allied Health & Paramedical Unit',
+    heroDescFallback: 'Practical healthcare, diagnostic lab, and allied health training preparing compassionate professionals for hospitals, clinics, and wellness centers.',
+    ctaPrimaryFallback: 'Apply for Allied Health',
+    ctaSecondaryFallback: 'Explore Health Courses',
+    hasUnitPortals: false,
+    snapshotLabel: 'Allied Health Snapshot',
+    snapshotStatus: 'Admissions Open',
+    snapshotIcon: HeartPulse,
+    kpiCoursesLabel: 'Health Programs',
+    kpiCentersLabel: 'Training Centers',
+    fallbackPanelTitle: 'Hands-On Clinical Training',
+    fallbackPanelIcon: Stethoscope,
+    fallbackPanelDesc: 'Structured medical theory combined with pathology diagnostics, hematology lab work, bedside patient care, and emergency first aid drills.',
+    pillars: [
+      { label: 'Medical Lab Tech (DMLT)', icon: Microscope, query: 'Lab' },
+      { label: 'Patient Care & Nursing Aid', icon: Heart, query: 'Patient' },
+      { label: 'Pathology & Diagnostics', icon: ShieldCheck, query: 'Pathology' },
+      { label: 'First Aid & Emergency', icon: HeartPulse, query: 'First' },
+      { label: 'All Health Programs', icon: Stethoscope, query: '' },
+    ],
+    trustBadges: [
+      { label: 'Clinical Diagnostic Labs', icon: Microscope, iconColor: 'text-rose-600' },
+      { label: 'Hospital Hygiene Standards', icon: ShieldCheck, iconColor: 'text-emerald-600' },
+      { label: 'Qualified Clinical Faculty', icon: UserCheck, iconColor: 'text-indigo-600' },
+    ],
+    standardsLabel: 'Clinical Training Focus:',
+    standards: ['Medical Lab Tech', 'Nursing Assistance', 'Pathology Lab', 'Emergency First Aid', 'Hospital Tie-Ups'],
+    catalogBadge: 'Healthcare Catalog',
+    catalogTitle: 'Paramedical & Allied Health Courses',
+    catalogSubtitle: 'Explore medical lab technology, clinical diagnostics, bedside care, and wellness programs under Lili Allied Health Center.',
+    searchPlaceholder: 'Search DMLT, Lab, Nursing, Pathology...',
+    emptyTitle: 'Health Programs Updating Soon',
+    aboutFallback: 'Dedicated to training skilled paramedical technicians, nursing care assistants, and diagnostic professionals through rigorous classroom and lab practice.',
+    defaultHighlights: [
+      { icon: 'microscope', title: 'Clinical Diagnostics Lab', description: 'Training on microscopes, centrifuges, hematology, and pathology testing workflows.' },
+      { icon: 'users', title: 'Experienced Faculty', description: 'Guided by qualified healthcare educators and experienced clinical mentors.' },
+      { icon: 'award', title: 'Structured Certification', description: 'Curriculum aligned with allied healthcare, lab, and hospital safety standards.' },
+    ],
+    journeyBadge: 'Clinical Pathway',
+    journeyHeading: 'From Classroom to Clinical Competence',
+    journeySteps: [
+      { step: '01', title: 'Counseling & Enrollment', desc: 'Choose DMLT, nursing assistance, or allied health specialization matching your eligibility.' },
+      { step: '02', title: 'Anatomy & Safety Theory', desc: 'Build solid knowledge in human physiology, medical terminology, hygiene, and bio-safety.' },
+      { step: '03', title: 'Diagnostics & Bedside Labs', desc: 'Practical hematology, sample handling, vitals monitoring, and emergency care simulations.' },
+      { step: '04', title: 'Assessment & Hospital Readiness', desc: 'Complete practical viva evaluations, orientation, and earn verified healthcare certification.' },
+    ],
+    domainsTitle: 'Core Healthcare & Paramedical Tracks',
+    galleryBadge: 'Clinical Labs & Workshops',
+    galleryTitle: 'Diagnostic Lab & Training Gallery',
+    helpdeskBadge: 'Allied Health Desk',
+    helpdeskHeadingPrefix: 'Build Your Healthcare Career at',
+    helpdeskDesc: 'Have questions about DMLT, pathology practicals, nursing assistance eligibility, or clinical tie-ups? Connect with our health coordinators.',
+    formTitle: 'Request Allied Health Admission Info',
+    messagePlaceholder: 'Ask about DMLT, Medical Lab, Patient Care, eligibility, or fees...',
+  },
+
+  'career-placement': {
+    defaultTheme: '#059669',
+    accentColor: '#0d9488',
+    snapAccent: '#10b981',
+    heroGradient: 'from-slate-50 via-emerald-50/60 to-teal-50/50',
+    glowClass: 'bg-emerald-400',
+    dotRgba: 'rgba(5,150,105,0.15)',
+    seoSubtitle: 'Career Guidance, Interview Prep & Placement Cell',
+    seoDescription: 'Dedicated career mentorship, employer tie-ups, campus placement drives, resume building, and internship support for graduates.',
+    heroBadgeFallback: 'Placement & Career Guidance Unit',
+    heroDescFallback: 'Dedicated career mentorship, employer tie-ups, campus placement drives, and internship support connecting trained graduates with hiring organizations.',
+    ctaPrimaryFallback: 'Register for Placement',
+    ctaSecondaryFallback: 'Explore Career Tracks',
+    hasUnitPortals: false,
+    snapshotLabel: 'Placement Cell Snapshot',
+    snapshotStatus: 'Hiring Active',
+    snapshotIcon: Target,
+    kpiCoursesLabel: 'Readiness Tracks',
+    kpiCentersLabel: 'Partner Network',
+    fallbackPanelTitle: 'Campus-to-Corporate Support',
+    fallbackPanelIcon: Briefcase,
+    fallbackPanelDesc: 'Personalized ATS resume polishing, HR & technical mock interviews, soft-skill coaching, and direct referrals to hiring partners.',
+    pillars: [
+      { label: 'Campus Job Drives', icon: Briefcase, query: 'Job' },
+      { label: 'Resume & CV Clinic', icon: FileText, query: 'Resume' },
+      { label: 'Mock Interview Prep', icon: Users, query: 'Interview' },
+      { label: 'Communication & Soft Skills', icon: Sparkles, query: 'Communication' },
+      { label: 'All Career Tracks', icon: Target, query: '' },
+    ],
+    trustBadges: [
+      { label: 'Employer Tie-Ups & Drives', icon: Building, iconColor: 'text-emerald-600' },
+      { label: '1-on-1 Mock Interviews', icon: Users, iconColor: 'text-teal-600' },
+      { label: 'Dedicated Career Mentorship', icon: BadgeCheck, iconColor: 'text-indigo-600' },
+    ],
+    standardsLabel: 'Placement Ecosystem:',
+    standards: ['IT & Software Roles', 'Accounts & GST Jobs', 'Healthcare Staffing', 'Corporate Internships', 'Interview Readiness'],
+    catalogBadge: 'Career Programs',
+    catalogTitle: 'Placement Readiness & Career Tracks',
+    catalogSubtitle: 'Explore interview coaching, workplace communication, internship tracks, and career acceleration workshops under Career & Placement.',
+    searchPlaceholder: 'Search Interview, Resume, Internship...',
+    emptyTitle: 'New Placement Drives & Tracks Coming Soon',
+    aboutFallback: 'Bridges classroom skill education and meaningful employment through mock interviews, CV clinics, soft-skill grooming, and employer job fairs.',
+    defaultHighlights: [
+      { icon: 'target', title: 'Campus Job Fairs', description: 'Regular recruitment drives and hiring events with regional and national employers.' },
+      { icon: 'users', title: 'Interview & Resume Clinic', description: 'Personalized mock interviews, ATS resume review, and workplace confidence building.' },
+      { icon: 'briefcase', title: 'Internship Pathways', description: 'On-the-job practical exposure across IT, accounts, finance, and healthcare sectors.' },
+    ],
+    journeyBadge: 'Placement Process',
+    journeyHeading: 'From Skilled Learner to Hired Professional',
+    journeySteps: [
+      { step: '01', title: 'Career Profile Registration', desc: 'Register your completed courses, skill tracks, and preferred city or domain with our cell.' },
+      { step: '02', title: 'Resume & Portfolio Clinic', desc: 'Build a sharp CV showcasing practical projects, lab proficiency, and verified certificates.' },
+      { step: '03', title: 'Mock HR & Technical Prep', desc: 'Practice common interview rounds, communication etiquette, and problem-solving confidence.' },
+      { step: '04', title: 'Job Drives & Employer Connect', desc: 'Participate in campus drives, partner referrals, and curated internship opportunities.' },
+    ],
+    domainsTitle: 'Placement Services & Readiness Tracks',
+    galleryBadge: 'Job Fairs & Interviews',
+    galleryTitle: 'Placement Drives & Career Events',
+    helpdeskBadge: 'Placement Desk',
+    helpdeskHeadingPrefix: 'Accelerate Your Career with',
+    helpdeskDesc: 'Looking for placement registration, upcoming employer job drives, resume workshops, or recruiter tie-ups? Contact our placement team.',
+    formTitle: 'Register / Enquiry with Placement Cell',
+    messagePlaceholder: 'Ask about job drives, resume preparation, internships, or employer partnerships...',
+  },
+};
+
+export default function UnitModernHomepageView({
+  department,
+  courses = [],
+  partnersCount = 0,
+  otherDepartments = [],
+  inquiryForm,
+  setInquiryForm,
+  onInquirySubmit,
+  submitting,
+}) {
+  const [courseSearch, setCourseSearch] = useState('');
+  const [courseTrack, setCourseTrack] = useState('all');
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+
+  const preset = UNIT_PRESETS[department.slug] || UNIT_PRESETS['excel-skill-development-center'];
+  const themeColor = department.themeColor || preset.defaultTheme;
+  const hero = department.hero || {};
+  const about = department.about || {};
+  const contact = department.contact || {};
+  const stats = department.stats || [];
+  const services = department.services || [];
+  const notices = department.notices || [];
+  const gallery = department.gallery || [];
+
+  const SnapshotIcon = preset.snapshotIcon || Cpu;
+  const FallbackPanelIcon = preset.fallbackPanelIcon || PlayCircle;
+
+  const filteredCourses = courses.filter((c) => {
+    const isFree =
+      Boolean(c.isFree) ||
+      (Number(c.salePrice || 0) === 0 && Number(c.fee || 0) === 0);
+    if (courseTrack === 'free' && !isFree) return false;
+    if (courseTrack === 'paid' && isFree) return false;
+    if (!courseSearch.trim()) return true;
+    const q = courseSearch.toLowerCase();
+    return (
+      c.name?.toLowerCase().includes(q) ||
+      c.code?.toLowerCase().includes(q) ||
+      c.category?.toLowerCase().includes(q) ||
+      c.description?.toLowerCase().includes(q)
+    );
+  });
+
+  const handlePillarClick = (query) => {
+    setCourseSearch(query);
+    const el = document.getElementById('unit-courses');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
+      <SEO
+        title={`${department.name} | ${preset.seoSubtitle}`}
+        description={hero.description || about.description || preset.seoDescription}
+      />
+      <Navbar />
+
+      {/* Top Unit Navigation & Quick Switcher */}
+      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <Link to="/" className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors">
+              <ArrowLeft className="w-3.5 h-3.5" /> Organization Home
+            </Link>
+            <span className="text-slate-300">/</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: themeColor }} />
+              {department.shortLabel || department.name}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {otherDepartments.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5" style={{ scrollbarWidth: 'none' }}>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                  Other Units:
+                </span>
+                {otherDepartments.map((od) => {
+                  const OdIcon = iconMap[od.icon] || Building;
+                  return (
+                    <Link
+                      key={od._id || od.slug}
+                      to={`/department/${od.slug}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-[11px] font-bold whitespace-nowrap transition-colors shrink-0"
+                    >
+                      <OdIcon className="w-3 h-3" style={{ color: od.themeColor || themeColor }} />
+                      {od.shortLabel || od.name}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+
+            {preset.hasUnitPortals ? (
+              <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+                <Link
+                  to="/excel-skill/student-login"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
+                >
+                  <LogIn className="w-3 h-3" /> Student Login
+                </Link>
+                <Link
+                  to="/excel-skill/admin-login"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
+                >
+                  <Lock className="w-3 h-3" /> Admin Login
+                </Link>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+                <a
+                  href="#unit-contact"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-[11px] font-bold whitespace-nowrap transition-opacity hover:opacity-95 shadow-2xs"
+                  style={{ backgroundColor: themeColor }}
+                >
+                  <Send className="w-3 h-3" /> Unit Enquiry
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Modern Light-Editorial Hero Banner Section */}
+      <section className={`relative overflow-hidden bg-gradient-to-br ${preset.heroGradient} text-slate-900 border-b border-slate-200/80`}>
+        {/* Subtle Dot Grid & Ambient Mesh */}
+        <div
+          className="absolute inset-0 opacity-[0.35] pointer-events-none"
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, ${preset.dotRgba} 1px, transparent 0)`,
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div
+          className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[120px] opacity-20 pointer-events-none"
+          style={{ backgroundColor: themeColor }}
+        />
+        <div className={`absolute -bottom-32 right-0 w-[440px] h-[440px] rounded-full blur-[120px] opacity-20 ${preset.glowClass} pointer-events-none`} />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 space-y-8">
+          {/* Dedicated Crisp Framed Banner Showcase (when bannerImage is uploaded in Admin) */}
+          {hero.bannerImage && (
+            <div className="relative rounded-3xl overflow-hidden bg-white p-1.5 sm:p-2 shadow-xl shadow-slate-900/10 border border-slate-200/90 group">
+              <div className="relative rounded-2xl overflow-hidden bg-slate-900">
+                <img
+                  src={fixUrl(hero.bannerImage)}
+                  alt={hero.heading || department.name}
+                  className="w-full h-[200px] sm:h-[300px] lg:h-[380px] object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
+                />
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    {hero.badge || preset.heroBadgeFallback}
+                  </span>
+                  {department.code && (
+                    <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold tracking-widest uppercase">
+                      {department.code}
+                    </span>
+                  )}
+                </div>
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4">
+                  <Link
+                    to={hero.ctaPrimaryLink || '/admission'}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-lg transition-transform hover:scale-105"
+                    style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+                  >
+                    <span>{hero.ctaPrimaryText || 'Apply Now'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Split Editorial Hero Content + Visual Showcase Card */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column (7 cols) */}
+            <div className="lg:col-span-7 space-y-5">
+              {!hero.bannerImage && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold uppercase tracking-wider shadow-xs"
+                    style={{ color: themeColor }}
+                  >
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    {hero.badge || preset.heroBadgeFallback}
+                  </span>
+                  {department.code && (
+                    <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold tracking-widest uppercase">
+                      {department.code}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-2.5">
+                <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black tracking-tight leading-[1.08] text-slate-900">
+                  {hero.heading || department.name}
+                </h1>
+                {hero.subheading && (
+                  <p className="text-sm sm:text-base font-bold tracking-wide" style={{ color: themeColor }}>
+                    {hero.subheading}
+                  </p>
+                )}
+              </div>
+
+              <p className="text-sm sm:text-base lg:text-lg text-slate-600 max-w-2xl leading-relaxed font-normal">
+                {hero.description || about.description || preset.heroDescFallback}
+              </p>
+
+              {/* Quick Interactive Unit Track Pills */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {preset.pillars.map((pill, idx) => {
+                  const PIcon = pill.icon;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handlePillarClick(pill.query)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 text-xs font-bold text-slate-700 hover:text-slate-900 shadow-2xs transition-all cursor-pointer"
+                    >
+                      <PIcon className="w-3.5 h-3.5" style={{ color: themeColor }} />
+                      <span>{pill.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  to={hero.ctaPrimaryLink || '/admission'}
+                  className="inline-flex items-center gap-2 px-6 sm:px-7 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg transition-all hover:scale-[1.03]"
+                  style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  <span>{hero.ctaPrimaryText || preset.ctaPrimaryFallback}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <a
+                  href="#unit-courses"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all"
+                >
+                  <BookOpen className="w-4 h-4 text-slate-300" />
+                  <span>{hero.ctaSecondaryText || preset.ctaSecondaryFallback}</span>
+                </a>
+
+                {preset.hasUnitPortals ? (
+                  <>
+                    <Link
+                      to="/excel-skill/student-login"
+                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
+                    >
+                      <LogIn className="w-4 h-4" style={{ color: themeColor }} />
+                      <span>Student Login</span>
+                    </Link>
+                    <Link
+                      to="/excel-skill/admin-login"
+                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
+                    >
+                      <Lock className="w-4 h-4 text-slate-700" />
+                      <span>Admin Login</span>
+                    </Link>
+                  </>
+                ) : (
+                  <a
+                    href="#unit-contact"
+                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
+                  >
+                    <Phone className="w-4 h-4" style={{ color: themeColor }} />
+                    <span>Enquire Now</span>
+                  </a>
+                )}
+              </div>
+
+              {/* Trust Badges Row */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-slate-200/90 text-xs text-slate-600 font-semibold">
+                {preset.trustBadges.map((tb, idx) => {
+                  const TbIcon = tb.icon;
+                  return (
+                    <span key={idx} className="inline-flex items-center gap-1.5">
+                      <TbIcon
+                        className={`w-4 h-4 ${tb.iconColor || ''}`}
+                        style={!tb.iconColor ? { color: themeColor } : undefined}
+                      />
+                      {tb.label}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Column (5 cols) — Clean Modern White/Glass Snapshot Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl bg-white/95 backdrop-blur-xl border border-slate-200/90 p-5 sm:p-6 shadow-xl shadow-slate-200/70 space-y-5 relative overflow-hidden">
+                <div
+                  className="absolute top-0 left-0 right-0 h-1.5"
+                  style={{ background: `linear-gradient(90deg, ${themeColor}, ${preset.snapAccent}, ${themeColor})` }}
+                />
+
+                {/* Card Header */}
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0"
+                      style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.snapAccent})` }}
+                    >
+                      <SnapshotIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: themeColor }}>
+                        {preset.snapshotLabel}
+                      </p>
+                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                        {department.name}
+                      </h2>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                    {preset.snapshotStatus}
+                  </span>
+                </div>
+
+                {/* Live KPI Bento Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-2xl bg-slate-900 text-white">
+                    <p className="text-2xl font-black">{courses.length}</p>
+                    <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                      {preset.kpiCoursesLabel}
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-2xl border" style={{ backgroundColor: `${themeColor}0c`, borderColor: `${themeColor}26` }}>
+                    <p className="text-2xl font-black" style={{ color: themeColor }}>{partnersCount}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">
+                      {preset.kpiCentersLabel}
+                    </p>
+                  </div>
+                  {stats.slice(0, 2).map((s, idx) => (
+                    <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                      <p className="text-xl font-black text-slate-900">{s.value}</p>
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">
+                        {s.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Latest Notices Preview OR Unit Highlights */}
+                {notices.length > 0 ? (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                        <Bell className="w-3.5 h-3.5 text-amber-500" /> Latest Circulars
+                      </span>
+                      <a href="#unit-notices" className="font-bold hover:underline" style={{ color: themeColor }}>
+                        View all ({notices.length})
+                      </a>
+                    </div>
+                    {notices.slice(0, 2).map((n, i) => (
+                      <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-900 line-clamp-1">{n.title}</span>
+                          {n.badge && (
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase shrink-0">
+                              {n.badge}
+                            </span>
+                          )}
+                        </div>
+                        {n.description && (
+                          <p className="text-slate-500 text-[11px] line-clamp-1 mt-0.5">{n.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="p-4 rounded-2xl border space-y-1.5"
+                    style={{ backgroundColor: `${themeColor}08`, borderColor: `${themeColor}28` }}
+                  >
+                    <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <FallbackPanelIcon className="w-4 h-4" style={{ color: themeColor }} /> {preset.fallbackPanelTitle}
+                    </p>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      {preset.fallbackPanelDesc}
+                    </p>
+                  </div>
+                )}
+
+                {contact.headName && (
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-slate-600">
+                      <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        <span className="text-slate-400">{contact.headRole || 'Coordinator'}:</span>{' '}
+                        <strong className="text-slate-900">{contact.headName}</strong>
+                      </span>
+                    </div>
+                    {contact.phone && <span className="font-bold" style={{ color: themeColor }}>{contact.phone}</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Accreditation & Standards Strip */}
+      <section className="bg-white border-b border-slate-200/80 py-4 px-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-4 text-xs font-bold text-slate-400 uppercase tracking-widest">
+          <span className="text-slate-500">{preset.standardsLabel}</span>
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-slate-600">
+            {preset.standards.map((std, i) => (
+              <span key={i}>{std}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Full Stats Strip */}
+      {stats.length > 0 && (
+        <section className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((s, idx) => {
+              const SIcon = iconMap[s.icon] || Award;
+              return (
+                <div
+                  key={idx}
+                  className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-all flex items-center gap-4"
+                >
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: `${themeColor}12`, color: themeColor }}
+                  >
+                    <SIcon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-black text-slate-900 leading-none">{s.value}</p>
+                    <p className="text-xs font-semibold text-slate-500 mt-1.5">{s.label}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Courses & Programs Explorer */}
+      <section id="unit-courses" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+          <div>
+            <span
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2.5 border"
+              style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}25`, color: themeColor }}
+            >
+              <BookOpen className="w-3.5 h-3.5" /> {preset.catalogBadge}
+            </span>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900">
+              {preset.catalogTitle}
+            </h2>
+            <p className="text-sm text-slate-600 mt-1.5 max-w-2xl">
+              {preset.catalogSubtitle}
+            </p>
+          </div>
+
+          {/* Search + Track Filter */}
+          <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={courseSearch}
+                onChange={(e) => setCourseSearch(e.target.value)}
+                placeholder={preset.searchPlaceholder}
+                className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium focus:outline-none focus:border-slate-400"
+              />
+              {courseSearch && (
+                <button
+                  type="button"
+                  onClick={() => setCourseSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+            <div className="inline-flex bg-white border border-slate-200 rounded-xl p-1 shrink-0">
+              {[
+                { key: 'all', label: 'All' },
+                { key: 'free', label: 'Free' },
+                { key: 'paid', label: 'Certified Paid' },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setCourseTrack(tab.key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    courseTrack === tab.key
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {filteredCourses.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-xs">
+            <SnapshotIcon className="w-11 h-11 text-slate-300 mx-auto mb-3" />
+            <h3 className="font-bold text-slate-900 text-base mb-1">
+              {courses.length === 0 ? preset.emptyTitle : 'No Matching Courses Found'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-5">
+              {courses.length === 0
+                ? 'Explore our specialized curriculum domains below or browse the full organization course catalog.'
+                : 'Try clearing your search filter or switching between Free and Certified Paid tracks.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {(courseSearch || courseTrack !== 'all') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCourseSearch('');
+                    setCourseTrack('all');
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              )}
+              <Link
+                to="/courses"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm"
+                style={{ backgroundColor: themeColor }}
+              >
+                Browse Full Catalog <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCourses.map((course) => {
+              const isFree =
+                Boolean(course.isFree) ||
+                (Number(course.salePrice || 0) === 0 && Number(course.fee || 0) === 0);
+              const price = Number(course.salePrice || course.fee || 0);
+              return (
+                <div
+                  key={course._id}
+                  className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group"
+                >
+                  <div>
+                    <div
+                      className="h-1.5 w-full"
+                      style={{ background: `linear-gradient(90deg, ${themeColor}, ${preset.snapAccent})` }}
+                    />
+                    <div className="p-6">
+                      <div className="flex items-start justify-between gap-2 mb-3.5">
+                        <span
+                          className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg"
+                          style={{ backgroundColor: `${themeColor}10`, color: themeColor }}
+                        >
+                          {course.code || course.category || department.shortLabel || 'Program'}
+                        </span>
+                        <span
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                            isFree
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-slate-50 text-slate-800 border-slate-200'
+                          }`}
+                        >
+                          {isFree ? 'Free Access' : `₹${price.toLocaleString('en-IN')}`}
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg font-extrabold text-slate-900 mb-2 group-hover:text-slate-700 transition-colors line-clamp-2">
+                        {course.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                        {course.description ||
+                          'Structured industry-aligned training with practical exercises and verifiable certification.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-6 pb-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3 bg-slate-50/60">
+                    <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" style={{ color: themeColor }} />
+                        {course.duration || (course.durationMonths ? `${course.durationMonths} Mo` : 'Flexible')}
+                      </span>
+                      {course.level && (
+                        <span className="hidden sm:inline text-slate-400">• {course.level}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        to={`/courses/${course._id}`}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors"
+                      >
+                        Syllabus
+                      </Link>
+                      <Link
+                        to={`/admission?courseId=${course._id}`}
+                        className="px-3.5 py-1.5 rounded-lg text-white text-xs font-bold transition-all hover:opacity-95 inline-flex items-center gap-1 shadow-xs"
+                        style={{ backgroundColor: themeColor }}
+                      >
+                        Enroll <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Bento About + 4-Step Learning Journey */}
+      <section className="py-14 sm:py-16 bg-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-14">
+          {/* Bento Grid: About + Highlights */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-7 rounded-3xl bg-slate-950 text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+              <div
+                className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-[90px] opacity-30 pointer-events-none"
+                style={{ backgroundColor: themeColor }}
+              />
+              <div className="space-y-4 relative z-10">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200">
+                  <Sparkles className="w-3.5 h-3.5" style={{ color: preset.snapAccent }} /> Why Choose This Unit
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  {about.title || `About ${department.name}`}
+                </h2>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  {about.description || preset.aboutFallback}
+                </p>
+              </div>
+
+              {(about.mission || about.vision) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 mt-6 border-t border-white/10 relative z-10">
+                  {about.mission && (
+                    <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
+                      <p className="text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5" style={{ color: preset.snapAccent }}>
+                        <Target className="w-3.5 h-3.5" /> Mission
+                      </p>
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{about.mission}</p>
+                    </div>
+                  )}
+                  {about.vision && (
+                    <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-200 mb-1 flex items-center gap-1.5">
+                        <Compass className="w-3.5 h-3.5" /> Vision
+                      </p>
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{about.vision}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col gap-4 justify-between">
+              {(about.highlights && about.highlights.length > 0
+                ? about.highlights
+                : preset.defaultHighlights
+              ).map((h, i) => {
+                const HIcon = iconMap[h.icon] || CheckCircle2;
+                return (
+                  <div
+                    key={i}
+                    className="flex-1 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all flex items-start gap-4"
+                  >
+                    <div
+                      className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${themeColor}14`, color: themeColor }}
+                    >
+                      <HIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base mb-1">{h.title}</h3>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{h.description}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4-Step Learning / Career Journey */}
+          <div>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <span
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border"
+                style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}25`, color: themeColor }}
+              >
+                <Zap className="w-3.5 h-3.5" /> {preset.journeyBadge}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+                {preset.journeyHeading}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {preset.journeySteps.map((st, idx) => (
+                <div
+                  key={idx}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 relative overflow-hidden hover:shadow-md transition-all"
+                >
+                  <span
+                    className="text-3xl font-black opacity-15 absolute top-3 right-4"
+                    style={{ color: themeColor }}
+                  >
+                    {st.step}
+                  </span>
+                  <div
+                    className="w-8 h-8 rounded-lg text-white text-xs font-black flex items-center justify-center mb-3"
+                    style={{ backgroundColor: themeColor }}
+                  >
+                    {st.step}
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm sm:text-base mb-1.5">{st.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{st.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Specialized Domains (Department Services) */}
+      {services.length > 0 && (
+        <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2.5 border"
+              style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}25`, color: themeColor }}
+            >
+              <Layers className="w-3.5 h-3.5" /> Core Curriculum Tracks
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              {preset.domainsTitle}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {services.map((srv, idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-black">
+                      TRACK {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    {srv.duration && (
+                      <span
+                        className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg"
+                        style={{ backgroundColor: `${themeColor}10`, color: themeColor }}
+                      >
+                        <Clock className="w-3.5 h-3.5" /> {srv.duration}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-xl font-extrabold text-slate-900">{srv.title}</h3>
+                  {srv.description && (
+                    <p className="text-sm text-slate-600 leading-relaxed">{srv.description}</p>
+                  )}
+                </div>
+
+                {Array.isArray(srv.topics) && srv.topics.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+                    {srv.topics.map((topic, ti) => (
+                      <span
+                        key={ti}
+                        className="px-3 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Notices & Circulars */}
+      {notices.length > 0 && (
+        <section id="unit-notices" className="py-14 bg-white border-t border-slate-200/80 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto">
+            <div className="mb-8">
+              <span
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border"
+                style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}25`, color: themeColor }}
+              >
+                <Bell className="w-3.5 h-3.5" /> Circulars &amp; Announcements
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">Department Notice Board</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {notices.map((n, i) => (
+                <div
+                  key={i}
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-3 hover:border-slate-300 transition-colors"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <h3 className="font-bold text-slate-900 text-sm sm:text-base">{n.title}</h3>
+                      {n.badge && (
+                        <span className="px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-black uppercase shrink-0">
+                          {n.badge}
+                        </span>
+                      )}
+                    </div>
+                    {n.description && (
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{n.description}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-slate-500 pt-2.5 border-t border-slate-200/70">
+                    <span
+                      className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 font-semibold"
+                      style={{ color: themeColor }}
+                    >
+                      {n.category || 'General'}
+                    </span>
+                    {n.pdfUrl ? (
+                      <a
+                        href={fixUrl(n.pdfUrl)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-bold hover:underline"
+                        style={{ color: themeColor }}
+                      >
+                        <FileText className="w-3.5 h-3.5" /> View PDF
+                      </a>
+                    ) : n.date ? (
+                      <span>
+                        {new Date(n.date).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Gallery */}
+      {gallery.length > 0 && (
+        <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+          <div className="text-center mb-8">
+            <span
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border"
+              style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}25`, color: themeColor }}
+            >
+              <ImageIcon className="w-3.5 h-3.5" /> {preset.galleryBadge}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">{preset.galleryTitle}</h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {gallery.map((g, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setLightboxIndex(idx);
+                  setLightboxOpen(true);
+                }}
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 border border-slate-200 shadow-xs cursor-pointer"
+              >
+                <img
+                  src={fixUrl(g.url)}
+                  alt={g.caption || `${department.name} photo ${idx + 1}`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                {g.caption && (
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 text-left">
+                    <p className="text-xs font-semibold text-white line-clamp-1">{g.caption}</p>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {lightboxOpen && (
+            <Lightbox
+              images={gallery.map((g) => ({ url: fixUrl(g.url), caption: g.caption }))}
+              startIndex={lightboxIndex}
+              onClose={() => setLightboxOpen(false)}
+            />
+          )}
+        </section>
+      )}
+
+      {/* Modern Contact & Enquiry Section */}
+      <section id="unit-contact" className="py-16 bg-[#070b14] text-white px-4 sm:px-6 lg:px-8 mt-auto border-t border-slate-800">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <span
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15"
+              style={{ color: preset.snapAccent }}
+            >
+              <Phone className="w-3.5 h-3.5" /> {preset.helpdeskBadge}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black leading-tight">
+              {preset.helpdeskHeadingPrefix} {department.shortLabel || department.name}
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              {preset.helpdeskDesc}
+            </p>
+
+            <div className="space-y-3 pt-2 text-sm">
+              {contact.headName && (
+                <div className="flex items-center gap-3 text-slate-200">
+                  <UserCheck className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                  <span>
+                    <strong>{contact.headRole || 'Coordinator'}:</strong> {contact.headName}
+                  </span>
+                </div>
+              )}
+              {contact.phone && (
+                <div className="flex items-center gap-3 text-slate-200">
+                  <Phone className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                  <span>{contact.phone}</span>
+                </div>
+              )}
+              {contact.email && (
+                <div className="flex items-center gap-3 text-slate-200">
+                  <Mail className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                  <span>{contact.email}</span>
+                </div>
+              )}
+              {contact.address && (
+                <div className="flex items-center gap-3 text-slate-200">
+                  <MapPin className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                  <span>{contact.address}</span>
+                </div>
+              )}
+              {contact.officeHours && (
+                <div className="flex items-center gap-3 text-slate-200">
+                  <Clock className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                  <span>{contact.officeHours}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <h3 className="text-lg font-extrabold mb-1">{preset.formTitle}</h3>
+            <p className="text-xs text-slate-500 mb-5">
+              Enquiry routed directly to <strong>{department.name}</strong>
+            </p>
+            <form onSubmit={onInquirySubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={inquiryForm.name}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
+                    placeholder="Your name"
+                    className="input-field text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                  <input
+                    type="tel"
+                    required
+                    value={inquiryForm.phone}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
+                    placeholder="10-digit mobile number"
+                    className="input-field text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
+                <input
+                  type="email"
+                  value={inquiryForm.email}
+                  onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className="input-field text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Program / Enquiry Details</label>
+                <textarea
+                  rows="3"
+                  value={inquiryForm.message}
+                  onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })}
+                  placeholder={preset.messagePlaceholder}
+                  className="input-field text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3.5 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition-all disabled:opacity-60 cursor-pointer"
+                style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+              >
+                <Send className="w-4 h-4" />
+                {submitting ? 'Submitting...' : 'Submit Enquiry'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

@@ -6,7 +6,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
 import Lightbox from '../../components/ui/Lightbox';
-import ExcelSkillHomepageView from '../../components/ExcelSkillHomepageView';
+import UnitModernHomepageView from '../../components/UnitModernHomepageView';
 import { useToast } from '../../context/ToastContext';
 import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
@@ -141,9 +141,16 @@ export default function DepartmentHomepage() {
     );
   }
 
-  if (department.slug === 'excel-skill-development-center') {
+  const MODERN_UNIT_SLUGS = new Set([
+    'excel-skill-development-center',
+    'stock-masters-academy',
+    'lili-allied-health-center',
+    'career-placement',
+  ]);
+
+  if (MODERN_UNIT_SLUGS.has(department.slug)) {
     return (
-      <ExcelSkillHomepageView
+      <UnitModernHomepageView
         department={department}
         courses={courses}
         partnersCount={partnersCount}
