@@ -2204,8 +2204,8 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Enquiry Mascot GIF / Character</label>
           <select value={mascotGender} onChange={(e) => setMascotGender(e.target.value)} className="input-field">
-            <option value="female">Female Counselor (Animated GIF)</option>
-            <option value="male">Male Counselor (Animated GIF)</option>
+            <option value="female">Female Counselor (Waving Hello)</option>
+            <option value="male">Male Counselor (Waving Hello)</option>
             <option value="custom">Custom Uploaded GIF</option>
             <option value="none">Hidden / Only Button</option>
           </select>

@@ -178,16 +178,51 @@ body {
   animation: nudge-left 2s ease-in-out infinite;
 }
 
-/* Synchronized "May I help you?" bubble popping over character head (4s loop = 2 GIF wave cycles) */
+/* Articulated Hello Wave Arm & Wrist Animations */
+@keyframes hello-forearm-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-7deg); }
+  45% { transform: rotate(6deg); }
+  70% { transform: rotate(-7deg); }
+  88% { transform: rotate(3deg); }
+}
+.animate-hello-forearm {
+  transform-box: view-box;
+  transform-origin: 168px 135px;
+  animation: hello-forearm-wave 1.8s ease-in-out infinite;
+}
+
+@keyframes hello-wrist-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-16deg); }
+  45% { transform: rotate(15deg); }
+  70% { transform: rotate(-16deg); }
+  88% { transform: rotate(10deg); }
+}
+.animate-hello-wrist {
+  transform-box: view-box;
+  transform-origin: 179px 88px;
+  animation: hello-wrist-wave 1.8s ease-in-out infinite;
+}
+
+@keyframes mascot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.animate-mascot-blink {
+  transform-box: view-box;
+  transform-origin: 100px 74px;
+  animation: mascot-blink 3.6s ease-in-out infinite;
+}
+
+/* Synchronized "Hello! May I help you?" bubble popping over character head */
 @keyframes help-bubble-pop {
   0%, 5% { opacity: 0; transform: translateY(8px) scale(0.84); }
-  12%, 45% { opacity: 1; transform: translateY(0px) scale(1); }
-  52%, 58% { opacity: 0.25; transform: translateY(2px) scale(0.95); }
-  64%, 92% { opacity: 1; transform: translateY(0px) scale(1); }
-  97%, 100% { opacity: 0; transform: translateY(6px) scale(0.88); }
+  12%, 88% { opacity: 1; transform: translateY(0px) scale(1); }
+  96%, 100% { opacity: 0; transform: translateY(6px) scale(0.88); }
 }
 .animate-help-bubble {
-  animation: help-bubble-pop 4s ease-in-out infinite;
+  animation: help-bubble-pop 3.6s ease-in-out infinite;
 }
 
 /* Waving hand accent inside speech bubble */

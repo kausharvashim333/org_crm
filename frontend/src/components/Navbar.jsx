@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { getOrgHomepagePublic, getPublicPartners, submitCentralInquiry, submitPartnerInquiry, getPublicCounselling } from '../api';
 import { getLeadAttribution } from '../utils/leadTracking';
+import HelloMascot from './HelloMascot';
 import {
   GraduationCap, Search, Menu, X, BookOpen, MapPin, ExternalLink,
   ArrowRight, MessageSquare, LogIn, Lock, ChevronDown, Sparkles,
@@ -838,14 +839,14 @@ export default function Navbar({ activePage }) {
           <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end no-print">
             {showMascot && (
               <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2 group">
-                {/* Synchronized "May I help you?" Bubble Over Character's Head */}
+                {/* Synchronized "Hello! May I help you?" Bubble Over Character's Head */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
                   className="mb-1 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-xl text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 animate-help-bubble cursor-pointer"
                 >
                   <span className="animate-hand-wave text-sm leading-none">👋</span>
-                  <span>May I help you?</span>
+                  <span>Hello! May I help you?</span>
                   <div className="w-2.5 h-2.5 bg-white border-r border-b border-indigo-200 rotate-45 absolute -bottom-1.5 right-8 sm:right-10" />
                 </button>
 
@@ -863,19 +864,26 @@ export default function Navbar({ activePage }) {
                   ×
                 </button>
 
-                {/* Animated GIF Character Peeking Behind Enquiry Button */}
+                {/* Animated Counselor Peeking Behind Enquiry Button & Waving Hello */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
                   className="cursor-pointer focus:outline-none relative transition-transform duration-300 hover:scale-105"
-                  title="May I help you? Click to Enquire!"
+                  title="Hello! May I help you? Click to Enquire!"
                 >
-                  <img
-                    src={mascotSrc}
-                    alt="Admission Counselor"
-                    className="w-20 h-24 sm:w-28 sm:h-32 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                  />
+                  {mascotGender === 'custom' && customUrl ? (
+                    <img
+                      src={mascotSrc}
+                      alt="Admission Counselor"
+                      className="w-24 h-24 sm:w-28 sm:h-28 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  ) : (
+                    <HelloMascot
+                      gender={mascotGender === 'male' ? 'male' : 'female'}
+                      className="w-24 h-24 sm:w-32 sm:h-32 select-none pointer-events-none"
+                    />
+                  )}
                 </button>
               </div>
             )}
