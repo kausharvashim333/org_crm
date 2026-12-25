@@ -350,6 +350,8 @@ const createDefaultIfMissing = async (lean = false) => {
       enquiryConfig: {
         modalTitle: 'Admission Enquiry Form',
         successMessage: 'Thank you for your enquiry! Our counseling team will contact you shortly.',
+        mascotGender: 'female',
+        mascotLabel: 'Enquiry here',
         programOptions: [
           'Computer & IT Training',
           'Full Stack Web Development',

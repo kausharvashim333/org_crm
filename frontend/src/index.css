@@ -178,6 +178,15 @@ body {
   animation: nudge-left 2s ease-in-out infinite;
 }
 
+/* 3D Mascot subtle bobbing animation */
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+.animate-mascot-bob {
+  animation: mascot-bob 3.2s ease-in-out infinite;
+}
+
 /* Smooth marquee animation for announcement bar */
 @keyframes marquee {
   0% { transform: translateX(50%); }

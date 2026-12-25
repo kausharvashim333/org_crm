@@ -2132,10 +2132,14 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
   const config = homepage.enquiryConfig || {
     modalTitle: 'Admission Enquiry Form',
     successMessage: 'Thank you for your enquiry!',
+    mascotGender: 'female',
+    mascotLabel: 'Enquiry here',
     programOptions: DEFAULT_ENQUIRY_PROGRAMS,
   };
   const [modalTitle, setModalTitle] = useState(config.modalTitle || '');
   const [successMessage, setSuccessMessage] = useState(config.successMessage || '');
+  const [mascotGender, setMascotGender] = useState(config.mascotGender || 'female');
+  const [mascotLabel, setMascotLabel] = useState(config.mascotLabel ?? 'Enquiry here');
   const [programOptions, setProgramOptions] = useState(
     Array.isArray(config.programOptions) && config.programOptions.length > 0
       ? config.programOptions
@@ -2147,6 +2151,8 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
     const updated = homepage.enquiryConfig || {};
     setModalTitle(updated.modalTitle || 'Admission Enquiry Form');
     setSuccessMessage(updated.successMessage || 'Thank you for your enquiry!');
+    setMascotGender(updated.mascotGender || 'female');
+    setMascotLabel(updated.mascotLabel ?? 'Enquiry here');
     setProgramOptions(
       Array.isArray(updated.programOptions) && updated.programOptions.length > 0
         ? updated.programOptions
@@ -2187,6 +2193,22 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Success Callback Message</label>
         <textarea rows="3" value={successMessage} onChange={(e) => setSuccessMessage(e.target.value)} className="input-field" placeholder="e.g. Thank you! Our counseling team will contact you..." />
+      </div>
+
+      {/* 3D Counselor Character Selector */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">3D Enquiry Mascot Character</label>
+          <select value={mascotGender} onChange={(e) => setMascotGender(e.target.value)} className="input-field">
+            <option value="female">Female 3D Counselor (Pointing)</option>
+            <option value="male">Male 3D Counselor (Pointing)</option>
+            <option value="none">Hidden / Only Button</option>
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Callout Bubble Text</label>
+          <input type="text" value={mascotLabel} onChange={(e) => setMascotLabel(e.target.value)} className="input-field" placeholder="e.g. Enquiry here" />
+        </div>
       </div>
 
       {/* Custom Programs / Courses Dropdown List */}
@@ -2266,7 +2288,7 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
 
       <div className="pt-2">
         <button
-          onClick={() => onSave({ modalTitle, successMessage, programOptions })}
+          onClick={() => onSave({ modalTitle, successMessage, mascotGender, mascotLabel, programOptions })}
           className="btn-primary flex items-center gap-2"
         >
           <Save className="w-4 h-4" /> Save Enquiry Setup

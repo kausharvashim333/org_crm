@@ -50,6 +50,9 @@ export default function Navbar({ activePage }) {
   const logo = (hp?.settings?.logo && typeof hp.settings.logo === 'string' && hp.settings.logo.trim() !== '' && !hp.settings.logo.includes('logo-1783236511925')) ? hp.settings.logo : '/logo.png';
 
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [mascotDismissed, setMascotDismissed] = useState(() => {
+    try { return sessionStorage.getItem('hide_enquiry_mascot') === '1'; } catch { return false; }
+  });
   const [enquiryForm, setEnquiryForm] = useState({
     name: '',
     email: '',
@@ -818,25 +821,70 @@ export default function Navbar({ activePage }) {
         </div>
       )}
 
-      {/* Floating Enquiry FAB Button Wrapper */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex items-center gap-3">
-        {/* Callout Tooltip */}
-        <div className="hidden sm:flex relative bg-slate-900/90 text-white text-[11px] font-black uppercase tracking-widest px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-800/80 backdrop-blur-md items-center gap-1.5 animate-callout-nudge select-none mr-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-          <span>Enquiry here</span>
-          {/* Right Arrow point */}
-          <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-slate-900/90 border-r border-t border-slate-800/80 rotate-45" />
-        </div>
+      {/* Floating Enquiry FAB Button Wrapper with 3D Pointing Counselor Mascot */}
+      {(() => {
+        const mascotGender = hp?.enquiryConfig?.mascotGender || 'female';
+        const mascotLabel = hp?.enquiryConfig?.mascotLabel || 'Enquiry here';
+        const mascotSrc = mascotGender === 'male' ? '/mascot-male.png' : '/mascot-female.png';
+        const showMascot = mascotGender !== 'none' && !mascotDismissed;
 
-        <button
-          onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer mirror-shine border border-white/20 animate-enquiry-fab"
-          style={{ backgroundColor: themeColor }}
-          title="Make an Enquiry"
-        >
-          <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-      </div>
+        return (
+          <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex items-end gap-2 no-print">
+            {showMascot && (
+              <div className="relative group flex items-end">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMascotDismissed(true);
+                    try { sessionStorage.setItem('hide_enquiry_mascot', '1'); } catch {}
+                  }}
+                  title="Hide character"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-2 left-0 w-5 h-5 rounded-full bg-slate-800/80 text-white text-[10px] flex items-center justify-center z-10 hover:bg-slate-900 cursor-pointer"
+                >
+                  ×
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
+                  className="cursor-pointer focus:outline-none -mr-2 sm:-mr-1 transition-transform duration-300 hover:scale-105 animate-mascot-bob"
+                  title="Need admission help? Click to Enquire!"
+                >
+                  <img
+                    src={mascotSrc}
+                    alt="Admission Counselor"
+                    className="w-16 h-20 sm:w-24 sm:h-28 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+              {/* Callout Tooltip */}
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
+                className="hidden sm:flex relative bg-slate-900/95 hover:bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-800/80 backdrop-blur-md items-center gap-1.5 animate-callout-nudge select-none cursor-pointer"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                <span>{mascotLabel}</span>
+                {/* Right Arrow point */}
+                <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-slate-900/95 border-r border-t border-slate-800/80 rotate-45" />
+              </button>
+
+              <button
+                onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer mirror-shine border border-white/20 animate-enquiry-fab"
+                style={{ backgroundColor: themeColor }}
+                title="Make an Enquiry"
+              >
+                <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
     </>
   );
