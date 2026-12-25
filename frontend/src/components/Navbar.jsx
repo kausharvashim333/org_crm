@@ -50,9 +50,6 @@ export default function Navbar({ activePage }) {
   const logo = (hp?.settings?.logo && typeof hp.settings.logo === 'string' && hp.settings.logo.trim() !== '' && !hp.settings.logo.includes('logo-1783236511925')) ? hp.settings.logo : '/logo.png';
 
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [mascotDismissed, setMascotDismissed] = useState(() => {
-    try { return sessionStorage.getItem('hide_enquiry_mascot') === '1'; } catch { return false; }
-  });
   const tickerMessages = [
     'Namaste! May I help you?',
     'Need Admission Help?',
@@ -61,7 +58,6 @@ export default function Navbar({ activePage }) {
   const [tickerText, setTickerText] = useState(tickerMessages[0]);
 
   useEffect(() => {
-    if (mascotDismissed) return;
     let msgIdx = 0;
     let charIdx = 0;
     let deleting = false;
@@ -90,7 +86,7 @@ export default function Navbar({ activePage }) {
       }
     }, 68);
     return () => clearInterval(timer);
-  }, [mascotDismissed]);
+  }, []);
   const [enquiryForm, setEnquiryForm] = useState({
     name: '',
     email: '',
@@ -870,12 +866,12 @@ export default function Navbar({ activePage }) {
             : mascotGender === 'male'
               ? '/mascot-male.png'
               : '/mascot-female.png';
-        const showMascot = mascotGender !== 'none' && !mascotDismissed && (mascotGender !== 'custom' || Boolean(customUrl));
+        const showMascot = mascotGender !== 'none' && (mascotGender !== 'custom' || Boolean(customUrl));
 
         return (
           <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end no-print">
             {showMascot && (
-              <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2 group">
+              <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2">
                 {/* Gently Moving Ticker Bubble with Typing Animation Above Counselor */}
                 <button
                   type="button"
@@ -888,20 +884,6 @@ export default function Navbar({ activePage }) {
                     <span className="inline-block w-[1.5px] h-3 bg-indigo-600 align-middle ml-0.5 animate-typing-cursor" />
                   </span>
                   <div className="w-2.5 h-2.5 bg-white border-r border-b border-indigo-200 rotate-45 absolute -bottom-1.5 right-8 sm:right-10" />
-                </button>
-
-                {/* Hide Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMascotDismissed(true);
-                    try { sessionStorage.setItem('hide_enquiry_mascot', '1'); } catch {}
-                  }}
-                  title="Hide character"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-7 right-0 w-5 h-5 rounded-full bg-slate-800/85 text-white text-[10px] flex items-center justify-center z-20 hover:bg-slate-950 cursor-pointer"
-                >
-                  ×
                 </button>
 
                 {/* Simple Static Counselor Peeking Behind Enquiry Button (No Animation) */}
