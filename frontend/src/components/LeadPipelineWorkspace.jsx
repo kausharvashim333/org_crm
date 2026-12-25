@@ -39,13 +39,29 @@ const QUEUE_TABS = [
   { id: 're_enquired', label: 'Re-Enquired', icon: RefreshCw },
 ];
 
-export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
+export default function LeadPipelineWorkspace({
+  mode = 'lead_admin',
+  user,
+  controlledSection,
+  onSectionChange,
+  controlledQueue,
+  onQueueChange,
+  openAddNonce = 0,
+  openImportNonce = 0,
+  onStatsSync,
+}) {
   // mode: 'lead_admin' | 'super_admin' | 'staff'
   const isManager = mode === 'lead_admin' || mode === 'super_admin';
   const isTelecaller = user?.staffType === 'telecaller';
   const { showSuccess, showError } = useToast();
 
-  const [sectionTab, setSectionTab] = useState('leads'); // leads | team | settings_analytics
+  const [internalSectionTab, setInternalSectionTab] = useState('leads'); // leads | reports | telecaller_progress | team
+  const sectionTab = controlledSection !== undefined ? controlledSection : internalSectionTab;
+  const setSectionTab = (next) => {
+    setInternalSectionTab(next);
+    if (onSectionChange) onSectionChange(next);
+  };
+
   const [viewMode, setViewMode] = useState('table'); // table | kanban
   const [leads, setLeads] = useState([]);
   const [stats, setStats] = useState(null);
@@ -56,7 +72,12 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
 
   // Filters
   const [leadTypeTab, setLeadTypeTab] = useState(isManager ? 'student' : 'all'); // student | partner | all
-  const [queueFilter, setQueueFilter] = useState('');
+  const [internalQueueFilter, setInternalQueueFilter] = useState('');
+  const queueFilter = controlledQueue !== undefined ? controlledQueue : internalQueueFilter;
+  const setQueueFilter = (next) => {
+    setInternalQueueFilter(next);
+    if (onQueueChange) onQueueChange(next);
+  };
   const [stageFilter, setStageFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [assigneeFilter, setAssigneeFilter] = useState('');
@@ -101,6 +122,13 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
       setStats(statsRes.data.stats);
       setTeam(teamRes.data.team || []);
       setSettings(settingsRes.data.settings);
+      if (onStatsSync) {
+        onStatsSync({
+          stats: statsRes.data.stats,
+          teamCount: (teamRes.data.team || []).length,
+          autoAssignEnabled: Boolean(settingsRes.data.settings?.autoAssignEnabled),
+        });
+      }
       if (activeLead) {
         const refreshed = fetchedLeads.find((l) => l._id === activeLead._id);
         if (refreshed) setActiveLead(refreshed);
@@ -116,6 +144,14 @@ export default function LeadPipelineWorkspace({ mode = 'lead_admin', user }) {
     loadAll();
     getPublicCourses().then((r) => setCourses(r.data.courses || [])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (openAddNonce > 0) setShowManualModal(true);
+  }, [openAddNonce]);
+
+  useEffect(() => {
+    if (openImportNonce > 0) setShowImportModal(true);
+  }, [openImportNonce]);
 
   const filteredLeads = useMemo(() => {
     const now = new Date();
