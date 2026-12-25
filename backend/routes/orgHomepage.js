@@ -352,6 +352,7 @@ const createDefaultIfMissing = async (lean = false) => {
         successMessage: 'Thank you for your enquiry! Our counseling team will contact you shortly.',
         mascotGender: 'female',
         mascotLabel: 'Enquiry here',
+        mascotCustomUrl: '',
         programOptions: [
           'Computer & IT Training',
           'Full Stack Web Development',

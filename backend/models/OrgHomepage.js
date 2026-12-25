@@ -211,8 +211,9 @@ const orgHomepageSchema = new mongoose.Schema({
   enquiryConfig: {
     modalTitle: { type: String, default: 'Admission Enquiry Form' },
     successMessage: { type: String, default: 'Thank you for your enquiry! Our counseling team will contact you shortly.' },
-    mascotGender: { type: String, enum: ['female', 'male', 'none'], default: 'female' },
+    mascotGender: { type: String, enum: ['female', 'male', 'custom', 'none'], default: 'female' },
     mascotLabel: { type: String, default: 'Enquiry here' },
+    mascotCustomUrl: { type: String, default: '' },
     programOptions: {
       type: [String],
       default: [

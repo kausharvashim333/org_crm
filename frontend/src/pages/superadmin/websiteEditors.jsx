@@ -2134,12 +2134,15 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
     successMessage: 'Thank you for your enquiry!',
     mascotGender: 'female',
     mascotLabel: 'Enquiry here',
+    mascotCustomUrl: '',
     programOptions: DEFAULT_ENQUIRY_PROGRAMS,
   };
   const [modalTitle, setModalTitle] = useState(config.modalTitle || '');
   const [successMessage, setSuccessMessage] = useState(config.successMessage || '');
   const [mascotGender, setMascotGender] = useState(config.mascotGender || 'female');
   const [mascotLabel, setMascotLabel] = useState(config.mascotLabel ?? 'Enquiry here');
+  const [mascotCustomUrl, setMascotCustomUrl] = useState(config.mascotCustomUrl || '');
+  const [uploadingGif, setUploadingGif] = useState(false);
   const [programOptions, setProgramOptions] = useState(
     Array.isArray(config.programOptions) && config.programOptions.length > 0
       ? config.programOptions
@@ -2153,6 +2156,7 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
     setSuccessMessage(updated.successMessage || 'Thank you for your enquiry!');
     setMascotGender(updated.mascotGender || 'female');
     setMascotLabel(updated.mascotLabel ?? 'Enquiry here');
+    setMascotCustomUrl(updated.mascotCustomUrl || '');
     setProgramOptions(
       Array.isArray(updated.programOptions) && updated.programOptions.length > 0
         ? updated.programOptions
@@ -2195,13 +2199,14 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
         <textarea rows="3" value={successMessage} onChange={(e) => setSuccessMessage(e.target.value)} className="input-field" placeholder="e.g. Thank you! Our counseling team will contact you..." />
       </div>
 
-      {/* 3D Counselor Character Selector */}
+      {/* 3D Animated GIF / Mascot Character Selector */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">3D Enquiry Mascot Character</label>
+          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Enquiry Mascot GIF / Character</label>
           <select value={mascotGender} onChange={(e) => setMascotGender(e.target.value)} className="input-field">
-            <option value="female">Female 3D Counselor (Pointing)</option>
-            <option value="male">Male 3D Counselor (Pointing)</option>
+            <option value="female">Female Counselor (Animated GIF)</option>
+            <option value="male">Male Counselor (Animated GIF)</option>
+            <option value="custom">Custom Uploaded GIF</option>
             <option value="none">Hidden / Only Button</option>
           </select>
         </div>
@@ -2210,6 +2215,49 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
           <input type="text" value={mascotLabel} onChange={(e) => setMascotLabel(e.target.value)} className="input-field" placeholder="e.g. Enquiry here" />
         </div>
       </div>
+
+      {mascotGender === 'custom' && (
+        <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+          <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">Upload or Paste Custom Transparent GIF URL</label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={mascotCustomUrl}
+              onChange={(e) => setMascotCustomUrl(e.target.value)}
+              className="input-field flex-1"
+              placeholder="/uploads/... or https://.../character.gif"
+            />
+            <label className="btn-secondary text-xs font-bold px-4 py-2 inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+              <Upload className="w-4 h-4" /> {uploadingGif ? 'Uploading...' : 'Upload GIF'}
+              <input
+                type="file"
+                accept=".gif,.webp,.png"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setUploadingGif(true);
+                  try {
+                    const fd = new FormData();
+                    fd.append('image', file);
+                    const res = await uploadOrgImage(fd);
+                    const url = res.data?.url || res.data?.imageUrl || res.data?.filePath || '';
+                    if (url) setMascotCustomUrl(url);
+                  } finally {
+                    setUploadingGif(false);
+                  }
+                }}
+              />
+            </label>
+          </div>
+          {mascotCustomUrl && (
+            <div className="flex items-center gap-3 pt-1">
+              <img src={mascotCustomUrl.startsWith('/uploads/') ? `/api${mascotCustomUrl}` : mascotCustomUrl} alt="Custom Mascot Preview" className="w-16 h-16 object-contain rounded-lg border bg-white p-1" />
+              <span className="text-[11px] text-slate-500">Preview ready — click Save Enquiry Setup below</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Custom Programs / Courses Dropdown List */}
       <div className="pt-2 border-t border-slate-100 space-y-3">
@@ -2288,7 +2336,7 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
 
       <div className="pt-2">
         <button
-          onClick={() => onSave({ modalTitle, successMessage, mascotGender, mascotLabel, programOptions })}
+          onClick={() => onSave({ modalTitle, successMessage, mascotGender, mascotLabel, mascotCustomUrl, programOptions })}
           className="btn-primary flex items-center gap-2"
         >
           <Save className="w-4 h-4" /> Save Enquiry Setup

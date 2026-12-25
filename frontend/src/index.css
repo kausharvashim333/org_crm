@@ -178,31 +178,19 @@ body {
   animation: nudge-left 2s ease-in-out infinite;
 }
 
-/* 3D Mascot synchronized wave/gesture cycle (4.5s) */
-@keyframes mascot-wave {
-  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-  10% { transform: translateY(-4px) rotate(-3deg) scale(1.03); }
-  18% { transform: translateY(-7px) rotate(4deg) scale(1.05); }
-  26% { transform: translateY(-4px) rotate(-4deg) scale(1.04); }
-  34% { transform: translateY(-7px) rotate(4deg) scale(1.05); }
-  45% { transform: translateY(-2px) rotate(0deg) scale(1.02); }
-  75% { transform: translateY(0px) rotate(0deg) scale(1); }
-}
-.animate-mascot-wave {
-  animation: mascot-wave 4.5s ease-in-out infinite;
-}
-
-/* Synchronized "May I help you?" bubble popping over character head */
+/* Synchronized "May I help you?" bubble popping over character head (4s loop = 2 GIF wave cycles) */
 @keyframes help-bubble-pop {
-  0%, 6% { opacity: 0; transform: translateY(8px) scale(0.82); }
-  14%, 68% { opacity: 1; transform: translateY(0px) scale(1); }
-  78%, 100% { opacity: 0; transform: translateY(-4px) scale(0.92); }
+  0%, 5% { opacity: 0; transform: translateY(8px) scale(0.84); }
+  12%, 45% { opacity: 1; transform: translateY(0px) scale(1); }
+  52%, 58% { opacity: 0.25; transform: translateY(2px) scale(0.95); }
+  64%, 92% { opacity: 1; transform: translateY(0px) scale(1); }
+  97%, 100% { opacity: 0; transform: translateY(6px) scale(0.88); }
 }
 .animate-help-bubble {
-  animation: help-bubble-pop 4.5s ease-in-out infinite;
+  animation: help-bubble-pop 4s ease-in-out infinite;
 }
 
-/* Waving hand accent inside speech bubble & character */
+/* Waving hand accent inside speech bubble */
 @keyframes hand-wave {
   0%, 100% { transform: rotate(0deg); }
   15% { transform: rotate(22deg); }
