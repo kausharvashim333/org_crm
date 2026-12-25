@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getNotifications, markAllNotificationsRead } from '../../api';
+import { getNotifications, markAllNotificationsRead, getOrgHomepagePublic } from '../../api';
+import OrgLogo from '../../components/OrgLogo';
 import LeadPipelineWorkspace from '../../components/LeadPipelineWorkspace';
 import { PhoneCall, LogOut, Bell } from 'lucide-react';
 
@@ -10,9 +11,11 @@ export default function StaffDashboard() {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [showNotifs, setShowNotifs] = useState(false);
+  const [orgSettings, setOrgSettings] = useState(null);
 
   useEffect(() => {
     getNotifications().then((r) => setNotifications(r.data.notifications || [])).catch(() => {});
+    getOrgHomepagePublic().then((r) => setOrgSettings(r.data.homepage?.settings)).catch(() => {});
   }, []);
 
   const unread = notifications.filter((n) => !n.isRead).length;
@@ -29,9 +32,7 @@ export default function StaffDashboard() {
       <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center">
-              <PhoneCall className="w-5 h-5 text-white" />
-            </div>
+            <OrgLogo logo={orgSettings?.logo} fallback={PhoneCall} className="w-10 h-10 bg-emerald-600" iconClass="w-5 h-5 text-white" />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-black tracking-wide">

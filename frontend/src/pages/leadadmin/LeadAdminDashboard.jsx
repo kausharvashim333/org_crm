@@ -1,11 +1,19 @@
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { getOrgHomepagePublic } from '../../api';
+import OrgLogo from '../../components/OrgLogo';
 import LeadPipelineWorkspace from '../../components/LeadPipelineWorkspace';
 import { Layers, LogOut, Users } from 'lucide-react';
 
 export default function LeadAdminDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [orgSettings, setOrgSettings] = useState(null);
+
+  useEffect(() => {
+    getOrgHomepagePublic().then((r) => setOrgSettings(r.data.homepage?.settings)).catch(() => {});
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('lead_admin_token');
@@ -19,9 +27,7 @@ export default function LeadAdminDashboard() {
       <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
-              <Layers className="w-5 h-5 text-white" />
-            </div>
+            <OrgLogo logo={orgSettings?.logo} fallback={Layers} className="w-10 h-10 bg-indigo-600" iconClass="w-5 h-5 text-white" />
             <div>
               <h1 className="text-sm font-black tracking-wide">Lead Assignment Admin Panel</h1>
               <p className="text-[11px] text-slate-400">

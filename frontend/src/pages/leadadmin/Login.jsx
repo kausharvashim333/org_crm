@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { login, getOrgHomepagePublic } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import OrgLogo from '../../components/OrgLogo';
 import { ShieldCheck, Lock, Mail, ArrowLeft, Layers } from 'lucide-react';
 
 export default function LeadAdminLogin() {
@@ -49,11 +50,9 @@ export default function LeadAdminLogin() {
       <div className="hidden md:flex md:w-1/2 lg:w-3/5 bg-slate-950 flex-col justify-between p-12 text-white relative overflow-hidden">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600 rounded-full mix-blend-screen filter blur-[120px] opacity-25" />
         <div className="flex items-center gap-3 z-10">
-          <div className="w-11 h-11 rounded-xl bg-indigo-600/30 border border-indigo-400/40 flex items-center justify-center">
-            <Layers className="w-6 h-6 text-indigo-300" />
-          </div>
+          <OrgLogo logo={orgSettings?.logo} fallback={Layers} className="w-12 h-12 bg-indigo-600/25 border border-indigo-400/40" iconClass="w-6 h-6 text-indigo-300" />
           <span className="font-extrabold text-xl tracking-wide uppercase">
-            {orgSettings?.orgName || 'Organization'} — Lead Assignment Desk
+            {orgSettings?.orgName || 'Lili Organization'} — Lead Assignment Desk
           </span>
         </div>
         <div className="z-10 max-w-lg my-auto space-y-4">
@@ -78,8 +77,14 @@ export default function LeadAdminLogin() {
             <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 mb-6">
               <ArrowLeft className="w-4 h-4" /> Back to Website
             </Link>
-            <h2 className="text-2xl font-black text-slate-900">Lead Assignment Admin Login</h2>
-            <p className="text-sm text-slate-500 mt-1">Sign in with your Lead Admin or Super Admin credentials</p>
+            <div className="flex items-center gap-3 mb-4">
+              <OrgLogo logo={orgSettings?.logo} fallback={Layers} className="w-11 h-11 bg-slate-900 border border-slate-200" iconClass="w-5 h-5 text-white" />
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">{orgSettings?.orgName || 'Lili Organization'}</p>
+                <h2 className="text-2xl font-black text-slate-900 leading-tight">Lead Assignment Admin Login</h2>
+              </div>
+            </div>
+            <p className="text-sm text-slate-500">Sign in with your Lead Admin or Super Admin credentials</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
