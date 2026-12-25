@@ -2202,10 +2202,10 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
       {/* 3D Animated GIF / Mascot Character Selector */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Enquiry Mascot GIF / Character</label>
+          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Enquiry Counselor Character</label>
           <select value={mascotGender} onChange={(e) => setMascotGender(e.target.value)} className="input-field">
-            <option value="female">Female Counselor (Natural Human GIF)</option>
-            <option value="male">Male Counselor (Natural Human GIF)</option>
+            <option value="female">Female Counselor (Namaskar)</option>
+            <option value="male">Male Counselor</option>
             <option value="custom">Custom Uploaded Photo / GIF</option>
             <option value="none">Hidden / Only Button</option>
           </select>

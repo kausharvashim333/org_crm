@@ -821,7 +821,7 @@ export default function Navbar({ activePage }) {
         </div>
       )}
 
-      {/* Floating Enquiry FAB Button Wrapper with Animated GIF Counselor Behind Button */}
+      {/* Floating Enquiry FAB Button Wrapper with Static Namaskar Counselor Behind Button */}
       {(() => {
         const mascotGender = hp?.enquiryConfig?.mascotGender || 'female';
         const mascotLabel = hp?.enquiryConfig?.mascotLabel || 'Enquiry here';
@@ -830,22 +830,22 @@ export default function Navbar({ activePage }) {
           mascotGender === 'custom' && customUrl
             ? (customUrl.startsWith('/uploads/') ? `/api${customUrl}` : customUrl)
             : mascotGender === 'male'
-              ? '/mascot-male.gif'
-              : '/mascot-female.gif';
+              ? '/mascot-male.png'
+              : '/mascot-female.png';
         const showMascot = mascotGender !== 'none' && !mascotDismissed && (mascotGender !== 'custom' || Boolean(customUrl));
 
         return (
           <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end no-print">
             {showMascot && (
               <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2 group">
-                {/* Synchronized "Hello! May I help you?" Bubble Over Character's Head */}
+                {/* Clean Static "Namaste! May I help you?" Bubble */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-                  className="mb-1 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-xl text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 animate-help-bubble cursor-pointer"
+                  className="mb-1 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-lg text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span className="animate-hand-wave text-sm leading-none">👋</span>
-                  <span>Hello! May I help you?</span>
+                  <span className="text-sm leading-none">🙏</span>
+                  <span>Namaste! May I help you?</span>
                   <div className="w-2.5 h-2.5 bg-white border-r border-b border-indigo-200 rotate-45 absolute -bottom-1.5 right-8 sm:right-10" />
                 </button>
 
@@ -863,17 +863,17 @@ export default function Navbar({ activePage }) {
                   ×
                 </button>
 
-                {/* Animated Counselor Peeking Behind Enquiry Button & Waving Hello */}
+                {/* Simple Static Counselor Peeking Behind Enquiry Button (No Animation) */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-                  className="cursor-pointer focus:outline-none relative transition-transform duration-300 hover:scale-105"
-                  title="Hello! May I help you? Click to Enquire!"
+                  className="cursor-pointer focus:outline-none relative"
+                  title="Namaste! May I help you? Click to Enquire!"
                 >
                   <img
                     src={mascotSrc}
                     alt="Admission Counselor"
-                    className="w-20 h-24 sm:w-28 sm:h-32 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
+                    className="w-20 h-24 sm:w-28 sm:h-32 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.22)] select-none pointer-events-none"
                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </button>
@@ -886,9 +886,9 @@ export default function Navbar({ activePage }) {
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-                className="hidden sm:flex relative bg-slate-900/95 hover:bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-800/80 backdrop-blur-md items-center gap-1.5 animate-callout-nudge select-none cursor-pointer"
+                className="hidden sm:flex relative bg-slate-900/95 hover:bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-800/80 backdrop-blur-md items-center gap-1.5 select-none cursor-pointer"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>{mascotLabel}</span>
                 {/* Right Arrow point */}
                 <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-slate-900/95 border-r border-t border-slate-800/80 rotate-45" />
@@ -896,7 +896,7 @@ export default function Navbar({ activePage }) {
 
               <button
                 onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer mirror-shine border border-white/20 animate-enquiry-fab"
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-colors duration-200 cursor-pointer border border-white/20"
                 style={{ backgroundColor: themeColor }}
                 title="Make an Enquiry"
               >
