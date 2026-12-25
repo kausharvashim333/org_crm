@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { DEFAULT_UNIT, getUnitByPath } from '../../config/units';
 import { excelSkillLogin, forgotPassword, resetPassword } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -10,6 +11,8 @@ import {
 
 export default function ExcelSkillLogin({ mode = 'student' }) {
   const isStudent = mode === 'student';
+  const unit = getUnitByPath() || DEFAULT_UNIT;
+  const unitHome = `/department/${unit.slug}`;
   const navigate = useNavigate();
   const { login: authLogin } = useAuth();
   const { showSuccess, showError } = useToast();
@@ -40,9 +43,9 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
       authLogin(res.data);
       showSuccess(`Welcome, ${res.data?.user?.name || 'User'}!`);
       if (isStudent) {
-        navigate('/excel-skill/student/dashboard');
+        navigate(`${unit.pathPrefix}/student/dashboard`);
       } else {
-        navigate('/excel-skill/admin/dashboard');
+        navigate(`${unit.pathPrefix}/admin/dashboard`);
       }
     } catch (err) {
       showError(err.response?.data?.message || 'Invalid credentials');
@@ -91,10 +94,10 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
         { icon: Award, title: 'Scorecard & Re-evaluation', desc: 'Check declared results, grades, and submit re-evaluation requests.' },
       ]
     : [
-        { icon: Share2, title: 'Private + Selective Sharing', desc: 'Excel Skill data stays private; share only selected records to Super Admin.' },
+        { icon: Share2, title: 'Private + Selective Sharing', desc: `${unit.shortName} data stays private; share only selected records to Super Admin.` },
         { icon: Calendar, title: 'Exam Schedule & Admit Cards', desc: 'Create exams, approve registrations, generate Roll Nos, and publish Admit Cards.' },
         { icon: Award, title: 'Results & Re-evaluation', desc: 'Declare marks, grade papers, and review student re-evaluation requests.' },
-        { icon: RefreshCw, title: 'Students, Courses & Fees', desc: 'Dedicated portal for Excel Skill students, courses, fees, and certificates.' },
+        { icon: RefreshCw, title: 'Students, Courses & Fees', desc: `Dedicated portal for ${unit.shortName} students, courses, fees, and certificates.` },
       ];
 
   return (
@@ -113,14 +116,14 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
         <div className="absolute -bottom-24 right-0 w-96 h-96 bg-cyan-500/20 rounded-full blur-[120px] pointer-events-none" />
 
         <div className="relative z-10 flex items-center justify-between">
-          <Link to="/department/excel-skill-development-center" className="flex items-center gap-3 group">
+          <Link to={unitHome} className="flex items-center gap-3 group">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg">
               <GraduationCap className="w-6 h-6 text-white" />
             </div>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-widest text-cyan-300">Dedicated Unit Portal</p>
               <h2 className="text-base font-extrabold text-white group-hover:text-cyan-200 transition-colors">
-                Excel Skill Development Center
+                {unit.name}
               </h2>
             </div>
           </Link>
@@ -129,16 +132,16 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
         <div className="relative z-10 space-y-6 my-auto max-w-lg">
           <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-bold uppercase tracking-wider">
             <ShieldCheck className="w-4 h-4 text-cyan-300" />
-            {isStudent ? 'Excel Skill Student Portal' : 'Excel Skill Dedicated Admin Panel'}
+            {isStudent ? `${unit.shortName} Student Portal` : `${unit.shortName} Dedicated Admin Panel`}
           </span>
 
           <h1 className="text-4xl font-black tracking-tight leading-tight">
-            {isStudent ? 'Excel Skill Student Login' : 'Excel Skill Admin Login'}
+            {isStudent ? `${unit.shortName} Student Login` : `${unit.shortName} Admin Login`}
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed">
             {isStudent
-              ? 'Dedicated portal for Excel Skill students: Courses, Exam Schedule, Online Registration, Printable Admit Cards, Results & Re-evaluation.'
-              : 'Dedicated isolated Admin Panel for Excel Skill Development Center. Manage unit records privately and share only selected data with the Super Admin Panel.'}
+              ? `Dedicated portal for ${unit.shortName} students: Courses, Exam Schedule, Online Registration, Printable Admit Cards, Results & Re-evaluation.`
+              : `Dedicated isolated Admin Panel for ${unit.name}. Manage unit records privately and share only selected data with the Super Admin Panel.`}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -156,7 +159,7 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
         </div>
 
         <p className="relative z-10 text-xs text-slate-500 font-semibold">
-          Excel Skill Development Center · Isolated Unit Portal
+          {unit.name} · Isolated Unit Portal
         </p>
       </div>
 
@@ -165,38 +168,38 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
         <div className="w-full max-w-md space-y-6">
           <div className="flex items-center justify-between text-xs font-bold">
             <Link
-              to="/department/excel-skill-development-center"
+              to={unitHome}
               className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to Excel Skill
+              <ArrowLeft className="w-4 h-4" /> Back to {unit.shortName}
             </Link>
             <Link
-              to={isStudent ? '/excel-skill/admin-login' : '/excel-skill/student-login'}
+              to={isStudent ? `${unit.pathPrefix}/admin-login` : `${unit.pathPrefix}/student-login`}
               className="text-blue-600 hover:underline"
             >
-              Switch to {isStudent ? 'Excel Admin Login' : 'Excel Student Login'} →
+              Switch to {isStudent ? 'Admin Login' : 'Student Login'} →
             </Link>
           </div>
 
           <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-6">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
-                Excel Skill Development Center
+                {unit.name}
               </span>
               <h2 className="text-2xl font-black text-slate-900 mt-1">
-                {isStudent ? 'Student Sign In' : 'Excel Admin Sign In'}
+                {isStudent ? 'Student Sign In' : 'Unit Admin Sign In'}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 {isStudent
-                  ? 'Sign in with your Excel Skill Student ID, Email, or Phone'
-                  : 'Sign in to the dedicated Excel Skill Admin Portal'}
+                  ? `Sign in with your ${unit.shortName} Student ID, Email, or Phone`
+                  : `Sign in to the dedicated ${unit.shortName} Admin Portal`}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {isStudent ? 'Email / Phone / Student ID' : 'Excel Admin Email'}
+                  {isStudent ? 'Email / Phone / Student ID' : 'Admin Email'}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -205,7 +208,7 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={isStudent ? 'ESDC-2026-0001 or email' : 'exceladmin@liliorg.in'}
+                    placeholder={isStudent ? `${unit.codePrefix}-2026-0001 or email` : unit.adminEmailHint}
                     className="input-field pl-10 text-sm"
                   />
                 </div>
@@ -244,14 +247,15 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 transition-all disabled:opacity-60"
+                className="w-full py-3.5 rounded-xl hover:opacity-95 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-60"
+                style={{ backgroundColor: unit.themeColor }}
               >
                 <span>
                   {loading
                     ? 'Signing in...'
                     : isStudent
-                    ? 'Open Excel Student Portal'
-                    : 'Open Excel Admin Portal'}
+                    ? `Open ${unit.shortName} Student Portal`
+                    : `Open ${unit.shortName} Admin Portal`}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>

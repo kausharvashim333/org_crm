@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { DEFAULT_UNIT, getUnitByPath } from '../../config/units';
 import {
   getExcelAdminDashboard,
   getExcelAdminStudents,
@@ -40,11 +41,12 @@ import {
 } from 'lucide-react';
 
 function ShareBadgeButton({ shared, onToggle, label = '' }) {
+  const unit = getUnitByPath() || DEFAULT_UNIT;
   return (
     <button
       type="button"
       onClick={onToggle}
-      title={shared ? 'Visible in Super Admin Panel — click to make private' : 'Private to Excel Skill — click to share with Super Admin'}
+      title={shared ? 'Visible in Super Admin Panel — click to make private' : `Private to ${unit.shortName} — click to share with Super Admin`}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
         shared
           ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
@@ -58,6 +60,7 @@ function ShareBadgeButton({ shared, onToggle, label = '' }) {
 }
 
 export default function ExcelAdminPortal() {
+  const unit = getUnitByPath() || DEFAULT_UNIT;
   const { user, logout } = useAuth();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
@@ -89,7 +92,7 @@ export default function ExcelAdminPortal() {
   const [examForm, setExamForm] = useState({
     name: '', examCode: '', courseId: '', examType: 'internal', date: '', maxMarks: 100, passingMarks: 40,
     sharedWithSuperAdmin: false,
-    schedule: { startTime: '10:00 AM', endTime: '11:30 AM', reportingTime: '09:30 AM', shift: 'Morning Shift', venue: 'Excel Skill Computer Lab', registrationOpen: true, autoApproveRegistration: false, admitCardPublished: false },
+    schedule: { startTime: '10:00 AM', endTime: '11:30 AM', reportingTime: '09:30 AM', shift: 'Morning Shift', venue: unit.labVenue, registrationOpen: true, autoApproveRegistration: false, admitCardPublished: false },
     examSettings: { durationMinutes: 60, isOnline: true, instructions: 'Bring Admit Card and valid photo ID.' },
   });
 
@@ -193,7 +196,7 @@ export default function ExcelAdminPortal() {
 
   const handleLogout = () => {
     logout();
-    navigate('/excel-skill/admin-login');
+    navigate(`${unit.pathPrefix}/admin-login`);
   };
 
   const navItems = [
@@ -235,7 +238,7 @@ export default function ExcelAdminPortal() {
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Unit Admin Panel</p>
-                <h2 className="font-extrabold text-sm leading-tight">Excel Skill Center</h2>
+                <h2 className="font-extrabold text-sm leading-tight">{unit.shortName} Center</h2>
               </div>
             </div>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
@@ -243,7 +246,7 @@ export default function ExcelAdminPortal() {
             </button>
           </div>
           <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
-            <p className="font-bold text-white">{user?.name || 'Excel Skill Admin'}</p>
+            <p className="font-bold text-white">{user?.name || `${unit.shortName} Admin`}</p>
             <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
           </div>
         </div>
@@ -273,7 +276,7 @@ export default function ExcelAdminPortal() {
 
         <div className="p-4 border-t border-slate-800 space-y-2">
           <Link
-            to="/department/excel-skill-development-center"
+            to={`/department/${unit.slug}`}
             target="_blank"
             className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold flex items-center justify-center gap-2"
           >
@@ -298,7 +301,7 @@ export default function ExcelAdminPortal() {
             </button>
             <div>
               <h1 className="font-extrabold text-sm sm:text-base text-slate-900">
-                Excel Skill Development Center — Admin Portal
+                {unit.name} — Admin Portal
               </h1>
               <p className="text-[11px] text-slate-500">
                 Private unit workspace · Only records marked &quot;Shared&quot; appear in Super Admin Panel
@@ -320,7 +323,7 @@ export default function ExcelAdminPortal() {
                   <div>
                     <p className="font-bold">Data Privacy &amp; Selective Super Admin Sharing Active</p>
                     <p className="text-blue-800 mt-0.5">
-                      Sabhi naye Excel Skill records default me <strong>Private</strong> rehte hain. Aap jis record ko chahein <strong>Share</strong> toggle se Super Admin Panel me bhej sakte hain.
+                      Sabhi naye {unit.shortName} records default me <strong>Private</strong> rehte hain. Aap jis record ko chahein <strong>Share</strong> toggle se Super Admin Panel me bhej sakte hain.
                     </p>
                   </div>
                 </div>
@@ -335,7 +338,7 @@ export default function ExcelAdminPortal() {
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Excel Students', val: stats?.totalStudents ?? students.length, color: 'text-blue-600' },
+                  { label: `${unit.shortName} Students`, val: stats?.totalStudents ?? students.length, color: 'text-blue-600' },
                   { label: 'Unit Courses', val: stats?.totalCourses ?? courses.length, color: 'text-indigo-600' },
                   { label: 'Scheduled Exams', val: stats?.totalExams ?? exams.length, color: 'text-purple-600' },
                   { label: 'Fees Collected', val: `₹${(stats?.totalFeeCollected || 0).toLocaleString('en-IN')}`, color: 'text-emerald-600' },
@@ -357,13 +360,13 @@ export default function ExcelAdminPortal() {
           {activeTab === 'students' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Students ({students.length})</h2>
+                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Students ({students.length})</h2>
                 <button
                   type="button"
                   onClick={() => setShowStudentModal(true)}
                   className="btn-primary text-xs inline-flex items-center gap-1.5"
                 >
-                  <Plus className="w-4 h-4" /> Add Excel Student
+                  <Plus className="w-4 h-4" /> Add {unit.shortName} Student
                 </button>
               </div>
 
@@ -380,7 +383,7 @@ export default function ExcelAdminPortal() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {students.length === 0 ? (
-                      <tr><td colSpan="5" className="p-8 text-center text-slate-400">No Excel Skill students added yet.</td></tr>
+                      <tr><td colSpan="5" className="p-8 text-center text-slate-400">No {unit.shortName} students added yet.</td></tr>
                     ) : students.map((st) => (
                       <tr key={st._id} className="hover:bg-slate-50">
                         <td className="p-3.5">
@@ -426,7 +429,7 @@ export default function ExcelAdminPortal() {
           {activeTab === 'courses' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Courses ({courses.length})</h2>
+                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Courses ({courses.length})</h2>
                 <button type="button" onClick={() => setShowCourseModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
                   <Plus className="w-4 h-4" /> Add Course
                 </button>
@@ -434,7 +437,7 @@ export default function ExcelAdminPortal() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {courses.length === 0 ? (
                   <div className="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">
-                    No Excel Skill courses created yet.
+                    No {unit.shortName} courses created yet.
                   </div>
                 ) : courses.map((c) => (
                   <div key={c._id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
@@ -749,7 +752,7 @@ export default function ExcelAdminPortal() {
           {activeTab === 'fees' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Fee Ledger</h2>
+                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Fee Ledger</h2>
                 <button type="button" onClick={() => setShowFeeModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
                   <Plus className="w-4 h-4" /> Collect / Add Fee
                 </button>
@@ -793,7 +796,7 @@ export default function ExcelAdminPortal() {
           {activeTab === 'certificates' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Certificates</h2>
+                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Certificates</h2>
                 <button type="button" onClick={() => setShowCertModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
                   <Plus className="w-4 h-4" /> Issue Certificate
                 </button>
@@ -829,7 +832,7 @@ export default function ExcelAdminPortal() {
           {activeTab === 'inquiries' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">Excel Skill Inquiries</h2>
+                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Inquiries</h2>
                 <button type="button" onClick={() => setShowInqModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
                   <Plus className="w-4 h-4" /> Add Inquiry
                 </button>
@@ -951,14 +954,14 @@ export default function ExcelAdminPortal() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-base">Add Excel Skill Student</h3>
+              <h3 className="font-extrabold text-base">Add {unit.shortName} Student</h3>
               <button type="button" onClick={() => setShowStudentModal(false)}><X className="w-4 h-4" /></button>
             </div>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
                 await createExcelAdminStudent(studentForm);
-                showSuccess('Excel Skill student created');
+                showSuccess(`${unit.shortName} student created`);
                 setShowStudentModal(false);
                 setStudentForm({ fullName: '', email: '', phone: '', password: '', fatherName: '', city: '', courseIds: [], totalFee: 0, sharedWithSuperAdmin: false });
                 loadAll();
@@ -993,7 +996,7 @@ export default function ExcelAdminPortal() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-base">Add Excel Skill Course</h3>
+              <h3 className="font-extrabold text-base">Add {unit.shortName} Course</h3>
               <button type="button" onClick={() => setShowCourseModal(false)}><X className="w-4 h-4" /></button>
             </div>
             <form
@@ -1028,7 +1031,7 @@ export default function ExcelAdminPortal() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-base">Schedule Excel Skill Exam</h3>
+              <h3 className="font-extrabold text-base">Schedule {unit.shortName} Exam</h3>
               <button type="button" onClick={() => setShowExamModal(false)}><X className="w-4 h-4" /></button>
             </div>
             <form
@@ -1043,7 +1046,7 @@ export default function ExcelAdminPortal() {
             >
               <input type="text" required placeholder="Exam Name *" value={examForm.name} onChange={(e) => setExamForm({ ...examForm, name: e.target.value })} className="input-field text-sm" />
               <div className="grid grid-cols-2 gap-2">
-                <input type="text" placeholder="Exam Code (e.g. ESDC-01)" value={examForm.examCode} onChange={(e) => setExamForm({ ...examForm, examCode: e.target.value })} className="input-field text-sm" />
+                <input type="text" placeholder={`Exam Code (e.g. ${unit.codePrefix}-01)`} value={examForm.examCode} onChange={(e) => setExamForm({ ...examForm, examCode: e.target.value })} className="input-field text-sm" />
                 <input type="date" required value={examForm.date} onChange={(e) => setExamForm({ ...examForm, date: e.target.value })} className="input-field text-sm" />
               </div>
               <select required value={examForm.courseId} onChange={(e) => setExamForm({ ...examForm, courseId: e.target.value })} className="input-field text-sm">
@@ -1207,7 +1210,7 @@ export default function ExcelAdminPortal() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-base">Issue Excel Skill Certificate</h3>
+              <h3 className="font-extrabold text-base">Issue {unit.shortName} Certificate</h3>
               <button type="button" onClick={() => setShowCertModal(false)}><X className="w-4 h-4" /></button>
             </div>
             <form onSubmit={async (e) => { e.preventDefault(); await createExcelAdminCertificate(certForm); showSuccess('Certificate issued'); setShowCertModal(false); loadAll(); }} className="space-y-3">
@@ -1235,7 +1238,7 @@ export default function ExcelAdminPortal() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-3">
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-base">Add Excel Skill Inquiry</h3>
+              <h3 className="font-extrabold text-base">Add {unit.shortName} Inquiry</h3>
               <button type="button" onClick={() => setShowInqModal(false)}><X className="w-4 h-4" /></button>
             </div>
             <form onSubmit={async (e) => { e.preventDefault(); await createExcelAdminInquiry(inqForm); showSuccess('Inquiry added'); setShowInqModal(false); loadAll(); }} className="space-y-3">

@@ -137,6 +137,13 @@ app.use('/api/course-categories', require('./routes/courseCategories'));
 app.use('/api/center-types', require('./routes/centerTypes'));
 app.use('/api/departments', require('./routes/departments'));
 app.use('/api/excel-skill', require('./routes/excelSkill'));
+{
+  const createUnitPortalRouter = require('./routes/unitPortal');
+  const { UNITS } = require('./config/units');
+  app.use(UNITS.stock.apiPath, createUnitPortalRouter(UNITS.stock));
+  app.use(UNITS.lili.apiPath, createUnitPortalRouter(UNITS.lili));
+  app.use(UNITS.career.apiPath, createUnitPortalRouter(UNITS.career));
+}
 app.use('/api/batches', require('./routes/batches'));
 app.use('/api/fees', require('./routes/fees'));
 app.use('/api/staff', require('./routes/staff'));

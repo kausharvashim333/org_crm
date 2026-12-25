@@ -4,6 +4,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import SEO from './SEO';
 import Lightbox from './ui/Lightbox';
+import { getUnitBySlug } from '../config/units';
 import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
   Phone, Mail, MapPin, Target, Heart, TrendingUp, Monitor, Clock,
@@ -125,7 +126,7 @@ const UNIT_PRESETS = {
     heroDescFallback: 'Structured capital market education covering equity analysis, live charting tools, derivatives concepts, and disciplined risk management.',
     ctaPrimaryFallback: 'Apply for Admission',
     ctaSecondaryFallback: 'Explore Market Programs',
-    hasUnitPortals: false,
+    hasUnitPortals: true,
     snapshotLabel: 'Market Academy Snapshot',
     snapshotStatus: 'Live Batches',
     snapshotIcon: BarChart3,
@@ -190,7 +191,7 @@ const UNIT_PRESETS = {
     heroDescFallback: 'Practical healthcare, diagnostic lab, and allied health training preparing compassionate professionals for hospitals, clinics, and wellness centers.',
     ctaPrimaryFallback: 'Apply for Allied Health',
     ctaSecondaryFallback: 'Explore Health Courses',
-    hasUnitPortals: false,
+    hasUnitPortals: true,
     snapshotLabel: 'Allied Health Snapshot',
     snapshotStatus: 'Admissions Open',
     snapshotIcon: HeartPulse,
@@ -255,7 +256,7 @@ const UNIT_PRESETS = {
     heroDescFallback: 'Dedicated career mentorship, employer tie-ups, campus placement drives, and internship support connecting trained graduates with hiring organizations.',
     ctaPrimaryFallback: 'Register for Placement',
     ctaSecondaryFallback: 'Explore Career Tracks',
-    hasUnitPortals: false,
+    hasUnitPortals: true,
     snapshotLabel: 'Placement Cell Snapshot',
     snapshotStatus: 'Hiring Active',
     snapshotIcon: Target,
@@ -335,6 +336,7 @@ export default function UnitModernHomepageView({
 
   const SnapshotIcon = preset.snapshotIcon || Cpu;
   const FallbackPanelIcon = preset.fallbackPanelIcon || PlayCircle;
+  const portalPrefix = getUnitBySlug(department.slug)?.pathPrefix || '/excel-skill';
 
   const filteredCourses = courses.filter((c) => {
     const isFree =
@@ -405,13 +407,14 @@ export default function UnitModernHomepageView({
             {preset.hasUnitPortals ? (
               <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
                 <Link
-                  to="/excel-skill/student-login"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
+                  to={`${portalPrefix}/student-login`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:opacity-95 text-white text-[11px] font-bold whitespace-nowrap transition-opacity shadow-2xs"
+                  style={{ backgroundColor: themeColor }}
                 >
                   <LogIn className="w-3 h-3" /> Student Login
                 </Link>
                 <Link
-                  to="/excel-skill/admin-login"
+                  to={`${portalPrefix}/admin-login`}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
                 >
                   <Lock className="w-3 h-3" /> Admin Login
@@ -563,14 +566,14 @@ export default function UnitModernHomepageView({
                 {preset.hasUnitPortals ? (
                   <>
                     <Link
-                      to="/excel-skill/student-login"
+                      to={`${portalPrefix}/student-login`}
                       className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
                     >
                       <LogIn className="w-4 h-4" style={{ color: themeColor }} />
                       <span>Student Login</span>
                     </Link>
                     <Link
-                      to="/excel-skill/admin-login"
+                      to={`${portalPrefix}/admin-login`}
                       className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
                     >
                       <Lock className="w-4 h-4 text-slate-700" />

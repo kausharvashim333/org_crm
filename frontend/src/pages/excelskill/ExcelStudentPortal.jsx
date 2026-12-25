@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getExcelStudentDashboard, changePassword } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { DEFAULT_UNIT, getUnitByPath } from '../../config/units';
 import StudentExamSuite from '../../components/StudentExamSuite';
 import {
   BookOpen, ClipboardList, CreditCard, Award, User, LogOut,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 
 export default function ExcelStudentPortal() {
+  const unit = getUnitByPath() || DEFAULT_UNIT;
   const { logout } = useAuth();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
@@ -37,7 +39,7 @@ export default function ExcelStudentPortal() {
 
   const handleLogout = () => {
     logout();
-    navigate('/excel-skill/student-login');
+    navigate(`${unit.pathPrefix}/student-login`);
   };
 
   const handlePasswordChange = async (e) => {
@@ -88,7 +90,7 @@ export default function ExcelStudentPortal() {
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Student Portal</p>
-                <h2 className="font-extrabold text-sm">Excel Skill Center</h2>
+                <h2 className="font-extrabold text-sm">{unit.shortName} Center</h2>
               </div>
             </div>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
@@ -97,7 +99,7 @@ export default function ExcelStudentPortal() {
           </div>
           <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
             <p className="font-bold text-white truncate">{student.fullName || data?.user?.name || 'Student'}</p>
-            <p className="text-[11px] text-cyan-300 font-mono mt-0.5">{student.studentIdNo || 'ESDC Student'}</p>
+            <p className="text-[11px] text-cyan-300 font-mono mt-0.5">{student.studentIdNo || `${unit.codePrefix} Student`}</p>
           </div>
         </div>
 
@@ -125,8 +127,8 @@ export default function ExcelStudentPortal() {
         </nav>
 
         <div className="p-4 border-t border-slate-800 space-y-2">
-          <Link to="/department/excel-skill-development-center" className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold flex items-center justify-center">
-            Excel Skill Home
+          <Link to={`/department/${unit.slug}`} className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold flex items-center justify-center">
+            {unit.shortName} Home
           </Link>
           <button type="button" onClick={handleLogout} className="w-full py-2 px-3 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white text-xs font-bold flex items-center justify-center gap-2">
             <LogOut className="w-3.5 h-3.5" /> Sign Out
@@ -141,7 +143,7 @@ export default function ExcelStudentPortal() {
               <Menu className="w-5 h-5" />
             </button>
             <h1 className="font-extrabold text-sm sm:text-base text-slate-900">
-              Excel Skill Development Center — Student Portal
+              {unit.name} — Student Portal
             </h1>
           </div>
           <button type="button" onClick={loadData} className="btn-secondary text-xs inline-flex items-center gap-1.5">

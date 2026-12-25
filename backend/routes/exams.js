@@ -6,6 +6,7 @@ const OrgHomepage = require('../models/OrgHomepage');
 const { protect, partnerOrAdmin } = require('../middleware/auth');
 const requireAddon = require('../middleware/addonGate');
 const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
+const { UNIT_SCOPES } = require('../config/units');
 
 const router = express.Router();
 
@@ -169,8 +170,11 @@ router.get('/student/available', protect, async (req, res) => {
       $or: queryOr,
       status: { $ne: 'cancelled' },
     };
-    if (req.user.unitScope === 'excel-skill-development-center' || student.unitScope === 'excel-skill-development-center') {
-      examQuery.unitScope = 'excel-skill-development-center';
+    const portalUnitScope = UNIT_SCOPES.includes(student.unitScope)
+      ? student.unitScope
+      : UNIT_SCOPES.includes(req.user.unitScope) ? req.user.unitScope : '';
+    if (portalUnitScope) {
+      examQuery.unitScope = portalUnitScope;
     }
 
     const allExams = await Exam.find(examQuery)

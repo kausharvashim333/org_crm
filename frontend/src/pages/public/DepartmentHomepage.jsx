@@ -7,6 +7,7 @@ import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
 import Lightbox from '../../components/ui/Lightbox';
 import UnitModernHomepageView from '../../components/UnitModernHomepageView';
+import { getUnitBySlug } from '../../config/units';
 import { useToast } from '../../context/ToastContext';
 import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
@@ -90,8 +91,8 @@ export default function DepartmentHomepage() {
         courseInterest: `[${department.name}] Department Enquiry`,
         message: inquiryForm.message,
         departmentSlug: department.slug || slug,
-        unitScope: (department.slug || slug) === 'excel-skill-development-center' ? 'excel-skill-development-center' : '',
-        ...getLeadAttribution((department.slug || slug) === 'excel-skill-development-center' ? 'excel_skill_homepage' : 'department_page'),
+        unitScope: getUnitBySlug(department.slug || slug) ? (department.slug || slug) : '',
+        ...getLeadAttribution(getUnitBySlug(department.slug || slug) ? `${getUnitBySlug(department.slug || slug).key}_unit_homepage` : 'department_page'),
       });
       showSuccess(`Your enquiry for ${department.name} has been submitted! Our unit coordinator will contact you shortly.`);
       setInquiryForm({ name: '', phone: '', email: '', message: '' });

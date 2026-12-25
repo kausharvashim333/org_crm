@@ -184,6 +184,13 @@ export default function App() {
         <Route path="/excel-skill/student/*" element={<ExcelStudentRoute><ExcelStudentPortal /></ExcelStudentRoute>} />
         <Route path="/department/excel-skill-development-center/student-login" element={<ExcelSkillLogin mode="student" />} />
         <Route path="/department/excel-skill-development-center/admin-login" element={<ExcelSkillLogin mode="admin" />} />
+        {/* Stock Master's Academy, Lili Allied Health & Career Placement isolated portals */}
+        {['/stock-masters', '/lili-health', '/career-placement'].map((prefix) => [
+          <Route key={`${prefix}-sl`} path={`${prefix}/student-login`} element={<ExcelSkillLogin mode="student" />} />,
+          <Route key={`${prefix}-al`} path={`${prefix}/admin-login`} element={<ExcelSkillLogin mode="admin" />} />,
+          <Route key={`${prefix}-a`} path={`${prefix}/admin/*`} element={<ExcelAdminRoute><ExcelAdminPortal /></ExcelAdminRoute>} />,
+          <Route key={`${prefix}-s`} path={`${prefix}/student/*`} element={<ExcelStudentRoute><ExcelStudentPortal /></ExcelStudentRoute>} />,
+        ])}
         <Route path="/unit/:slug" element={<DepartmentHomepage />} />
         <Route path="/notices" element={<OrgNoticesPage />} />
         <Route path="/gallery" element={<OrgGalleryPage />} />

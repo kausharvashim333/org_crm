@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { DEFAULT_UNIT, getUnitByPath } from '../config/units';
 
 export const SuperAdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -46,8 +47,9 @@ export const StaffRoute = ({ children }) => {
 export const ExcelAdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
-  if (!user || user.role !== 'unit_admin' || user.unitScope !== 'excel-skill-development-center') {
-    return <Navigate to="/excel-skill/admin-login" />;
+  const unit = getUnitByPath() || DEFAULT_UNIT;
+  if (!user || user.role !== 'unit_admin' || user.unitScope !== unit.slug) {
+    return <Navigate to={`${unit.pathPrefix}/admin-login`} />;
   }
   return children;
 };
@@ -55,8 +57,9 @@ export const ExcelAdminRoute = ({ children }) => {
 export const ExcelStudentRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
+  const unit = getUnitByPath() || DEFAULT_UNIT;
   if (!user || user.role !== 'student') {
-    return <Navigate to="/excel-skill/student-login" />;
+    return <Navigate to={`${unit.pathPrefix}/student-login`} />;
   }
   return children;
 };

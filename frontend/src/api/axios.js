@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getUnitPortalContext, unitTokenKeys } from '../config/units';
 
 let isRedirecting = false;
 
@@ -15,10 +16,10 @@ API.interceptors.request.use((config) => {
   const path = window.location.pathname;
   let token = null;
 
-  if (path.startsWith('/excel-skill/admin') && !path.includes('login')) {
-    token = localStorage.getItem('excel_admin_token');
-  } else if (path.startsWith('/excel-skill/student') && !path.includes('login')) {
-    token = localStorage.getItem('excel_student_token');
+  const unitCtx = getUnitPortalContext(path);
+
+  if (unitCtx) {
+    token = localStorage.getItem(unitTokenKeys(unitCtx.unit, unitCtx.mode).tokenKey);
   } else if (path.startsWith('/admin') && !path.includes('/login')) {
     token = localStorage.getItem('admin_token');
   } else if (path.startsWith('/partner') && !path.includes('/login')) {
@@ -57,16 +58,13 @@ API.interceptors.response.use(
       
       if ((isTokenInvalid || isUserGone) && !isGetMe) {
         const path = window.location.pathname;
-        if (path.startsWith('/excel-skill/admin') && !path.includes('login')) {
+        const unitCtx = getUnitPortalContext(path);
+        if (unitCtx) {
           isRedirecting = true;
-          localStorage.removeItem('excel_admin_token');
-          localStorage.removeItem('excel_admin_user');
-          window.location.href = '/excel-skill/admin-login';
-        } else if (path.startsWith('/excel-skill/student') && !path.includes('login')) {
-          isRedirecting = true;
-          localStorage.removeItem('excel_student_token');
-          localStorage.removeItem('excel_student_user');
-          window.location.href = '/excel-skill/student-login';
+          const { tokenKey, userKey } = unitTokenKeys(unitCtx.unit, unitCtx.mode);
+          localStorage.removeItem(tokenKey);
+          localStorage.removeItem(userKey);
+          window.location.href = `${unitCtx.unit.pathPrefix}/${unitCtx.mode}-login`;
         } else if (path.startsWith('/admin') && !path.includes('/login')) {
           isRedirecting = true;
           localStorage.removeItem('admin_token');
