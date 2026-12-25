@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { getOrgHomepagePublic, getPublicPartners, submitCentralInquiry, submitPartnerInquiry, getPublicCounselling } from '../api';
 import { getLeadAttribution } from '../utils/leadTracking';
-import HelloMascot from './HelloMascot';
 import {
   GraduationCap, Search, Menu, X, BookOpen, MapPin, ExternalLink,
   ArrowRight, MessageSquare, LogIn, Lock, ChevronDown, Sparkles,
@@ -871,19 +870,12 @@ export default function Navbar({ activePage }) {
                   className="cursor-pointer focus:outline-none relative transition-transform duration-300 hover:scale-105"
                   title="Hello! May I help you? Click to Enquire!"
                 >
-                  {mascotGender === 'custom' && customUrl ? (
-                    <img
-                      src={mascotSrc}
-                      alt="Admission Counselor"
-                      className="w-24 h-24 sm:w-28 sm:h-28 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  ) : (
-                    <HelloMascot
-                      gender={mascotGender === 'male' ? 'male' : 'female'}
-                      className="w-24 h-24 sm:w-32 sm:h-32 select-none pointer-events-none"
-                    />
-                  )}
+                  <img
+                    src={mascotSrc}
+                    alt="Admission Counselor"
+                    className="w-20 h-24 sm:w-28 sm:h-32 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
                 </button>
               </div>
             )}
