@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getOrgHomepagePublic } from '../../api';
+import { getOrgHomepagePublic, submitCentralInquiry } from '../../api';
+import { useToast } from '../../context/ToastContext';
+import { getLeadAttribution } from '../../utils/leadTracking';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
@@ -34,8 +36,10 @@ export default function OrgContactPage() {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ name: '', phone: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const navigate = useNavigate();
+  const { showSuccess, showError } = useToast();
 
   useEffect(() => {
     getOrgHomepagePublic()
@@ -54,12 +58,25 @@ export default function OrgContactPage() {
   const contact = hp?.contact || {};
   const social = contact.socialLinks || {};
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subjectText = encodeURIComponent(`Contact Form: ${form.subject || 'Inquiry'}`);
-    const bodyText = encodeURIComponent(`Name: ${form.name}\nPhone: ${form.phone}\nEmail: ${form.email}\n\n${form.message}`);
-    window.location.href = `mailto:${contact.email || 'contact@example.com'}?subject=${subjectText}&body=${bodyText}`;
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      await submitCentralInquiry({
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        courseInterest: form.subject || 'Contact Desk Enquiry',
+        message: form.message,
+        ...getLeadAttribution('contact_page'),
+      });
+      showSuccess('Thank you! Your enquiry has been saved and assigned to our desk.');
+      setSubmitted(true);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Failed to submit enquiry. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -182,9 +199,9 @@ export default function OrgContactPage() {
                     <Send className="w-8 h-8" />
                   </div>
                   <div className="space-y-2">
-                    <h4 className="text-lg font-bold text-slate-800">Message Drafted Successfully!</h4>
+                    <h4 className="text-lg font-bold text-slate-800">Enquiry Submitted Successfully!</h4>
                     <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                      Your local mail app should open immediately with pre-filled candidate details. If it fails, mail us at <span className="font-bold text-slate-700">{contact.email}</span>.
+                      Thank you for contacting us! Our counsellor has received your request and will call you back shortly.
                     </p>
                   </div>
                   <div className="pt-4">
@@ -260,10 +277,11 @@ export default function OrgContactPage() {
                   <div className="pt-2">
                     <button 
                       type="submit" 
-                      className="w-full text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mirror-shine hover:scale-102" 
+                      disabled={submitting}
+                      className="w-full text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer mirror-shine hover:scale-102 disabled:opacity-60" 
                       style={{ backgroundColor: themeColor }}
                     >
-                      Send Message Email <ArrowRight className="w-4.5 h-4.5" />
+                      {submitting ? 'Submitting...' : 'Submit Inquiry'} <ArrowRight className="w-4.5 h-4.5" />
                     </button>
                   </div>
                 </form>

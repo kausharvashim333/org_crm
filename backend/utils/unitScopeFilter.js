@@ -16,7 +16,7 @@ const getSuperAdminVisibilityOr = () => [
  * without clobbering existing $or clauses.
  */
 const applySuperAdminScopeFilter = (filter = {}, user) => {
-  if (!user || user.role !== 'super_admin') return filter;
+  if (!user || !['super_admin', 'lead_admin'].includes(user.role)) return filter;
   const scopeOr = getSuperAdminVisibilityOr();
   if (filter.$or) {
     const existingOr = filter.$or;

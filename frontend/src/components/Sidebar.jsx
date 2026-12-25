@@ -80,7 +80,8 @@ export default function Sidebar({ role, isOpen, onClose }) {
       label: 'Inquiries & Leads',
       icon: MessageCircle,
       links: [
-        { to: '/admin/inquiries', icon: Bell, label: 'Student Inquiries' },
+        { to: '/admin/inquiries', icon: Bell, label: 'Lead CRM & Assignment' },
+        { to: '/lead-admin/dashboard', icon: Layers, label: 'Lead Assignment Panel' },
         { to: '/admin/counselling', icon: MessageCircle, label: 'Counselling Services & Bookings' },
         { to: '/admin/notifications', icon: MessageSquare, label: 'System Notifications' },
       ],

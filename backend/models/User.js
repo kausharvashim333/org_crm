@@ -8,9 +8,16 @@ const userSchema = new mongoose.Schema({
   phone: { type: String },
   role: {
     type: String,
-    enum: ['super_admin', 'unit_admin', 'partner', 'staff', 'student', 'counsellor', 'trainer'],
+    enum: ['super_admin', 'lead_admin', 'unit_admin', 'partner', 'staff', 'student', 'counsellor', 'trainer'],
     required: true,
   },
+  staffType: {
+    type: String,
+    enum: ['', 'telecaller', 'sales_executive', 'lead_manager'],
+    default: '',
+  },
+  autoAssignLeads: { type: Boolean, default: true },
+  dailyLeadCap: { type: Number, default: 0 },
   unitScope: { type: String, default: '' },
   partnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Partner' },
   isActive: { type: Boolean, default: true },

@@ -14,6 +14,7 @@ const upload = require('../middleware/upload');
 const { protect, partnerOrAdmin } = require('../middleware/auth');
 const { escapeRegex } = require('../utils/sanitize');
 const { applySuperAdminScopeFilter } = require('../utils/unitScopeFilter');
+const { markLeadConverted } = require('../utils/leadHelpers');
 const sendEmail = require('../utils/sendEmail');
 const { sendPushNotification, sendPushToAllPartners } = require('./pushNotifications');
 
@@ -203,6 +204,14 @@ router.post('/', protect, partnerOrAdmin, async (req, res) => {
       student.userId = studentUser._id;
       await student.save();
     }
+
+    await markLeadConverted({
+      leadId: req.body.leadId,
+      phone: student.phone,
+      unitScope: student.unitScope,
+      studentId: student._id,
+      user: req.user,
+    });
 
     res.status(201).json({ success: true, student });
   } catch (error) {
@@ -545,6 +554,14 @@ router.post('/public/apply', upload.fields([
     }
 
     const student = await Student.create(studentData);
+
+    await markLeadConverted({
+      leadId: req.body.leadId,
+      phone: student.phone,
+      unitScope: student.unitScope,
+      studentId: student._id,
+      user: null,
+    });
 
     // Create Fee record if course has fee
     const courseForFee = await Course.findById(courseId);
@@ -1133,6 +1150,14 @@ router.post('/partner-center/submit', protect, upload.fields([
     }
 
     const student = await Student.create(studentData);
+
+    await markLeadConverted({
+      leadId: req.body.leadId,
+      phone: student.phone,
+      unitScope: student.unitScope,
+      studentId: student._id,
+      user: null,
+    });
 
     // Create Fee record
     if (totalFee > 0) {

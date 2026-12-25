@@ -26,6 +26,10 @@ export default function PublicPartnerAdmissionPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const paramCourseId = searchParams.get('courseId');
+  const paramLeadId = searchParams.get('leadId') || '';
+  const paramName = searchParams.get('name') || '';
+  const paramPhone = searchParams.get('phone') || '';
+  const paramEmail = searchParams.get('email') || '';
   const { showSuccess, showError } = useToast();
 
   const [data, setData] = useState(null);
@@ -38,15 +42,15 @@ export default function PublicPartnerAdmissionPage() {
 
   // Form State
   const [formData, setFormData] = useState({
-    name: '',
+    name: paramName,
     fatherName: '',
     motherName: '',
     fatherOccupation: '',
     fatherPhone: '',
     familyIncome: 'Below ₹1 Lakh',
-    email: '',
-    phone: '',
-    whatsappPhone: '',
+    email: paramEmail,
+    phone: paramPhone,
+    whatsappPhone: paramPhone,
     gender: 'male',
     dob: '',
     category: 'General',
@@ -264,7 +268,8 @@ export default function PublicPartnerAdmissionPage() {
         fullName: formData.name || formData.fullName,
         dateOfBirth: formData.dob || formData.dateOfBirth,
         idProofNumber: formData.aadharNumber || formData.idProofNumber,
-        declarationsAgreed: 'true'
+        declarationsAgreed: 'true',
+        ...(paramLeadId ? { leadId: paramLeadId } : {}),
       };
       Object.keys(payload).forEach(key => {
         if (typeof payload[key] === 'object' && payload[key] !== null) {

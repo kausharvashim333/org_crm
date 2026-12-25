@@ -50,14 +50,28 @@ exports.authorize = (...roles) => {
 };
 
 exports.superAdminOnly = (req, res, next) => {
-  if (!['super_admin', 'admin', 'staff'].includes(req.user?.role)) {
+  if (!['super_admin', 'admin'].includes(req.user?.role)) {
     return res.status(403).json({ success: false, message: 'Super Admin access required' });
   }
   next();
 };
 
+exports.leadAdminOrSuperAdmin = (req, res, next) => {
+  if (!['super_admin', 'lead_admin'].includes(req.user?.role)) {
+    return res.status(403).json({ success: false, message: 'Lead Assignment Admin or Super Admin access required' });
+  }
+  next();
+};
+
+exports.leadStaffAccess = (req, res, next) => {
+  if (!['super_admin', 'lead_admin', 'staff'].includes(req.user?.role)) {
+    return res.status(403).json({ success: false, message: 'Staff or Lead Admin access required' });
+  }
+  next();
+};
+
 exports.partnerOrAdmin = (req, res, next) => {
-  if (!['super_admin', 'admin', 'staff', 'partner'].includes(req.user?.role)) {
+  if (!['super_admin', 'admin', 'lead_admin', 'staff', 'partner'].includes(req.user?.role)) {
     return res.status(403).json({ success: false, message: 'Partner or Admin access required' });
   }
   next();

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { getOrgHomepagePublic, getPublicPartners, submitCentralInquiry, submitPartnerInquiry, getPublicCounselling } from '../api';
+import { getLeadAttribution } from '../utils/leadTracking';
 import {
   GraduationCap, Search, Menu, X, BookOpen, MapPin, ExternalLink,
   ArrowRight, MessageSquare, LogIn, Lock, ChevronDown, Sparkles,
@@ -54,6 +55,8 @@ export default function Navbar({ activePage }) {
     email: '',
     phone: '',
     service: 'Computer & IT Training',
+    courseId: '',
+    source: 'navbar_enquiry_modal',
     message: ''
   });
 
@@ -71,8 +74,13 @@ export default function Navbar({ activePage }) {
   useEffect(() => {
     const handleOpen = (e) => {
       setEnquiryOpen(true);
-      if (e?.detail?.service) {
-        setEnquiryForm(prev => ({ ...prev, service: e.detail.service }));
+      if (e?.detail) {
+        setEnquiryForm(prev => ({
+          ...prev,
+          service: e.detail.service || prev.service,
+          courseId: e.detail.courseId || '',
+          source: e.detail.source || 'navbar_enquiry_modal',
+        }));
       }
     };
     const handlePartnerOpen = () => {
@@ -89,7 +97,10 @@ export default function Navbar({ activePage }) {
   const handlePartnerEnquirySubmit = async (e) => {
     e.preventDefault();
     try {
-      await submitPartnerInquiry(partnerEnquiryForm);
+      await submitPartnerInquiry({
+        ...partnerEnquiryForm,
+        ...getLeadAttribution('navbar_partner_modal'),
+      });
       showSuccess('Thank you! Your partner enquiry has been recorded in our system.');
       setPartnerEnquiryOpen(false);
       setPartnerEnquiryForm({
@@ -114,7 +125,9 @@ export default function Navbar({ activePage }) {
         phone: enquiryForm.phone,
         email: enquiryForm.email,
         courseInterest: enquiryForm.service,
-        message: enquiryForm.message
+        courseId: enquiryForm.courseId || undefined,
+        message: enquiryForm.message,
+        ...getLeadAttribution(enquiryForm.source || 'navbar_enquiry_modal'),
       });
       showSuccess(hp?.enquiryConfig?.successMessage || 'Thank you! Your enquiry has been submitted successfully.');
       setEnquiryOpen(false);
@@ -123,6 +136,8 @@ export default function Navbar({ activePage }) {
         email: '',
         phone: '',
         service: 'Computer & IT Training',
+        courseId: '',
+        source: 'navbar_enquiry_modal',
         message: ''
       });
     } catch (err) {

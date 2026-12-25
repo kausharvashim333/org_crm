@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getPublicHomepage, getPublicCourses, submitInquiry } from '../../api';
+import { getLeadAttribution } from '../../utils/leadTracking';
 import { useToast } from '../../context/ToastContext';
 import {
   GraduationCap, Phone, Mail, MapPin, ArrowRight, X, Map as MapIcon,
@@ -37,7 +38,10 @@ export default function PartnerContactPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await submitInquiry(partner._id, form);
+      await submitInquiry(partner._id, {
+        ...form,
+        ...getLeadAttribution('partner_contact_page'),
+      });
       showSuccess('Inquiry submitted! We will contact you soon.');
       setForm({ name: '', phone: '', email: '', courseInterest: '', message: '' });
     } catch (error) {

@@ -27,6 +27,10 @@ API.interceptors.request.use((config) => {
     token = localStorage.getItem('student_token') || localStorage.getItem('excel_student_token');
   } else if (path.startsWith('/counsellor') && !path.includes('/login')) {
     token = localStorage.getItem('counsellor_token');
+  } else if (path.startsWith('/lead-admin') && !path.includes('/login')) {
+    token = localStorage.getItem('lead_admin_token') || localStorage.getItem('admin_token');
+  } else if (path.startsWith('/staff') && !path.includes('/login')) {
+    token = localStorage.getItem('staff_token');
   } else if (path.startsWith('/trainer') && !path.includes('/login')) {
     token = localStorage.getItem('trainer_token');
   } else {
@@ -83,6 +87,16 @@ API.interceptors.response.use(
           localStorage.removeItem('counsellor_token');
           localStorage.removeItem('counsellor_user');
           window.location.href = '/counsellor/login';
+        } else if (path.startsWith('/lead-admin') && !path.includes('/login')) {
+          isRedirecting = true;
+          localStorage.removeItem('lead_admin_token');
+          localStorage.removeItem('lead_admin_user');
+          window.location.href = '/lead-admin/login';
+        } else if (path.startsWith('/staff') && !path.includes('/login')) {
+          isRedirecting = true;
+          localStorage.removeItem('staff_token');
+          localStorage.removeItem('staff_user');
+          window.location.href = '/staff/login';
         } else if (path.startsWith('/trainer') && !path.includes('/login')) {
           isRedirecting = true;
           localStorage.removeItem('trainer_token');

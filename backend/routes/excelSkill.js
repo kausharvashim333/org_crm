@@ -765,6 +765,8 @@ router.post('/admin/certificates', protect, excelAdminOnly, async (req, res) => 
 });
 
 // ---- Inquiries (Excel Skill Isolated) ----
+const { createOrMergePublicLead, stageToStatus, statusToStage } = require('../utils/leadHelpers');
+
 router.get('/admin/inquiries', protect, excelAdminOnly, async (req, res) => {
   try {
     const inquiries = await Inquiry.find({ unitScope: EXCEL_UNIT_SCOPE }).sort({ createdAt: -1 });
@@ -776,20 +778,23 @@ router.get('/admin/inquiries', protect, excelAdminOnly, async (req, res) => {
 
 router.post('/admin/inquiries', protect, excelAdminOnly, async (req, res) => {
   try {
-    const { name, phone, email, courseInterest, message, sharedWithSuperAdmin } = req.body;
+    const { name, phone, email, courseInterest, message, priority, source, sharedWithSuperAdmin } = req.body;
     if (!name || !phone) return res.status(400).json({ success: false, message: 'Name and phone required' });
-    const inquiry = await Inquiry.create({
+    const { inquiry, isDuplicate } = await createOrMergePublicLead({
       type: 'student',
       name,
       phone,
       email: email || '',
       courseInterest: courseInterest || '',
       message: message || '',
+      priority: priority || 'warm',
+      source: source || 'excel_admin_manual',
+      departmentSlug: EXCEL_UNIT_SCOPE,
       unitScope: EXCEL_UNIT_SCOPE,
       sharedWithSuperAdmin: Boolean(sharedWithSuperAdmin),
-      sharedAt: sharedWithSuperAdmin ? new Date() : undefined,
+      addedByUser: req.user,
     });
-    res.status(201).json({ success: true, inquiry });
+    res.status(isDuplicate ? 200 : 201).json({ success: true, isDuplicate, inquiry });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -797,12 +802,65 @@ router.post('/admin/inquiries', protect, excelAdminOnly, async (req, res) => {
 
 router.put('/admin/inquiries/:id', protect, excelAdminOnly, async (req, res) => {
   try {
-    const inquiry = await Inquiry.findOneAndUpdate(
-      { _id: req.params.id, unitScope: EXCEL_UNIT_SCOPE },
-      { status: req.body.status },
-      { new: true }
-    );
+    const inquiry = await Inquiry.findOne({ _id: req.params.id, unitScope: EXCEL_UNIT_SCOPE });
     if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' });
+
+    const { status, stage, priority } = req.body;
+    const prevStage = inquiry.stage || 'new';
+    const nextStage = stage || (status ? statusToStage(status) : prevStage);
+    const nextStatus = status || stageToStatus(nextStage);
+
+    inquiry.stage = nextStage;
+    inquiry.status = nextStatus;
+    if (priority) inquiry.priority = priority;
+    if (nextStage === 'converted' && !inquiry.convertedAt) inquiry.convertedAt = new Date();
+    if (prevStage !== nextStage || priority) {
+      inquiry.activities.push({
+        action: 'stage_changed',
+        summary: `Updated stage: ${prevStage} → ${nextStage}${priority ? ` • Priority: ${priority}` : ''}`,
+        stageFrom: prevStage,
+        stageTo: nextStage,
+        addedBy: req.user._id,
+        addedByName: req.user.name,
+        addedByRole: req.user.role,
+        createdAt: new Date(),
+      });
+    }
+    await inquiry.save();
+    res.json({ success: true, inquiry });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post('/admin/inquiries/:id/followup', protect, excelAdminOnly, async (req, res) => {
+  try {
+    const { note, outcome, followUpType, nextFollowUpAt, priority } = req.body;
+    const inquiry = await Inquiry.findOne({ _id: req.params.id, unitScope: EXCEL_UNIT_SCOPE });
+    if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' });
+
+    const noteText = note || outcome || 'Follow-up logged';
+    inquiry.followUpNotes.push({ note: noteText, date: new Date(), addedBy: req.user._id });
+    inquiry.lastContactedAt = new Date();
+    if (!followUpType || followUpType === 'call') inquiry.callCount = (inquiry.callCount || 0) + 1;
+    if (followUpType) inquiry.followUpType = followUpType;
+    if (nextFollowUpAt) inquiry.nextFollowUpAt = new Date(nextFollowUpAt);
+    if (priority) inquiry.priority = priority;
+    if (inquiry.stage === 'new') {
+      inquiry.stage = 'contacted';
+      inquiry.status = 'contacted';
+    }
+    inquiry.activities.push({
+      action: followUpType === 'whatsapp' ? 'whatsapp_sent' : 'call_logged',
+      summary: noteText,
+      outcome: outcome || '',
+      nextFollowUpAt: nextFollowUpAt ? new Date(nextFollowUpAt) : undefined,
+      addedBy: req.user._id,
+      addedByName: req.user.name,
+      addedByRole: req.user.role,
+      createdAt: new Date(),
+    });
+    await inquiry.save();
     res.json({ success: true, inquiry });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

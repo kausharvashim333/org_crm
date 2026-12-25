@@ -190,11 +190,22 @@ export const submitInquiry = (partnerId, data) => API.post(`/inquiries/public/${
 export const submitCentralInquiry = (data) => API.post('/inquiries/public/central', data);
 export const submitPartnerInquiry = (data) => API.post('/inquiries/public/partner', data);
 export const getInquiries = (params) => API.get('/inquiries', { params });
-export const updateInquiryStatus = (id, status) => API.put(`/inquiries/${id}/status`, { status });
-export const addFollowUp = (id, note) => API.post(`/inquiries/${id}/followup`, { note });
+export const getLeadDetail = (id) => API.get(`/inquiries/${id}`);
+export const updateInquiryStatus = (id, payload) => API.put(`/inquiries/${id}/status`, typeof payload === 'string' ? { status: payload } : payload);
+export const addFollowUp = (id, payload) => API.post(`/inquiries/${id}/followup`, typeof payload === 'string' ? { note: payload } : payload);
 export const deleteInquiry = (id) => API.delete(`/inquiries/${id}`);
 export const assignInquiry = (id, userId) => API.put(`/inquiries/${id}/assign`, { assignedTo: userId });
+export const handoverLead = (id, data) => API.post(`/inquiries/${id}/handover`, data);
 export const getInquiryStats = () => API.get('/inquiries/stats');
+export const getLeadSettings = () => API.get('/inquiries/settings');
+export const updateLeadSettings = (data) => API.put('/inquiries/settings', data);
+export const getLeadTeam = () => API.get('/inquiries/team');
+export const createLeadTeamMember = (data) => API.post('/inquiries/team', data);
+export const updateLeadTeamMember = (userId, data) => API.put(`/inquiries/team/${userId}`, data);
+export const createManualLead = (data) => API.post('/inquiries/manual', data);
+export const importLeadsBulk = (data) => API.post('/inquiries/import', data);
+export const bulkAssignLeads = (data) => API.post('/inquiries/bulk-assign', data);
+export const bulkStageLeads = (data) => API.post('/inquiries/bulk-stage', data);
 
 export const getMaterials = (params) => API.get('/materials', { params });
 export const uploadMaterial = (formData) => API.post('/materials/upload', formData);
@@ -386,6 +397,7 @@ export const createExcelAdminCertificate = (data) => API.post('/excel-skill/admi
 export const getExcelAdminInquiries = () => API.get('/excel-skill/admin/inquiries');
 export const createExcelAdminInquiry = (data) => API.post('/excel-skill/admin/inquiries', data);
 export const updateExcelAdminInquiry = (id, data) => API.put(`/excel-skill/admin/inquiries/${id}`, data);
+export const addExcelAdminInquiryFollowUp = (id, data) => API.post(`/excel-skill/admin/inquiries/${id}/followup`, data);
 export const toggleExcelShareWithSuperAdmin = (model, id, shared) => API.patch(`/excel-skill/admin/share/${model}/${id}`, { shared });
 export const bulkExcelShareWithSuperAdmin = (model, ids, shared) => API.post('/excel-skill/admin/share/bulk', { model, ids, shared });
 export const getExcelStudentDashboard = () => API.get('/excel-skill/student/dashboard');

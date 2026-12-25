@@ -27,9 +27,11 @@ import {
   getExcelAdminInquiries,
   createExcelAdminInquiry,
   updateExcelAdminInquiry,
+  addExcelAdminInquiryFollowUp,
   toggleExcelShareWithSuperAdmin,
   bulkExcelShareWithSuperAdmin,
 } from '../../api';
+import LeadDetailDrawer, { STAGE_OPTIONS, PRIORITY_META } from '../../components/LeadDetailDrawer';
 import {
   LayoutDashboard, Users, BookOpen, ClipboardList, IndianRupee, Award,
   MessageSquare, Share2, LogOut, Plus, Trash2, Printer, CheckCircle2,
@@ -109,7 +111,8 @@ export default function ExcelAdminPortal() {
   const [certForm, setCertForm] = useState({ studentId: '', courseId: '', grade: 'A', percentage: 85, sharedWithSuperAdmin: false });
 
   const [showInqModal, setShowInqModal] = useState(false);
-  const [inqForm, setInqForm] = useState({ name: '', phone: '', email: '', courseInterest: '', message: '', sharedWithSuperAdmin: false });
+  const [activeInqLead, setActiveInqLead] = useState(null);
+  const [inqForm, setInqForm] = useState({ name: '', phone: '', email: '', courseInterest: '', message: '', priority: 'warm', sharedWithSuperAdmin: false });
 
   const loadAll = async () => {
     setLoading(true);
@@ -837,36 +840,57 @@ export default function ExcelAdminPortal() {
                     <tr>
                       <th className="p-3.5">Lead</th>
                       <th className="p-3.5">Interest &amp; Message</th>
-                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Stage &amp; Priority</th>
+                      <th className="p-3.5">Follow-Up</th>
                       <th className="p-3.5">Super Admin Visibility</th>
+                      <th className="p-3.5 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {inquiries.map((inq) => (
+                    {inquiries.map((inq) => {
+                      const stg = STAGE_OPTIONS.find((s) => s.value === (inq.stage || 'new')) || STAGE_OPTIONS[0];
+                      const prio = PRIORITY_META[inq.priority || 'warm'] || PRIORITY_META.warm;
+                      const PIcon = prio.icon;
+                      return (
                       <tr key={inq._id}>
-                        <td className="p-3.5 font-bold">{inq.name} <span className="block text-slate-500 font-normal">{inq.phone}</span></td>
-                        <td className="p-3.5">{inq.courseInterest} <span className="block text-slate-500">{inq.message}</span></td>
+                        <td className="p-3.5 font-bold">
+                          <button type="button" onClick={() => setActiveInqLead(inq)} className="hover:text-indigo-600 text-left">
+                            {inq.name}
+                          </button>
+                          <span className="block text-slate-500 font-normal">{inq.phone}</span>
+                        </td>
+                        <td className="p-3.5">{inq.courseInterest || 'General'} <span className="block text-slate-500">{inq.message}</span></td>
                         <td className="p-3.5">
-                          <select
-                            value={inq.status}
-                            onChange={async (e) => {
-                              await updateExcelAdminInquiry(inq._id, { status: e.target.value });
-                              showSuccess('Status updated');
-                              loadAll();
-                            }}
-                            className="input-field text-xs h-8 min-h-0"
-                          >
-                            <option value="new">New</option>
-                            <option value="contacted">Contacted</option>
-                            <option value="admitted">Admitted</option>
-                            <option value="rejected">Rejected</option>
-                          </select>
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              value={inq.stage || 'new'}
+                              onChange={async (e) => {
+                                const res = await updateExcelAdminInquiry(inq._id, { stage: e.target.value });
+                                setInquiries((prev) => prev.map((x) => (x._id === inq._id ? res.data.inquiry : x)));
+                                showSuccess('Stage updated');
+                              }}
+                              className={`text-[11px] font-bold border rounded-lg px-2 py-1 ${stg.badge}`}
+                            >
+                              {STAGE_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                            </select>
+                            <span className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded border ${prio.badge}`}>
+                              <PIcon className="w-2.5 h-2.5" /> {prio.label}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-3.5 text-[11px] text-slate-500">
+                          {inq.nextFollowUpAt ? new Date(inq.nextFollowUpAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : `${inq.callCount || 0} calls`}
                         </td>
                         <td className="p-3.5">
                           <ShareBadgeButton shared={inq.sharedWithSuperAdmin} onToggle={() => handleToggleShare('inquiry', inq._id, inq.sharedWithSuperAdmin)} />
                         </td>
+                        <td className="p-3.5 text-right">
+                          <button type="button" onClick={() => setActiveInqLead(inq)} className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800">
+                            Follow Up
+                          </button>
+                        </td>
                       </tr>
-                    ))}
+                    );})}
                   </tbody>
                 </table>
               </div>
@@ -1224,6 +1248,27 @@ export default function ExcelAdminPortal() {
             </form>
           </div>
         </div>
+      )}
+
+      {activeInqLead && (
+        <LeadDetailDrawer
+          lead={activeInqLead}
+          onClose={() => setActiveInqLead(null)}
+          canAssign={false}
+          canHandover={false}
+          onStageChange={async (id, payload) => {
+            const res = await updateExcelAdminInquiry(id, payload);
+            setInquiries((prev) => prev.map((x) => (x._id === id ? res.data.inquiry : x)));
+            setActiveInqLead(res.data.inquiry);
+            showSuccess('Lead updated');
+          }}
+          onAddFollowUp={async (id, payload) => {
+            const res = await addExcelAdminInquiryFollowUp(id, payload);
+            setInquiries((prev) => prev.map((x) => (x._id === id ? res.data.inquiry : x)));
+            setActiveInqLead(res.data.inquiry);
+            showSuccess('Follow-up logged');
+          }}
+        />
       )}
     </div>
   );

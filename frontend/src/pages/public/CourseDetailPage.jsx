@@ -413,7 +413,7 @@ export default function CourseDetailPage() {
 
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-enquiry', { detail: { service: course.name } }))}
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-enquiry', { detail: { service: course.name, courseId: course._id, source: 'course_detail_page' } }))}
                   className="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-center font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-indigo-200"
                 >
                   <MessageSquare className="w-3.5 h-3.5" /> Have Questions? Enquire Now

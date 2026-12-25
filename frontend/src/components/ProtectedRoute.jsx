@@ -29,6 +29,20 @@ export const TrainerRoute = ({ children }) => {
   return children;
 };
 
+export const LeadAdminRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
+  if (!user || !['lead_admin', 'super_admin'].includes(user.role)) return <Navigate to="/lead-admin/login" />;
+  return children;
+};
+
+export const StaffRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;
+  if (!user || !['staff', 'lead_admin', 'super_admin'].includes(user.role)) return <Navigate to="/staff/login" />;
+  return children;
+};
+
 export const ExcelAdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="flex items-center justify-center h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>;

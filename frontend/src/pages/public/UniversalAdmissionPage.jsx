@@ -57,6 +57,12 @@ export default function UniversalAdmissionPage() {
   const paramPartnerId = searchParams.get('partnerId');
   const paramCourseId = searchParams.get('courseId');
   const paramCourseName = searchParams.get('course');
+  const paramLeadId = searchParams.get('leadId') || '';
+  const paramName = searchParams.get('name') || '';
+  const paramPhone = searchParams.get('phone') || '';
+  const paramEmail = searchParams.get('email') || '';
+  const paramCity = searchParams.get('city') || '';
+  const paramState = searchParams.get('state') || '';
   const { showSuccess, showError } = useToast();
 
   const [step, setStep] = useState(1);
@@ -71,21 +77,21 @@ export default function UniversalAdmissionPage() {
   const [formData, setFormData] = useState({
     partnerId: paramPartnerId || '',
     courseId: paramCourseId || '',
-    fullName: '',
+    fullName: paramName,
     fatherName: '',
     motherName: '',
     dateOfBirth: '',
     gender: 'male',
-    phone: '',
-    whatsappPhone: '',
-    email: '',
+    phone: paramPhone,
+    whatsappPhone: paramPhone,
+    email: paramEmail,
     category: 'General',
     bloodGroup: '',
     address: '',
-    city: '',
+    city: paramCity,
     tehsil: '',
     district: '',
-    state: 'Chhattisgarh',
+    state: paramState || 'Chhattisgarh',
     pincode: '',
     idProofType: 'aadhaar',
     idProofNumber: '',
@@ -375,6 +381,9 @@ export default function UniversalAdmissionPage() {
       Object.keys(formData).forEach(key => {
         data.append(key, formData[key]);
       });
+      if (paramLeadId) {
+        data.append('leadId', paramLeadId);
+      }
 
       // Append payment details
       data.append('paymentMode', paymentDetails.paymentMode || paymentMode);

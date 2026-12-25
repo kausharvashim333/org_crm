@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { getCachedSettings, applySettings } from './hooks/useOrgSettings';
 
-import { SuperAdminRoute, PartnerRoute, CounsellorRoute, TrainerRoute, ExcelAdminRoute, ExcelStudentRoute } from './components/ProtectedRoute';
+import { SuperAdminRoute, PartnerRoute, CounsellorRoute, TrainerRoute, ExcelAdminRoute, ExcelStudentRoute, LeadAdminRoute, StaffRoute } from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import ErrorBoundary from './components/ErrorBoundary';
 import ScrollProgress from './components/ui/ScrollProgress';
@@ -107,6 +107,10 @@ const CertificateView = lazy(() => import('./pages/student/CertificateView'));
 const StudentTakeExam = lazy(() => import('./pages/student/TakeExam'));
 const CounsellorLogin = lazy(() => import('./pages/counsellor/Login'));
 const CounsellorDashboard = lazy(() => import('./pages/counsellor/Dashboard'));
+const LeadAdminLogin = lazy(() => import('./pages/leadadmin/Login'));
+const LeadAdminDashboard = lazy(() => import('./pages/leadadmin/LeadAdminDashboard'));
+const StaffLogin = lazy(() => import('./pages/staff/Login'));
+const StaffDashboard = lazy(() => import('./pages/staff/StaffDashboard'));
 
 function PageLoader() {
   return (
@@ -282,6 +286,16 @@ export default function App() {
         <Route path="/trainer/login" element={<TrainerLogin />} />
         <Route path="/trainer/dashboard" element={<TrainerRoute><TrainerDashboard /></TrainerRoute>} />
         <Route path="/trainer" element={<Navigate to="/trainer/dashboard" />} />
+
+        {/* Dedicated Lead Assignment Admin Panel */}
+        <Route path="/lead-admin/login" element={<LeadAdminLogin />} />
+        <Route path="/lead-admin/dashboard" element={<LeadAdminRoute><LeadAdminDashboard /></LeadAdminRoute>} />
+        <Route path="/lead-admin" element={<Navigate to="/lead-admin/dashboard" />} />
+
+        {/* Telecaller & Sales Staff Portal */}
+        <Route path="/staff/login" element={<StaffLogin />} />
+        <Route path="/staff/dashboard" element={<StaffRoute><StaffDashboard /></StaffRoute>} />
+        <Route path="/staff" element={<Navigate to="/staff/dashboard" />} />
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

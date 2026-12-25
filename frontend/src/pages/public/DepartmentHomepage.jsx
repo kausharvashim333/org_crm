@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getPublicDepartmentBySlug, submitCentralInquiry } from '../../api';
+import { getLeadAttribution } from '../../utils/leadTracking';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
@@ -88,6 +89,9 @@ export default function DepartmentHomepage() {
         email: inquiryForm.email,
         courseInterest: `[${department.name}] Department Enquiry`,
         message: inquiryForm.message,
+        departmentSlug: department.slug || slug,
+        unitScope: (department.slug || slug) === 'excel-skill-development-center' ? 'excel-skill-development-center' : '',
+        ...getLeadAttribution((department.slug || slug) === 'excel-skill-development-center' ? 'excel_skill_homepage' : 'department_page'),
       });
       showSuccess(`Your enquiry for ${department.name} has been submitted! Our unit coordinator will contact you shortly.`);
       setInquiryForm({ name: '', phone: '', email: '', message: '' });
