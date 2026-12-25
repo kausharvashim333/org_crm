@@ -24,25 +24,22 @@ const JWT_SECRET = process.env.JWT_SECRET || 'liliorg_production_jwt_secret_key_
 const generateToken = (userId) =>
   jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
 
+// Seeds the default admin login only when this unit has no admin account at all.
+// Once Super Admin manages unit admins (Units -> Unit Admin Logins), defaults are never recreated.
 const ensureUnitAdminUser = async () => {
-  const defaultEmail = UNIT.adminEmail;
-  let admin = await User.findOne({ email: defaultEmail }).select('+password');
-  if (!admin) {
-    admin = await User.findOne({ role: 'unit_admin', unitScope: UNIT_SCOPE }).select('+password');
-  }
-  if (!admin) {
-    admin = await User.create({
-      name: UNIT.adminRoleName,
-      email: defaultEmail,
-      password: UNIT.adminPassword,
-      phone: UNIT.adminPhone,
-      role: 'unit_admin',
-      unitScope: UNIT_SCOPE,
-      assignedRoleName: UNIT.adminRoleName,
-      isActive: true,
-    });
-  }
-  return admin;
+  const existing = await User.findOne({ role: 'unit_admin', unitScope: UNIT_SCOPE }).select('_id');
+  if (existing) return existing;
+  if (await User.findOne({ email: UNIT.adminEmail }).select('_id')) return null;
+  return User.create({
+    name: UNIT.adminRoleName,
+    email: UNIT.adminEmail,
+    password: UNIT.adminPassword,
+    phone: UNIT.adminPhone,
+    role: 'unit_admin',
+    unitScope: UNIT_SCOPE,
+    assignedRoleName: UNIT.adminRoleName,
+    isActive: true,
+  });
 };
 
 const unitAdminOnly = (req, res, next) => {
@@ -79,7 +76,7 @@ const generateRollAndAdmit = (exam, student, idxOffset = 1) => {
 };
 
 // ==========================================
-// SEPARATE EXCEL SKILL AUTHENTICATION
+// SEPARATE UNIT AUTHENTICATION
 // ==========================================
 
 router.post('/auth/login', async (req, res) => {
@@ -100,10 +97,6 @@ router.post('/auth/login', async (req, res) => {
         unitScope: UNIT_SCOPE,
       }).select('+password');
 
-      if (!user && cleanIdentifier === UNIT.adminEmail && cleanPassword === UNIT.adminPassword) {
-        user = await ensureUnitAdminUser();
-      }
-
       if (!user) {
         return res.status(401).json({
           success: false,
@@ -114,6 +107,10 @@ router.post('/auth/login', async (req, res) => {
       const isMatch = await user.matchPassword(cleanPassword);
       if (!isMatch) {
         return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      }
+
+      if (user.isActive === false) {
+        return res.status(403).json({ success: false, message: 'This unit admin account is deactivated. Contact Super Admin.' });
       }
 
       user.lastLogin = new Date();

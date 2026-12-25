@@ -62,6 +62,7 @@ const AdminNotifications = lazy(() => import('./pages/superadmin/Notifications')
 const AdminSettings = lazy(() => import('./pages/superadmin/Settings'));
 const OrgHomepageEditor = lazy(() => import('./pages/superadmin/OrgHomepageEditor'));
 const Departments = lazy(() => import('./pages/superadmin/Departments'));
+const UnitAdmins = lazy(() => import('./pages/superadmin/UnitAdmins'));
 const AdminInquiries = lazy(() => import('./pages/superadmin/AdminInquiries'));
 const RolesAndPermissions = lazy(() => import('./pages/superadmin/RolesAndPermissions'));
 const SubAdminStaff = lazy(() => import('./pages/superadmin/SubAdminStaff'));
@@ -232,6 +233,7 @@ export default function App() {
                 <Route path="notifications" element={<AdminNotifications />} />
                 <Route path="homepage" element={<OrgHomepageEditor />} />
                 <Route path="departments" element={<Departments />} />
+                <Route path="unit-admins" element={<UnitAdmins />} />
                 <Route path="inquiries" element={<AdminInquiries />} />
                 <Route path="roles" element={<RolesAndPermissions />} />
                 <Route path="staff-users" element={<SubAdminStaff />} />

@@ -144,6 +144,7 @@ app.use('/api/excel-skill', require('./routes/excelSkill'));
   app.use(UNITS.lili.apiPath, createUnitPortalRouter(UNITS.lili));
   app.use(UNITS.career.apiPath, createUnitPortalRouter(UNITS.career));
 }
+app.use('/api/unit-admins', require('./routes/unitAdmins'));
 app.use('/api/batches', require('./routes/batches'));
 app.use('/api/fees', require('./routes/fees'));
 app.use('/api/staff', require('./routes/staff'));

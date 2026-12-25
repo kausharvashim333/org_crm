@@ -92,6 +92,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
       links: [
         { to: '/admin/homepage', icon: Globe, label: 'Website CMS & Pages' },
         { to: '/admin/departments', icon: Layers, label: 'Units & Departments' },
+        { to: '/admin/unit-admins', icon: UserCog, label: 'Unit Admin Logins' },
         { to: '/admin/settings', icon: Settings, label: 'Organization Settings' },
         { to: '/admin/roles', icon: ShieldCheck, label: 'Staff Roles & Permissions' },
         { to: '/admin/security', icon: Lock, label: 'Security & Backup' },

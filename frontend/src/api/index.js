@@ -406,5 +406,11 @@ export const toggleExcelShareWithSuperAdmin = (model, id, shared) => API.patch(`
 export const bulkExcelShareWithSuperAdmin = (model, ids, shared) => API.post(`${unitApi()}/admin/share/bulk`, { model, ids, shared });
 export const getExcelStudentDashboard = () => API.get(`${unitApi()}/student/dashboard`);
 
+// Super Admin: manage admin logins of isolated unit portals
+export const getUnitAdmins = () => API.get('/unit-admins');
+export const createUnitAdmin = (data) => API.post('/unit-admins', data);
+export const updateUnitAdmin = (id, data) => API.put(`/unit-admins/${id}`, data);
+export const deleteUnitAdmin = (id) => API.delete(`/unit-admins/${id}`);
+
 
 
