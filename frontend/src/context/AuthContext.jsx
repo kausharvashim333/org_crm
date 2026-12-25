@@ -26,9 +26,21 @@ const getRoleKeysForPath = (path = window.location.pathname) => {
     return { tokenKey: 'counsellor_token', userKey: 'counsellor_user', role: 'counsellor' };
   }
   if (path.startsWith('/lead-admin')) {
+    // Super Admin navigating from /admin to /lead-admin only has admin_token in storage
+    if (!localStorage.getItem('lead_admin_token') && localStorage.getItem('admin_token')) {
+      return { tokenKey: 'admin_token', userKey: 'admin_user', role: 'super_admin' };
+    }
     return { tokenKey: 'lead_admin_token', userKey: 'lead_admin_user', role: 'lead_admin' };
   }
   if (path.startsWith('/staff')) {
+    if (!localStorage.getItem('staff_token')) {
+      if (localStorage.getItem('lead_admin_token')) {
+        return { tokenKey: 'lead_admin_token', userKey: 'lead_admin_user', role: 'lead_admin' };
+      }
+      if (localStorage.getItem('admin_token')) {
+        return { tokenKey: 'admin_token', userKey: 'admin_user', role: 'super_admin' };
+      }
+    }
     return { tokenKey: 'staff_token', userKey: 'staff_user', role: 'staff' };
   }
   if (path.startsWith('/trainer')) {
@@ -43,7 +55,19 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const path = window.location.pathname;
-    const isProtectedRoute = (path.startsWith('/excel-skill/admin') && !path.includes('login')) || (path.startsWith('/excel-skill/student') && !path.includes('login')) || path.startsWith('/lead-admin') || path.startsWith('/staff') || path.startsWith('/admin') || path.startsWith('/partner') || path.startsWith('/student') || path.startsWith('/counsellor') || path.startsWith('/trainer');
+    const isProtectedRoute =
+      !path.includes('/login') &&
+      !path.includes('admin-login') &&
+      !path.includes('student-login') &&
+      (path.startsWith('/excel-skill/admin') ||
+        path.startsWith('/excel-skill/student') ||
+        path.startsWith('/lead-admin') ||
+        path.startsWith('/staff') ||
+        path.startsWith('/admin') ||
+        path.startsWith('/partner') ||
+        path.startsWith('/student') ||
+        path.startsWith('/counsellor') ||
+        path.startsWith('/trainer'));
 
     // On public pages, don't attempt getMe() — the request interceptor won't attach
     // a token on public routes, so getMe() would return 401 and wrongly clear the token.

@@ -30,7 +30,7 @@ API.interceptors.request.use((config) => {
   } else if (path.startsWith('/lead-admin') && !path.includes('/login')) {
     token = localStorage.getItem('lead_admin_token') || localStorage.getItem('admin_token');
   } else if (path.startsWith('/staff') && !path.includes('/login')) {
-    token = localStorage.getItem('staff_token');
+    token = localStorage.getItem('staff_token') || localStorage.getItem('lead_admin_token') || localStorage.getItem('admin_token');
   } else if (path.startsWith('/trainer') && !path.includes('/login')) {
     token = localStorage.getItem('trainer_token');
   } else {
