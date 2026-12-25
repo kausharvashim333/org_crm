@@ -821,7 +821,7 @@ export default function Navbar({ activePage }) {
         </div>
       )}
 
-      {/* Floating Enquiry FAB Button Wrapper with 3D Pointing Counselor Mascot */}
+      {/* Floating Enquiry FAB Button Wrapper with Animated 3D Counselor Behind Button */}
       {(() => {
         const mascotGender = hp?.enquiryConfig?.mascotGender || 'female';
         const mascotLabel = hp?.enquiryConfig?.mascotLabel || 'Enquiry here';
@@ -829,9 +829,21 @@ export default function Navbar({ activePage }) {
         const showMascot = mascotGender !== 'none' && !mascotDismissed;
 
         return (
-          <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex items-end gap-2 no-print">
+          <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end no-print">
             {showMascot && (
-              <div className="relative group flex items-end">
+              <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2 group">
+                {/* Synchronized "May I help you?" Bubble Over Character's Head */}
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
+                  className="mb-1.5 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-xl text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 animate-help-bubble cursor-pointer"
+                >
+                  <span className="animate-hand-wave text-sm leading-none">👋</span>
+                  <span>May I help you?</span>
+                  <div className="w-2.5 h-2.5 bg-white border-r border-b border-indigo-200 rotate-45 absolute -bottom-1.5 right-8 sm:right-10" />
+                </button>
+
+                {/* Hide Button */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -840,27 +852,30 @@ export default function Navbar({ activePage }) {
                     try { sessionStorage.setItem('hide_enquiry_mascot', '1'); } catch {}
                   }}
                   title="Hide character"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-2 left-0 w-5 h-5 rounded-full bg-slate-800/80 text-white text-[10px] flex items-center justify-center z-10 hover:bg-slate-900 cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity absolute top-7 right-0 w-5 h-5 rounded-full bg-slate-800/85 text-white text-[10px] flex items-center justify-center z-20 hover:bg-slate-950 cursor-pointer"
                 >
                   ×
                 </button>
+
+                {/* Animated 3D Character Peeking Behind Enquiry Button */}
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event('open-enquiry'))}
-                  className="cursor-pointer focus:outline-none -mr-2 sm:-mr-1 transition-transform duration-300 hover:scale-105 animate-mascot-bob"
-                  title="Need admission help? Click to Enquire!"
+                  className="cursor-pointer focus:outline-none relative"
+                  title="May I help you? Click to Enquire!"
                 >
                   <img
                     src={mascotSrc}
                     alt="Admission Counselor"
-                    className="w-16 h-20 sm:w-24 sm:h-28 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none"
+                    className="w-20 h-24 sm:w-28 sm:h-32 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)] select-none pointer-events-none origin-bottom animate-mascot-wave"
                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 </button>
               </div>
             )}
 
-            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+            {/* Enquiry Button Bar In Front of Character (z-10) */}
+            <div className="relative z-10 flex items-center gap-2 sm:gap-3">
               {/* Callout Tooltip */}
               <button
                 type="button"
