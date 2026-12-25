@@ -349,7 +349,15 @@ const createDefaultIfMissing = async (lean = false) => {
       },
       enquiryConfig: {
         modalTitle: 'Admission Enquiry Form',
-        successMessage: 'Thank you for your enquiry! Our counseling team will contact you shortly.'
+        successMessage: 'Thank you for your enquiry! Our counseling team will contact you shortly.',
+        programOptions: [
+          'Computer & IT Training',
+          'Full Stack Web Development',
+          'Tally Prime with GST',
+          'ADCA Pro (Diploma in Computer Applications)',
+          'Python AI & Data Science',
+          'Graphic Designing & Video Editing',
+        ],
       },
       contact: {
         title: 'Get in Touch',

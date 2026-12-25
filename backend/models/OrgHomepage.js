@@ -210,7 +210,18 @@ const orgHomepageSchema = new mongoose.Schema({
 
   enquiryConfig: {
     modalTitle: { type: String, default: 'Admission Enquiry Form' },
-    successMessage: { type: String, default: 'Thank you for your enquiry! Our counseling team will contact you shortly.' }
+    successMessage: { type: String, default: 'Thank you for your enquiry! Our counseling team will contact you shortly.' },
+    programOptions: {
+      type: [String],
+      default: [
+        'Computer & IT Training',
+        'Full Stack Web Development',
+        'Tally Prime with GST',
+        'ADCA Pro (Diploma in Computer Applications)',
+        'Python AI & Data Science',
+        'Graphic Designing & Video Editing',
+      ],
+    },
   },
 
   codeSeriesConfig: {

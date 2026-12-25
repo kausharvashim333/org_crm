@@ -60,6 +60,25 @@ export default function Navbar({ activePage }) {
     message: ''
   });
 
+  const defaultPrograms = [
+    'Computer & IT Training',
+    'Full Stack Web Development',
+    'Tally Prime with GST',
+    'ADCA Pro (Diploma in Computer Applications)',
+    'Python AI & Data Science',
+    'Graphic Designing & Video Editing',
+  ];
+  const configuredPrograms =
+    Array.isArray(hp?.enquiryConfig?.programOptions) && hp.enquiryConfig.programOptions.length > 0
+      ? hp.enquiryConfig.programOptions
+      : defaultPrograms;
+
+  useEffect(() => {
+    if (configuredPrograms.length > 0 && !enquiryOpen) {
+      setEnquiryForm(prev => (configuredPrograms.includes(prev.service) ? prev : { ...prev, service: configuredPrograms[0] }));
+    }
+  }, [hp]);
+
   const [partnerEnquiryOpen, setPartnerEnquiryOpen] = useState(false);
   const [partnerEnquiryForm, setPartnerEnquiryForm] = useState({
     instituteName: '',
@@ -648,20 +667,10 @@ export default function Navbar({ activePage }) {
                   onChange={(e) => setEnquiryForm(prev => ({ ...prev, service: e.target.value }))}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
                 >
-                  <option value="Computer & IT Training">Computer & IT Training</option>
-                  <option value="Full Stack Web Development">Full Stack Web Development</option>
-                  <option value="Tally Prime with GST">Tally Prime with GST</option>
-                  <option value="ADCA Pro (Diploma in Computer Applications)">ADCA Pro</option>
-                  <option value="Python AI & Data Science">Python AI & Data Science</option>
-                  <option value="Graphic Designing & Video Editing">Graphic Designing & Video Editing</option>
-                  {enquiryForm.service && ![
-                    'Computer & IT Training',
-                    'Full Stack Web Development',
-                    'Tally Prime with GST',
-                    'ADCA Pro (Diploma in Computer Applications)',
-                    'Python AI & Data Science',
-                    'Graphic Designing & Video Editing',
-                  ].includes(enquiryForm.service) && (
+                  {configuredPrograms.map((prog, idx) => (
+                    <option key={`${prog}-${idx}`} value={prog}>{prog}</option>
+                  ))}
+                  {enquiryForm.service && !configuredPrograms.includes(enquiryForm.service) && (
                     <option value={enquiryForm.service}>{enquiryForm.service}</option>
                   )}
                 </select>

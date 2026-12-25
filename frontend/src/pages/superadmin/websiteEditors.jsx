@@ -2119,16 +2119,63 @@ export function AnnouncementEditor({ homepage, onSave }) {
   );
 }
 
+const DEFAULT_ENQUIRY_PROGRAMS = [
+  'Computer & IT Training',
+  'Full Stack Web Development',
+  'Tally Prime with GST',
+  'ADCA Pro (Diploma in Computer Applications)',
+  'Python AI & Data Science',
+  'Graphic Designing & Video Editing',
+];
+
 export function EnquiryConfigEditor({ homepage, onSave }) {
-  const config = homepage.enquiryConfig || { modalTitle: 'Admission Enquiry Form', successMessage: 'Thank you for your enquiry!' };
+  const config = homepage.enquiryConfig || {
+    modalTitle: 'Admission Enquiry Form',
+    successMessage: 'Thank you for your enquiry!',
+    programOptions: DEFAULT_ENQUIRY_PROGRAMS,
+  };
   const [modalTitle, setModalTitle] = useState(config.modalTitle || '');
   const [successMessage, setSuccessMessage] = useState(config.successMessage || '');
+  const [programOptions, setProgramOptions] = useState(
+    Array.isArray(config.programOptions) && config.programOptions.length > 0
+      ? config.programOptions
+      : DEFAULT_ENQUIRY_PROGRAMS
+  );
+  const [newProgram, setNewProgram] = useState('');
 
   useEffect(() => {
-    const updated = homepage.enquiryConfig || { modalTitle: 'Admission Enquiry Form', successMessage: 'Thank you for your enquiry!' };
-    setModalTitle(updated.modalTitle || '');
-    setSuccessMessage(updated.successMessage || '');
+    const updated = homepage.enquiryConfig || {};
+    setModalTitle(updated.modalTitle || 'Admission Enquiry Form');
+    setSuccessMessage(updated.successMessage || 'Thank you for your enquiry!');
+    setProgramOptions(
+      Array.isArray(updated.programOptions) && updated.programOptions.length > 0
+        ? updated.programOptions
+        : DEFAULT_ENQUIRY_PROGRAMS
+    );
   }, [homepage]);
+
+  const handleAddProgram = () => {
+    const trimmed = newProgram.trim();
+    if (!trimmed) return;
+    if (programOptions.some((p) => p.toLowerCase() === trimmed.toLowerCase())) {
+      setNewProgram('');
+      return;
+    }
+    setProgramOptions([...programOptions, trimmed]);
+    setNewProgram('');
+  };
+
+  const handleRemoveProgram = (index) => {
+    setProgramOptions(programOptions.filter((_, i) => i !== index));
+  };
+
+  const handleMoveProgram = (index, dir) => {
+    const nextIdx = index + dir;
+    if (nextIdx < 0 || nextIdx >= programOptions.length) return;
+    const copy = [...programOptions];
+    [copy[index], copy[nextIdx]] = [copy[nextIdx], copy[index]];
+    setProgramOptions(copy);
+  };
 
   return (
     <div className="card space-y-4">
@@ -2141,8 +2188,89 @@ export function EnquiryConfigEditor({ homepage, onSave }) {
         <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Success Callback Message</label>
         <textarea rows="3" value={successMessage} onChange={(e) => setSuccessMessage(e.target.value)} className="input-field" placeholder="e.g. Thank you! Our counseling team will contact you..." />
       </div>
+
+      {/* Custom Programs / Courses Dropdown List */}
+      <div className="pt-2 border-t border-slate-100 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <label className="text-xs font-bold text-slate-600 uppercase tracking-wider">Enquiry Form Program / Course List</label>
+            <p className="text-[11px] text-slate-400">Add or remove options displayed in the public Enquiry Popup dropdown</p>
+          </div>
+          <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">{programOptions.length} options</span>
+        </div>
+
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={newProgram}
+            onChange={(e) => setNewProgram(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAddProgram();
+              }
+            }}
+            className="input-field flex-1"
+            placeholder="Add new program or course name (e.g. DCA, PGDCA, Spoken English)..."
+          />
+          <button
+            type="button"
+            onClick={handleAddProgram}
+            className="btn-secondary px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+          >
+            <Plus className="w-4 h-4" /> Add Program
+          </button>
+        </div>
+
+        <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+          {programOptions.map((prog, idx) => (
+            <div key={`${prog}-${idx}`} className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <span className="font-medium text-slate-800 truncate">{idx + 1}. {prog}</span>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleMoveProgram(idx, -1)}
+                  disabled={idx === 0}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white disabled:opacity-30"
+                  title="Move up"
+                >
+                  <ArrowUp className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMoveProgram(idx, 1)}
+                  disabled={idx === programOptions.length - 1}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white disabled:opacity-30"
+                  title="Move down"
+                >
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveProgram(idx)}
+                  className="p-1 rounded-lg text-rose-500 hover:bg-rose-50"
+                  title="Remove program"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+          {programOptions.length === 0 && (
+            <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
+              No programs added. Add at least one program before saving.
+            </p>
+          )}
+        </div>
+      </div>
+
       <div className="pt-2">
-        <button onClick={() => onSave({ modalTitle, successMessage })} className="btn-primary flex items-center gap-2"><Save className="w-4 h-4" /> Save Enquiry Setup</button>
+        <button
+          onClick={() => onSave({ modalTitle, successMessage, programOptions })}
+          className="btn-primary flex items-center gap-2"
+        >
+          <Save className="w-4 h-4" /> Save Enquiry Setup
+        </button>
       </div>
     </div>
   );
