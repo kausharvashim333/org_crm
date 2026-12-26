@@ -386,20 +386,27 @@ router.delete('/admin/students/:id', protect, unitAdminOnly, async (req, res) =>
 });
 
 // ---- Courses (Unit Isolated) ----
-const unitCourseScope = () => ({
-  $or: [
-    { unitScope: UNIT_SCOPE },
-    {
-      centerType: { $in: [UNIT.name, UNIT.shortName] },
-      $or: [{ unitScope: { $in: [null, ''] } }, { unitScope: { $exists: false } }],
-    },
-  ],
-});
+const getUnitCourseScope = async () => {
+  const dept = await Department.findOne({ slug: UNIT_SCOPE }).select('name centerTypeMatch').lean();
+  const centerTypes = Array.from(
+    new Set([UNIT.name, UNIT.shortName, dept?.name, dept?.centerTypeMatch].filter(Boolean))
+  );
+  return {
+    $or: [
+      { unitScope: UNIT_SCOPE },
+      {
+        centerType: { $in: centerTypes },
+        $or: [{ unitScope: { $in: [null, ''] } }, { unitScope: { $exists: false } }],
+      },
+    ],
+  };
+};
 
 router.get('/admin/courses', protect, unitAdminOnly, async (req, res) => {
   try {
+    const courseScope = await getUnitCourseScope();
     const [rawCourses, enrollAgg] = await Promise.all([
-      Course.find(unitCourseScope()).sort({ createdAt: -1 }).lean(),
+      Course.find(courseScope).sort({ createdAt: -1 }).lean(),
       Student.aggregate([
         { $match: { unitScope: UNIT_SCOPE } },
         { $unwind: '$courseId' },
@@ -457,7 +464,8 @@ router.post('/admin/courses', protect, unitAdminOnly, async (req, res) => {
 
 router.put('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
   try {
-    const course = await Course.findOne({ _id: req.params.id, ...unitCourseScope() });
+    const courseScope = await getUnitCourseScope();
+    const course = await Course.findOne({ _id: req.params.id, ...courseScope });
     if (!course) return res.status(404).json({ success: false, message: 'Course not found' });
     const allowed = [
       'name', 'code', 'duration', 'fee', 'monthlyFee', 'feeDisplayType', 'feeNote',
@@ -491,7 +499,8 @@ router.put('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
 
 router.delete('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
   try {
-    const deleted = await Course.findOneAndDelete({ _id: req.params.id, ...unitCourseScope() });
+    const courseScope = await getUnitCourseScope();
+    const deleted = await Course.findOneAndDelete({ _id: req.params.id, ...courseScope });
     if (!deleted) return res.status(404).json({ success: false, message: 'Course not found' });
     res.json({ success: true, message: 'Course deleted' });
   } catch (error) {
