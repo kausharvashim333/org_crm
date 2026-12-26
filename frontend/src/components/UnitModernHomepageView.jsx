@@ -116,15 +116,15 @@ const UNIT_PRESETS = {
   },
 
   'stock-masters-academy': {
-    heroMode: 'fintech-dark',
-    isDarkHero: true,
-    isDarkHeader: true,
+    heroMode: 'fintech-light',
+    isDarkHero: false,
+    isDarkHeader: false,
     defaultTheme: '#7c3aed',
-    accentColor: '#10b981',
-    snapAccent: '#a78bfa',
-    heroGradient: 'from-[#070a14] via-[#0f1326] to-[#191233]',
-    glowClass: 'bg-emerald-500',
-    dotRgba: 'rgba(167,139,250,0.16)',
+    accentColor: '#6366f1',
+    snapAccent: '#8b5cf6',
+    heroGradient: 'from-white via-violet-50/75 to-indigo-50/60',
+    glowClass: 'bg-violet-300',
+    dotRgba: 'rgba(124,58,237,0.14)',
     tagline: 'Capital Markets, Charting & Risk Literacy',
     seoSubtitle: 'Financial Markets & Technical Analysis Academy',
     seoDescription: 'Structured stock market literacy covering technical analysis, candlestick charting, fundamental research, and disciplined risk management.',
@@ -149,9 +149,9 @@ const UNIT_PRESETS = {
       { label: 'All Market Modules', icon: Briefcase, query: '' },
     ],
     trustBadges: [
-      { label: 'Live Charting & Market Labs', icon: Monitor, iconColor: 'text-emerald-400' },
-      { label: 'Risk & Capital Discipline', icon: ShieldCheck, iconColor: 'text-violet-400' },
-      { label: 'Verified Market Certification', icon: BadgeCheck, iconColor: 'text-sky-400' },
+      { label: 'Live Charting & Market Labs', icon: Monitor, iconColor: 'text-violet-600' },
+      { label: 'Risk & Capital Discipline', icon: ShieldCheck, iconColor: 'text-emerald-600' },
+      { label: 'Verified Market Certification', icon: BadgeCheck, iconColor: 'text-indigo-600' },
     ],
     standardsLabel: 'Core Market Curriculum:',
     standards: ['Equity Mechanics', 'Technical Charting', 'Fundamental Analysis', 'Risk Discipline', 'Trading Psychology'],
@@ -254,15 +254,15 @@ const UNIT_PRESETS = {
   },
 
   'career-placement': {
-    heroMode: 'corporate-split',
-    isDarkHero: true,
-    isDarkHeader: true,
+    heroMode: 'corporate-light',
+    isDarkHero: false,
+    isDarkHeader: false,
     defaultTheme: '#059669',
-    accentColor: '#14b8a6',
-    snapAccent: '#34d399',
-    heroGradient: 'from-slate-950 via-[#0a1916] to-[#062e24]',
-    glowClass: 'bg-emerald-500',
-    dotRgba: 'rgba(52,211,153,0.14)',
+    accentColor: '#0d9488',
+    snapAccent: '#10b981',
+    heroGradient: 'from-white via-emerald-50/70 to-teal-50/60',
+    glowClass: 'bg-emerald-300',
+    dotRgba: 'rgba(5,150,105,0.14)',
     tagline: 'Campus Drives, Interview Prep & Corporate Connect',
     seoSubtitle: 'Career Guidance, Interview Prep & Placement Cell',
     seoDescription: 'Dedicated career mentorship, employer tie-ups, campus placement drives, resume building, and internship support for graduates.',
@@ -287,9 +287,9 @@ const UNIT_PRESETS = {
       { label: 'All Career Tracks', icon: Target, query: '' },
     ],
     trustBadges: [
-      { label: 'Employer Tie-Ups & Drives', icon: Building, iconColor: 'text-emerald-400' },
-      { label: '1-on-1 Mock Interviews', icon: Users, iconColor: 'text-teal-300' },
-      { label: 'Dedicated Career Mentorship', icon: BadgeCheck, iconColor: 'text-lime-400' },
+      { label: 'Employer Tie-Ups & Drives', icon: Building, iconColor: 'text-emerald-600' },
+      { label: '1-on-1 Mock Interviews', icon: Users, iconColor: 'text-teal-600' },
+      { label: 'Dedicated Career Mentorship', icon: BadgeCheck, iconColor: 'text-indigo-600' },
     ],
     standardsLabel: 'Placement Ecosystem:',
     standards: ['IT & Software Roles', 'Accounts & GST Jobs', 'Healthcare Staffing', 'Corporate Internships', 'Interview Readiness'],
@@ -530,11 +530,7 @@ export default function UnitModernHomepageView({
             </Link>
             <Link
               to={`${portalPrefix}/admin-login`}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                isDarkHeader
-                  ? 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
-                  : 'bg-slate-900 hover:bg-slate-800 border-slate-900 text-white'
-              }`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800"
             >
               <Lock className="w-3.5 h-3.5" /> Admin Login
             </Link>
@@ -586,7 +582,7 @@ export default function UnitModernHomepageView({
               <Link
                 to={`${portalPrefix}/admin-login`}
                 onClick={() => setMobileNavOpen(false)}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold border border-white/15"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold border border-slate-300"
               >
                 <Lock className="w-3.5 h-3.5" /> Admin Login
               </Link>
@@ -606,16 +602,16 @@ export default function UnitModernHomepageView({
         <div
           className="absolute inset-0 pointer-events-none"
           style={
-            preset.heroMode === 'fintech-dark'
+            preset.heroMode === 'fintech-light'
               ? {
                   backgroundImage:
-                    'linear-gradient(to right, rgba(167,139,250,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.08) 1px, transparent 1px)',
+                    'linear-gradient(to right, rgba(124,58,237,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(124,58,237,0.07) 1px, transparent 1px)',
                   backgroundSize: '36px 36px',
                 }
-              : preset.heroMode === 'corporate-split'
+              : preset.heroMode === 'corporate-light'
               ? {
                   backgroundImage:
-                    'repeating-linear-gradient(135deg, rgba(16,185,129,0.05) 0px, rgba(16,185,129,0.05) 1px, transparent 1px, transparent 28px)',
+                    'repeating-linear-gradient(135deg, rgba(5,150,105,0.06) 0px, rgba(5,150,105,0.06) 1px, transparent 1px, transparent 28px)',
                 }
               : {
                   backgroundImage: `radial-gradient(circle at 1px 1px, ${preset.dotRgba} 1px, transparent 0)`,
@@ -760,13 +756,9 @@ export default function UnitModernHomepageView({
 
                 <a
                   href="#unit-courses"
-                  className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm shadow-md transition-all ${
-                    isDarkHero
-                      ? 'bg-white text-slate-900 hover:bg-slate-100'
-                      : 'bg-slate-900 hover:bg-slate-800 text-white'
-                  }`}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm shadow-sm border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 transition-all"
                 >
-                  <BookOpen className="w-4 h-4" style={{ color: isDarkHero ? themeColor : preset.snapAccent }} />
+                  <BookOpen className="w-4 h-4" style={{ color: themeColor }} />
                   <span>{hero.ctaSecondaryText || preset.ctaSecondaryFallback}</span>
                 </a>
 
@@ -857,12 +849,14 @@ export default function UnitModernHomepageView({
                 {/* Live KPI Bento Grid */}
                 <div className="grid grid-cols-2 gap-3">
                   <div
-                    className={`p-3.5 rounded-2xl ${
-                      isDarkHero ? 'bg-white/10 text-white' : 'bg-slate-900 text-white'
-                    }`}
+                    className="p-3.5 rounded-2xl border"
+                    style={{
+                      backgroundColor: `${themeColor}14`,
+                      borderColor: `${themeColor}30`,
+                    }}
                   >
-                    <p className="text-2xl font-black">{courses.length}</p>
-                    <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
+                    <p className="text-2xl font-black" style={{ color: themeColor }}>{courses.length}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">
                       {preset.kpiCoursesLabel}
                     </p>
                   </div>
@@ -1078,9 +1072,10 @@ export default function UnitModernHomepageView({
                   onClick={() => setCourseTrack(tab.key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     courseTrack === tab.key
-                      ? 'bg-slate-900 text-white shadow-xs'
+                      ? 'text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
+                  style={courseTrack === tab.key ? { backgroundColor: themeColor } : undefined}
                 >
                   {tab.label}
                 </button>
@@ -1206,39 +1201,42 @@ export default function UnitModernHomepageView({
         <div className="max-w-7xl mx-auto space-y-14">
           {/* Bento Grid: About + Highlights */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-7 rounded-3xl bg-slate-950 text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+            <div className="lg:col-span-7 rounded-3xl bg-gradient-to-br from-white via-slate-50 to-slate-100/80 text-slate-900 border border-slate-200/90 shadow-sm p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
               <div
-                className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-[90px] opacity-30 pointer-events-none"
+                className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-[90px] opacity-15 pointer-events-none"
                 style={{ backgroundColor: themeColor }}
               />
               <div className="space-y-4 relative z-10">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200">
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: preset.snapAccent }} /> Why Choose {department.shortLabel || department.name}
+                <span
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border"
+                  style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}28`, color: themeColor }}
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> Why Choose {department.shortLabel || department.name}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                   {about.title || `About ${department.name}`}
                 </h2>
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                   {about.description || preset.aboutFallback}
                 </p>
               </div>
 
               {(about.mission || about.vision) && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 mt-6 border-t border-white/10 relative z-10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 mt-6 border-t border-slate-200/80 relative z-10">
                   {about.mission && (
-                    <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
-                      <p className="text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5" style={{ color: preset.snapAccent }}>
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                      <p className="text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-1.5" style={{ color: themeColor }}>
                         <Target className="w-3.5 h-3.5" /> Mission
                       </p>
-                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{about.mission}</p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{about.mission}</p>
                     </div>
                   )}
                   {about.vision && (
-                    <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10">
-                      <p className="text-xs font-bold uppercase tracking-wider text-slate-200 mb-1 flex items-center gap-1.5">
-                        <Compass className="w-3.5 h-3.5" /> Vision
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-1 flex items-center gap-1.5">
+                        <Compass className="w-3.5 h-3.5" style={{ color: themeColor }} /> Vision
                       </p>
-                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{about.vision}</p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{about.vision}</p>
                     </div>
                   )}
                 </div>
@@ -1487,60 +1485,60 @@ export default function UnitModernHomepageView({
         </section>
       )}
 
-      {/* Modern Contact & Enquiry Section */}
-      <section id="unit-contact" className="py-16 bg-[#070b14] text-white px-4 sm:px-6 lg:px-8 mt-auto border-t border-slate-800">
+      {/* Modern Light Contact & Enquiry Section */}
+      <section id="unit-contact" className="py-16 bg-gradient-to-br from-slate-50 via-white to-slate-100/70 text-slate-900 px-4 sm:px-6 lg:px-8 mt-auto border-t border-slate-200">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-5">
             <span
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15"
-              style={{ color: preset.snapAccent }}
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border"
+              style={{ backgroundColor: `${themeColor}10`, borderColor: `${themeColor}28`, color: themeColor }}
             >
               <Phone className="w-3.5 h-3.5" /> {preset.helpdeskBadge}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-black leading-tight text-slate-900">
               {preset.helpdeskHeadingPrefix} {department.shortLabel || department.name}
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               {preset.helpdeskDesc}
             </p>
 
             <div className="space-y-3 pt-2 text-sm">
               {contact.headName && (
-                <div className="flex items-center gap-3 text-slate-200">
-                  <UserCheck className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                <div className="flex items-center gap-3 text-slate-700">
+                  <UserCheck className="w-4 h-4 shrink-0" style={{ color: themeColor }} />
                   <span>
                     <strong>{contact.headRole || 'Coordinator'}:</strong> {contact.headName}
                   </span>
                 </div>
               )}
               {contact.phone && (
-                <div className="flex items-center gap-3 text-slate-200">
-                  <Phone className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                <div className="flex items-center gap-3 text-slate-700">
+                  <Phone className="w-4 h-4 shrink-0" style={{ color: themeColor }} />
                   <span>{contact.phone}</span>
                 </div>
               )}
               {contact.email && (
-                <div className="flex items-center gap-3 text-slate-200">
-                  <Mail className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                <div className="flex items-center gap-3 text-slate-700">
+                  <Mail className="w-4 h-4 shrink-0" style={{ color: themeColor }} />
                   <span>{contact.email}</span>
                 </div>
               )}
               {contact.address && (
-                <div className="flex items-center gap-3 text-slate-200">
-                  <MapPin className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                <div className="flex items-center gap-3 text-slate-700">
+                  <MapPin className="w-4 h-4 shrink-0" style={{ color: themeColor }} />
                   <span>{contact.address}</span>
                 </div>
               )}
               {contact.officeHours && (
-                <div className="flex items-center gap-3 text-slate-200">
-                  <Clock className="w-4 h-4 shrink-0" style={{ color: preset.snapAccent }} />
+                <div className="flex items-center gap-3 text-slate-700">
+                  <Clock className="w-4 h-4 shrink-0" style={{ color: themeColor }} />
                   <span>{contact.officeHours}</span>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <div className="lg:col-span-7 bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/90">
             <h3 className="text-lg font-extrabold mb-1">{preset.formTitle}</h3>
             <p className="text-xs text-slate-500 mb-5">
               Enquiry routed directly to <strong>{department.name}</strong>
@@ -1604,47 +1602,47 @@ export default function UnitModernHomepageView({
         </div>
       </section>
 
-      {/* Dedicated Standalone Unit Footer */}
-      <footer className="bg-[#04070d] text-slate-400 border-t border-white/10 px-4 sm:px-6 lg:px-8 py-10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+      {/* Dedicated Light Standalone Unit Footer */}
+      <footer className="bg-white text-slate-600 border-t border-slate-200 px-4 sm:px-6 lg:px-8 py-10">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-200">
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-3">
               <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs"
                 style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
               >
                 <SnapshotIcon className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-extrabold text-white">{department.name}</p>
-                <p className="text-[11px] text-slate-400">{preset.tagline}</p>
+                <p className="text-sm font-extrabold text-slate-900">Lili Organization</p>
+                <p className="text-[11px] text-slate-500">{department.name} · {preset.tagline}</p>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
+            <p className="text-xs leading-relaxed text-slate-500 max-w-sm">
               {about.description || preset.seoDescription}
             </p>
           </div>
 
           <div className="md:col-span-3 space-y-2.5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-white">Portals &amp; Quick Links</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-900">Portals &amp; Quick Links</p>
             <div className="flex flex-col gap-1.5 text-xs">
-              <Link to={`${portalPrefix}/student-login`} className="hover:text-white transition-colors">
+              <Link to={`${portalPrefix}/student-login`} className="hover:text-slate-950 transition-colors">
                 Student Login Portal
               </Link>
-              <Link to={`${portalPrefix}/admin-login`} className="hover:text-white transition-colors">
+              <Link to={`${portalPrefix}/admin-login`} className="hover:text-slate-950 transition-colors">
                 Unit Admin Portal
               </Link>
-              <Link to="/admission" className="hover:text-white transition-colors">
+              <Link to="/admission" className="hover:text-slate-950 transition-colors">
                 Online Admission Form
               </Link>
-              <Link to="/verify-certificate" className="hover:text-white transition-colors">
+              <Link to="/verify-certificate" className="hover:text-slate-950 transition-colors">
                 Verify Certificate
               </Link>
             </div>
           </div>
 
           <div className="md:col-span-4 space-y-2.5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-white">Sister Units &amp; Parent Portal</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-900">Sister Units &amp; Parent Portal</p>
             <div className="flex flex-wrap gap-1.5">
               {otherDepartments.map((od) => {
                 const OdIcon = iconMap[od.icon] || Building;
@@ -1652,10 +1650,10 @@ export default function UnitModernHomepageView({
                   <Link
                     key={od._id || od.slug}
                     to={`/department/${od.slug}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] font-semibold text-slate-700 hover:text-slate-950 transition-colors"
                   >
                     <OdIcon className="w-3 h-3" style={{ color: od.themeColor || themeColor }} />
-                    {od.shortLabel || od.name}
+                    {od.slug === 'skill-development-programs' ? 'Lili Organization' : (od.shortLabel || od.name)}
                   </Link>
                 );
               })}
@@ -1664,14 +1662,14 @@ export default function UnitModernHomepageView({
               {isSubdomainHost ? (
                 <a
                   href={mainSiteUrl('/')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950"
                 >
                   Main Website: Lili Organization <ExternalLink className="w-3 h-3" />
                 </a>
               ) : (
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950"
                 >
                   Main Website: Lili Organization <ExternalLink className="w-3 h-3" />
                 </Link>
@@ -1681,8 +1679,8 @@ export default function UnitModernHomepageView({
         </div>
 
         <div className="max-w-7xl mx-auto pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} {department.name}. All rights reserved.</p>
-          <p>An Independent Academic &amp; Skill Unit · Lili Organization</p>
+          <p>© {new Date().getFullYear()} Lili Organization. All rights reserved.</p>
+          <p>{department.name} · Lili Organization</p>
         </div>
       </footer>
     </div>
