@@ -37,14 +37,19 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
 
   useEffect(() => {
     let active = true;
+    const fixUrl = (url) => {
+      if (!url || typeof url !== 'string' || url.trim() === '' || url === 'undefined') return '';
+      if (url.startsWith('/uploads/')) return `/api${url}`;
+      return url;
+    };
     Promise.all([
       getPublicDepartmentBySlug(unit.slug).catch(() => null),
       getOrgHomepagePublic().catch(() => null),
     ]).then(([deptRes, orgRes]) => {
       if (!active) return;
       const dept = deptRes?.data?.department;
-      const orgLogo = orgRes?.data?.homepage?.branding?.logo || '';
-      setDeptLogo(dept?.logo || orgLogo || '');
+      const orgLogo = orgRes?.data?.homepage?.settings?.logo || orgRes?.data?.homepage?.branding?.logo || '/logo.png';
+      setDeptLogo(fixUrl(dept?.logo) || fixUrl(orgLogo));
       if (dept?.name) setDeptName(dept.name);
     });
     return () => { active = false; };
@@ -138,7 +143,20 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
           <Link to={unitHome} className="flex items-center gap-3 group">
             {deptLogo ? (
               <div className="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
-                <img src={deptLogo} alt={deptName} className="w-full h-full object-contain" />
+                <img
+                  src={deptLogo}
+                  alt={deptName}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    const img = e.target;
+                    if (!img.dataset.retried && deptLogo.includes('/uploads/') && !deptLogo.startsWith('/api/')) {
+                      img.dataset.retried = 'true';
+                      img.src = `/api${deptLogo.substring(deptLogo.indexOf('/uploads/'))}`;
+                    } else {
+                      setDeptLogo('');
+                    }
+                  }}
+                />
               </div>
             ) : (
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shrink-0">
@@ -228,7 +246,20 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
             <div className="flex items-center gap-3.5">
               {deptLogo ? (
                 <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src={deptLogo} alt={deptName} className="w-full h-full object-contain" />
+                  <img
+                  src={deptLogo}
+                  alt={deptName}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    const img = e.target;
+                    if (!img.dataset.retried && deptLogo.includes('/uploads/') && !deptLogo.startsWith('/api/')) {
+                      img.dataset.retried = 'true';
+                      img.src = `/api${deptLogo.substring(deptLogo.indexOf('/uploads/'))}`;
+                    } else {
+                      setDeptLogo('');
+                    }
+                  }}
+                />
                 </div>
               ) : (
                 <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
