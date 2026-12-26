@@ -1,22 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { DEFAULT_UNIT, getUnitByPath } from '../../config/units';
-import { excelSkillLogin, forgotPassword, resetPassword } from '../../api';
+import { DEFAULT_UNIT, getUnitByPath, getUnitByHost } from '../../config/units';
+import { excelSkillLogin, forgotPassword, resetPassword, getPublicDepartmentBySlug, getOrgHomepagePublic } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
   GraduationCap, Lock, Mail, ArrowLeft, ArrowRight, ShieldCheck,
-  ClipboardList, Printer, Award, Calendar, RefreshCw, KeyRound, X, Share2
+  ClipboardList, Printer, Award, Calendar, RefreshCw, KeyRound, X, Share2, Home
 } from 'lucide-react';
 
 export default function ExcelSkillLogin({ mode = 'student' }) {
   const isStudent = mode === 'student';
   const unit = getUnitByPath() || DEFAULT_UNIT;
-  const unitHome = `/department/${unit.slug}`;
+  const hostUnit = getUnitByHost();
+  const unitHome = hostUnit ? '/' : `/department/${unit.slug}`;
+  const mainSiteUrl = hostUnit ? 'https://liliorg.in/' : '/';
   const navigate = useNavigate();
   const { login: authLogin } = useAuth();
   const { showSuccess, showError } = useToast();
 
+  const [deptLogo, setDeptLogo] = useState('');
+  const [deptName, setDeptName] = useState(unit.name);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,6 +34,21 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
   const [generatedCodeMsg, setGeneratedCodeMsg] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      getPublicDepartmentBySlug(unit.slug).catch(() => null),
+      getOrgHomepagePublic().catch(() => null),
+    ]).then(([deptRes, orgRes]) => {
+      if (!active) return;
+      const dept = deptRes?.data?.department;
+      const orgLogo = orgRes?.data?.homepage?.branding?.logo || '';
+      setDeptLogo(dept?.logo || orgLogo || '');
+      if (dept?.name) setDeptName(dept.name);
+    });
+    return () => { active = false; };
+  }, [unit.slug]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -117,13 +136,19 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
 
         <div className="relative z-10 flex items-center justify-between">
           <Link to={unitHome} className="flex items-center gap-3 group">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg">
-              <GraduationCap className="w-6 h-6 text-white" />
-            </div>
+            {deptLogo ? (
+              <div className="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
+                <img src={deptLogo} alt={deptName} className="w-full h-full object-contain" />
+              </div>
+            ) : (
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shrink-0">
+                <GraduationCap className="w-6 h-6 text-white" />
+              </div>
+            )}
             <div>
               <p className="text-[11px] font-bold uppercase tracking-widest text-cyan-300">Dedicated Unit Portal</p>
               <h2 className="text-base font-extrabold text-white group-hover:text-cyan-200 transition-colors">
-                {unit.name}
+                {deptName}
               </h2>
             </div>
           </Link>
@@ -166,13 +191,31 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
       {/* Right Login Card */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-10 relative">
         <div className="w-full max-w-md space-y-6">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <Link
-              to={unitHome}
-              className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to {unit.shortName}
-            </Link>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <div className="flex items-center gap-3">
+              <Link
+                to={unitHome}
+                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
+              >
+                <ArrowLeft className="w-4 h-4" /> {unit.shortName} Page
+              </Link>
+              <span className="text-slate-300">|</span>
+              {hostUnit ? (
+                <a
+                  href={mainSiteUrl}
+                  className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900"
+                >
+                  <Home className="w-3.5 h-3.5" /> Main Website
+                </a>
+              ) : (
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900"
+                >
+                  <Home className="w-3.5 h-3.5" /> Main Website
+                </Link>
+              )}
+            </div>
             <Link
               to={isStudent ? `${unit.pathPrefix}/admin-login` : `${unit.pathPrefix}/student-login`}
               className="text-blue-600 hover:underline"
@@ -182,19 +225,30 @@ export default function ExcelSkillLogin({ mode = 'student' }) {
           </div>
 
           <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-6">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
-                {unit.name}
-              </span>
-              <h2 className="text-2xl font-black text-slate-900 mt-1">
-                {isStudent ? 'Student Sign In' : 'Unit Admin Sign In'}
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                {isStudent
-                  ? `Sign in with your ${unit.shortName} Student ID, Email, or Phone`
-                  : `Sign in to the dedicated ${unit.shortName} Admin Portal`}
-              </p>
+            <div className="flex items-center gap-3.5">
+              {deptLogo ? (
+                <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img src={deptLogo} alt={deptName} className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+              )}
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+                  {deptName}
+                </span>
+                <h2 className="text-2xl font-black text-slate-900 leading-tight">
+                  {isStudent ? 'Student Sign In' : 'Unit Admin Sign In'}
+                </h2>
+              </div>
             </div>
+            <p className="text-xs text-slate-500 -mt-3">
+              {isStudent
+                ? `Sign in with your ${unit.shortName} Student ID, Email, or Phone`
+                : `Sign in to the dedicated ${unit.shortName} Admin Portal`}
+            </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
