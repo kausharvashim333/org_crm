@@ -83,6 +83,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
         { to: '/admin/inquiries', icon: Bell, label: 'Lead CRM & Assignment' },
         { to: '/lead-admin/dashboard', icon: Layers, label: 'Lead Assignment Panel' },
         { to: '/admin/counselling', icon: MessageCircle, label: 'Counselling Services & Bookings' },
+        { to: '/admin/counselling?tab=team', icon: UserCog, label: 'Counsellors (Create & Manage)' },
         { to: '/admin/notifications', icon: MessageSquare, label: 'System Notifications' },
       ],
     },

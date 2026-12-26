@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   getCounsellingSettings, updateCounsellingSettings,
   getCounsellingServices, createCounsellingService, updateCounsellingService, deleteCounsellingService,
@@ -11,7 +12,7 @@ import {
 } from '../../api';
 import { useToast } from '../../context/ToastContext';
 import Modal from '../../components/Modal';
-import { Plus, Edit, Trash2, Save, Users, Video, Calendar, Upload, ClipboardList, Sparkles, Phone, MessageCircle, Clock, Link as LinkIcon, Send } from 'lucide-react';
+import { Plus, Edit, Trash2, Save, Users, Video, Calendar, Upload, ClipboardList, Sparkles, Phone, MessageCircle, Clock, Link as LinkIcon, Send, UserCog } from 'lucide-react';
 
 const emptyService = {
   name: '', tagline: '', description: '', duration: '30 min', mode: 'video',
@@ -25,7 +26,16 @@ const emptyService = {
 const modeLabels = { phone: 'Phone', whatsapp: 'WhatsApp', video: 'Video', zoom: 'Zoom', meet: 'Google Meet', hall: 'Institute hall', center: 'Partner center' };
 
 export default function AdminCounselling() {
-  const [tab, setTab] = useState('services');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTabState] = useState(() => (['services', 'sessions', 'bookings', 'team'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'services'));
+  const setTab = (next) => {
+    setTabState(next);
+    setSearchParams(next === 'services' ? {} : { tab: next }, { replace: true });
+  };
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (['services', 'sessions', 'bookings', 'team'].includes(t) && t !== tab) setTabState(t);
+  }, [searchParams]);
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState({
     showOnWebsite: true, pageTitle: '', pageSubtitle: '', heroBadge: '', whatsappNumber: '', noticeText: '',
@@ -392,7 +402,7 @@ export default function AdminCounselling() {
         <button type="submit" className="btn-primary flex items-center gap-2"><Save className="w-4 h-4" /> Save page settings</button>
       </form>
 
-      <div className="flex gap-2 border-b">
+      <div className="flex flex-wrap gap-2 border-b">
         <button onClick={() => setTab('services')} className={`px-4 py-2 text-sm font-medium border-b-2 ${tab === 'services' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500'}`}>
           <Video className="w-4 h-4 inline mr-1" /> 1-on-1 Services ({services.length})
         </button>
@@ -403,7 +413,7 @@ export default function AdminCounselling() {
           <ClipboardList className="w-4 h-4 inline mr-1" /> Bookings ({bookings.length})
         </button>
         <button onClick={() => setTab('team')} className={`px-4 py-2 text-sm font-medium border-b-2 ${tab === 'team' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500'}`}>
-          Team & slots
+          <UserCog className="w-4 h-4 inline mr-1" /> Counsellors & Slots ({counsellors.length})
         </button>
       </div>
 
