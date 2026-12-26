@@ -9,7 +9,9 @@ const Certificate = require('../models/Certificate');
 const Inquiry = require('../models/Inquiry');
 const Material = require('../models/Material');
 const Attendance = require('../models/Attendance');
+const Department = require('../models/Department');
 const { protect } = require('../middleware/auth');
+const upload = require('../middleware/upload');
 
 /**
  * Builds an isolated Admin + Student portal router for one organization unit.
@@ -961,8 +963,60 @@ router.post('/admin/share/bulk', protect, unitAdminOnly, async (req, res) => {
   }
 });
 
+// ---- Logo & Homepage CMS (Unit Admin Owned) ----
+router.get('/admin/homepage', protect, unitAdminOnly, async (req, res) => {
+  try {
+    let department = await Department.findOne({ slug: UNIT_SCOPE }).lean();
+    if (!department) {
+      department = (await Department.create({
+        name: UNIT.name,
+        slug: UNIT_SCOPE,
+        shortLabel: UNIT.shortName,
+        code: `${UNIT.codePrefix}-UNIT`,
+      })).toObject();
+    }
+    res.json({ success: true, department });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.put('/admin/homepage', protect, unitAdminOnly, async (req, res) => {
+  try {
+    let department = await Department.findOne({ slug: UNIT_SCOPE });
+    if (!department) {
+      department = new Department({ name: UNIT.name, slug: UNIT_SCOPE, shortLabel: UNIT.shortName });
+    }
+    const editableFields = [
+      'name', 'shortLabel', 'logo', 'themeColor', 'hero',
+      'stats', 'about', 'services', 'notices', 'gallery', 'contact',
+    ];
+    for (const field of editableFields) {
+      if (req.body[field] !== undefined) {
+        department[field] = req.body[field];
+      }
+    }
+    await department.save();
+    res.json({ success: true, department, message: `${UNIT.shortName} homepage & logo updated` });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post('/admin/homepage/upload', protect, unitAdminOnly, (req, res) => {
+  upload.single('image')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message || 'Image upload failed' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Please select an image file' });
+    }
+    return res.json({ success: true, url: `/uploads/${req.file.filename}` });
+  });
+});
+
 // ==========================================
-// EXCEL SKILL STUDENT PORTAL DATA
+// UNIT STUDENT PORTAL DATA
 // ==========================================
 
 router.get('/student/dashboard', protect, async (req, res) => {

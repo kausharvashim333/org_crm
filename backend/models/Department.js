@@ -7,6 +7,7 @@ const departmentSchema = new mongoose.Schema({
   code: { type: String, trim: true, default: '' },
   centerTypeMatch: { type: String, trim: true, default: '' },
   icon: { type: String, default: 'book' },
+  logo: { type: String, default: '' },
   themeColor: { type: String, default: '#2563eb' },
   order: { type: Number, default: 0 },
   isActive: { type: Boolean, default: true },

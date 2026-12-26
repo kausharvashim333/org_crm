@@ -475,12 +475,20 @@ export default function UnitModernHomepageView({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
           {/* Unit Brand Identity */}
           <a href="#top" className="flex items-center gap-3 min-w-0 group">
-            <div
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0 transition-transform group-hover:scale-105"
-              style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
-            >
-              <SnapshotIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-            </div>
+            {department.logo ? (
+              <img
+                src={fixUrl(department.logo)}
+                alt={department.name}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-contain bg-white border border-slate-200 p-1 shadow-xs shrink-0 transition-transform group-hover:scale-105"
+              />
+            ) : (
+              <div
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0 transition-transform group-hover:scale-105"
+                style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+              >
+                <SnapshotIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+              </div>
+            )}
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-black text-sm sm:text-base tracking-tight truncate">
@@ -1607,12 +1615,20 @@ export default function UnitModernHomepageView({
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-200">
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-3">
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs"
-                style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
-              >
-                <SnapshotIcon className="w-4 h-4" />
-              </div>
+              {department.logo ? (
+                <img
+                  src={fixUrl(department.logo)}
+                  alt={department.name}
+                  className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-1 shadow-xs shrink-0"
+                />
+              ) : (
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs"
+                  style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+                >
+                  <SnapshotIcon className="w-4 h-4" />
+                </div>
+              )}
               <div>
                 <p className="text-sm font-extrabold text-slate-900">Lili Organization</p>
                 <p className="text-[11px] text-slate-500">{department.name} · {preset.tagline}</p>

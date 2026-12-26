@@ -320,7 +320,7 @@ router.get('/public', async (req, res) => {
     await ensureDefaultDepartments();
     const departments = await Department.find({ isActive: true })
       .sort({ order: 1, name: 1 })
-      .select('name slug shortLabel code centerTypeMatch icon themeColor order showInHero hero.badge hero.subheading')
+      .select('name slug shortLabel code centerTypeMatch icon logo themeColor order showInHero hero.badge hero.subheading')
       .lean();
     res.json({ success: true, departments });
   } catch (error) {

@@ -32,13 +32,16 @@ import {
   addExcelAdminInquiryFollowUp,
   toggleExcelShareWithSuperAdmin,
   bulkExcelShareWithSuperAdmin,
+  getUnitAdminHomepage,
+  updateUnitAdminHomepage,
+  uploadUnitAdminImage,
 } from '../../api';
 import LeadDetailDrawer, { STAGE_OPTIONS, PRIORITY_META } from '../../components/LeadDetailDrawer';
 import {
   LayoutDashboard, Users, BookOpen, ClipboardList, IndianRupee, Award,
   MessageSquare, Share2, LogOut, Plus, Trash2, Printer, CheckCircle2,
   Eye, EyeOff, RefreshCw, Menu, X, Calendar, Clock, MapPin, Save,
-  ExternalLink, ShieldCheck, AlertCircle, Lock, Edit
+  ExternalLink, ShieldCheck, AlertCircle, Lock, Edit, Globe, Upload, Image as ImageIcon
 } from 'lucide-react';
 
 function ShareBadgeButton({ shared, onToggle, label = '' }) {
@@ -132,10 +135,15 @@ export default function ExcelAdminPortal() {
   const [activeInqLead, setActiveInqLead] = useState(null);
   const [inqForm, setInqForm] = useState({ name: '', phone: '', email: '', courseInterest: '', message: '', priority: 'warm', sharedWithSuperAdmin: false });
 
+  // Unit Logo & Homepage CMS State
+  const [deptConfig, setDeptConfig] = useState(null);
+  const [savingHomepage, setSavingHomepage] = useState(false);
+  const [uploadingAsset, setUploadingAsset] = useState(false);
+
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [dRes, sRes, cRes, eRes, fRes, certRes, iRes] = await Promise.all([
+      const [dRes, sRes, cRes, eRes, fRes, certRes, iRes, hpRes] = await Promise.all([
         getExcelAdminDashboard().catch(() => ({ data: { stats: null } })),
         getExcelAdminStudents().catch(() => ({ data: { students: [] } })),
         getExcelAdminCourses().catch(() => ({ data: { courses: [] } })),
@@ -143,6 +151,7 @@ export default function ExcelAdminPortal() {
         getExcelAdminFees().catch(() => ({ data: { fees: [] } })),
         getExcelAdminCertificates().catch(() => ({ data: { certificates: [] } })),
         getExcelAdminInquiries().catch(() => ({ data: { inquiries: [] } })),
+        getUnitAdminHomepage().catch(() => ({ data: { department: null } })),
       ]);
       setStats(dRes.data?.stats || null);
       setStudents(sRes.data?.students || []);
@@ -152,11 +161,45 @@ export default function ExcelAdminPortal() {
       setFees(fRes.data?.fees || []);
       setCertificates(certRes.data?.certificates || []);
       setInquiries(iRes.data?.inquiries || []);
+      if (hpRes.data?.department) setDeptConfig(hpRes.data.department);
       if (!selectedResultExamId && exList.length > 0) {
         setSelectedResultExamId(exList[0]._id);
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUploadUnitAsset = async (file, onDone) => {
+    if (!file) return;
+    setUploadingAsset(true);
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await uploadUnitAdminImage(fd);
+      if (res.data?.url) {
+        onDone(res.data.url);
+        showSuccess('Image uploaded');
+      }
+    } catch (err) {
+      showError(err.response?.data?.message || 'Image upload failed');
+    } finally {
+      setUploadingAsset(false);
+    }
+  };
+
+  const handleSaveHomepage = async (e) => {
+    e.preventDefault();
+    if (!deptConfig) return;
+    setSavingHomepage(true);
+    try {
+      const res = await updateUnitAdminHomepage(deptConfig);
+      if (res.data?.department) setDeptConfig(res.data.department);
+      showSuccess(`${unit.shortName} logo & homepage updated!`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Failed to save homepage');
+    } finally {
+      setSavingHomepage(false);
     }
   };
 
@@ -222,6 +265,7 @@ export default function ExcelAdminPortal() {
     { key: 'fees', label: `Fees & Receipts (${fees.length})`, icon: IndianRupee },
     { key: 'certificates', label: `Certificates (${certificates.length})`, icon: Award },
     { key: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: MessageSquare },
+    { key: 'homepage', label: 'Logo & Homepage', icon: Globe },
     { key: 'sharing', label: 'Super Admin Sharing', icon: Share2 },
   ];
 
@@ -248,12 +292,20 @@ export default function ExcelAdminPortal() {
         <div className="p-5 border-b border-slate-800 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center font-black">
-                ES
-              </div>
+              {deptConfig?.logo ? (
+                <img
+                  src={deptConfig.logo.startsWith('/uploads/') ? `/api${deptConfig.logo}` : deptConfig.logo}
+                  alt={unit.shortName}
+                  className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shrink-0"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center font-black">
+                  {unit.codePrefix.slice(0, 2)}
+                </div>
+              )}
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Unit Admin Panel</p>
-                <h2 className="font-extrabold text-sm leading-tight">{unit.shortName} Center</h2>
+                <h2 className="font-extrabold text-sm leading-tight">{deptConfig?.shortLabel || unit.shortName} Center</h2>
               </div>
             </div>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
@@ -1030,6 +1082,352 @@ export default function ExcelAdminPortal() {
                 ))}
               </div>
             </div>
+          )}
+
+          {/* UNIT LOGO & HOMEPAGE CMS */}
+          {activeTab === 'homepage' && deptConfig && (
+            <form onSubmit={handleSaveHomepage} className="space-y-6 max-w-5xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-5">
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">{unit.name} — Logo &amp; Homepage Content</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">Customize your unit logo, hero section, stats, about, circulars, gallery, and contact info.</p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingHomepage || uploadingAsset}
+                  className="btn-primary text-xs inline-flex items-center gap-2 shrink-0 disabled:opacity-60"
+                >
+                  <Save className="w-4 h-4" />
+                  {savingHomepage ? 'Saving...' : 'Save Logo & Homepage'}
+                </button>
+              </div>
+
+              {/* 1. Brand Logo & Theme */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-2">1. Department Logo &amp; Brand</h3>
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div className="md:col-span-4 flex items-center gap-3">
+                    <div className="w-20 h-20 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                      {deptConfig.logo ? (
+                        <img
+                          src={deptConfig.logo.startsWith('/uploads/') ? `/api${deptConfig.logo}` : deptConfig.logo}
+                          alt="Unit Logo"
+                          className="w-full h-full object-contain p-1.5"
+                        />
+                      ) : (
+                        <ImageIcon className="w-7 h-7 text-slate-300" />
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="btn-secondary text-xs px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" /> {uploadingAsset ? 'Uploading...' : 'Upload Logo'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleUploadUnitAsset(e.target.files?.[0], (url) => setDeptConfig({ ...deptConfig, logo: url }))}
+                        />
+                      </label>
+                      {deptConfig.logo && (
+                        <button
+                          type="button"
+                          onClick={() => setDeptConfig({ ...deptConfig, logo: '' })}
+                          className="block text-[11px] font-bold text-red-600 hover:underline"
+                        >
+                          Remove Logo
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Display Name</label>
+                      <input type="text" value={deptConfig.name || ''} onChange={(e) => setDeptConfig({ ...deptConfig, name: e.target.value })} className="input-field text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Short Label</label>
+                      <input type="text" value={deptConfig.shortLabel || ''} onChange={(e) => setDeptConfig({ ...deptConfig, shortLabel: e.target.value })} className="input-field text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Brand Color</label>
+                      <div className="flex items-center gap-2">
+                        <input type="color" value={deptConfig.themeColor || unit.themeColor} onChange={(e) => setDeptConfig({ ...deptConfig, themeColor: e.target.value })} className="h-10 w-12 rounded-lg border border-slate-200 cursor-pointer" />
+                        <input type="text" value={deptConfig.themeColor || ''} onChange={(e) => setDeptConfig({ ...deptConfig, themeColor: e.target.value })} className="input-field text-xs flex-1" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Hero Content & Banner */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-2">2. Hero Section &amp; Banner</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Hero Badge</label>
+                    <input type="text" value={deptConfig.hero?.badge || ''} onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), badge: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Main Heading</label>
+                    <input type="text" value={deptConfig.hero?.heading || ''} onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), heading: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Subheading / Tagline</label>
+                    <input type="text" value={deptConfig.hero?.subheading || ''} onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), subheading: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Hero Description</label>
+                    <textarea rows="2" value={deptConfig.hero?.description || ''} onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), description: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Primary Button Text</label>
+                    <input type="text" value={deptConfig.hero?.ctaPrimaryText || ''} onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), ctaPrimaryText: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Secondary Button Text</label>
+                    <input type="text" value={deptConfig.hero?.ctaSecondaryText || ''} onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), ctaSecondaryText: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <label className="btn-secondary text-xs px-3 py-2 inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" /> {deptConfig.hero?.bannerImage ? 'Change Hero Banner' : 'Upload Hero Banner'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleUploadUnitAsset(e.target.files?.[0], (url) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), bannerImage: url } }))}
+                    />
+                  </label>
+                  {deptConfig.hero?.bannerImage && (
+                    <>
+                      <img
+                        src={deptConfig.hero.bannerImage.startsWith('/uploads/') ? `/api${deptConfig.hero.bannerImage}` : deptConfig.hero.bannerImage}
+                        alt="Hero Banner"
+                        className="h-12 w-24 rounded-lg object-cover border border-slate-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), bannerImage: '' } })}
+                        className="text-xs font-bold text-red-600 hover:underline"
+                      >
+                        Remove Banner
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* 3. About, Mission & Vision */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-2">3. About, Mission &amp; Vision</h3>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">About Title</label>
+                  <input type="text" value={deptConfig.about?.title || ''} onChange={(e) => setDeptConfig({ ...deptConfig, about: { ...(deptConfig.about || {}), title: e.target.value } })} className="input-field text-sm" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">About Description</label>
+                  <textarea rows="3" value={deptConfig.about?.description || ''} onChange={(e) => setDeptConfig({ ...deptConfig, about: { ...(deptConfig.about || {}), description: e.target.value } })} className="input-field text-sm" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Mission</label>
+                    <textarea rows="2" value={deptConfig.about?.mission || ''} onChange={(e) => setDeptConfig({ ...deptConfig, about: { ...(deptConfig.about || {}), mission: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vision</label>
+                    <textarea rows="2" value={deptConfig.about?.vision || ''} onChange={(e) => setDeptConfig({ ...deptConfig, about: { ...(deptConfig.about || {}), vision: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Stats & KPIs */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 className="font-extrabold text-sm text-slate-900">4. Highlight Stats ({(deptConfig.stats || []).length})</h3>
+                  <button
+                    type="button"
+                    onClick={() => setDeptConfig({ ...deptConfig, stats: [...(deptConfig.stats || []), { value: '', label: '', icon: 'award' }] })}
+                    className="btn-secondary text-xs px-3 py-1 inline-flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Stat
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(deptConfig.stats || []).map((st, idx) => (
+                    <div key={idx} className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <input
+                        type="text"
+                        placeholder="Value (e.g. 2,500+)"
+                        value={st.value || ''}
+                        onChange={(e) => {
+                          const next = [...(deptConfig.stats || [])];
+                          next[idx] = { ...next[idx], value: e.target.value };
+                          setDeptConfig({ ...deptConfig, stats: next });
+                        }}
+                        className="input-field text-xs w-28"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Label (e.g. Alumni)"
+                        value={st.label || ''}
+                        onChange={(e) => {
+                          const next = [...(deptConfig.stats || [])];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          setDeptConfig({ ...deptConfig, stats: next });
+                        }}
+                        className="input-field text-xs flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setDeptConfig({ ...deptConfig, stats: (deptConfig.stats || []).filter((_, i) => i !== idx) })}
+                        className="text-red-500 p-1"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5. Circulars / Notices & Gallery */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h3 className="font-extrabold text-sm text-slate-900">5. Notices &amp; Circulars ({(deptConfig.notices || []).length})</h3>
+                    <button
+                      type="button"
+                      onClick={() => setDeptConfig({ ...deptConfig, notices: [{ title: '', description: '', category: 'General', badge: 'New' }, ...(deptConfig.notices || [])] })}
+                      className="btn-secondary text-xs px-3 py-1 inline-flex items-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Notice
+                    </button>
+                  </div>
+                  <div className="space-y-2.5 max-h-72 overflow-y-auto">
+                    {(deptConfig.notices || []).map((n, idx) => (
+                      <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Notice Title"
+                            value={n.title || ''}
+                            onChange={(e) => {
+                              const next = [...(deptConfig.notices || [])];
+                              next[idx] = { ...next[idx], title: e.target.value };
+                              setDeptConfig({ ...deptConfig, notices: next });
+                            }}
+                            className="input-field text-xs flex-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setDeptConfig({ ...deptConfig, notices: (deptConfig.notices || []).filter((_, i) => i !== idx) })}
+                            className="text-red-500 p-1"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Short description..."
+                          value={n.description || ''}
+                          onChange={(e) => {
+                            const next = [...(deptConfig.notices || [])];
+                            next[idx] = { ...next[idx], description: e.target.value };
+                            setDeptConfig({ ...deptConfig, notices: next });
+                          }}
+                          className="input-field text-xs"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h3 className="font-extrabold text-sm text-slate-900">6. Photo Gallery ({(deptConfig.gallery || []).length})</h3>
+                    <label className="btn-secondary text-xs px-3 py-1 inline-flex items-center gap-1 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" /> Add Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleUploadUnitAsset(e.target.files?.[0], (url) => setDeptConfig({ ...deptConfig, gallery: [...(deptConfig.gallery || []), { url, caption: '' }] }))}
+                      />
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 max-h-72 overflow-y-auto">
+                    {(deptConfig.gallery || []).map((g, idx) => (
+                      <div key={idx} className="p-2 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 relative">
+                        <img
+                          src={g.url?.startsWith('/uploads/') ? `/api${g.url}` : g.url}
+                          alt="Gallery"
+                          className="w-full h-20 object-cover rounded-lg"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Caption"
+                          value={g.caption || ''}
+                          onChange={(e) => {
+                            const next = [...(deptConfig.gallery || [])];
+                            next[idx] = { ...next[idx], caption: e.target.value };
+                            setDeptConfig({ ...deptConfig, gallery: next });
+                          }}
+                          className="input-field text-[11px] py-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDeptConfig({ ...deptConfig, gallery: (deptConfig.gallery || []).filter((_, i) => i !== idx) })}
+                          className="absolute top-3 right-3 bg-white/90 text-red-600 rounded-full p-1 shadow"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* 7. Contact & Coordinator */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <h3 className="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-2">7. Contact &amp; Coordinator Details</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Coordinator Name</label>
+                    <input type="text" value={deptConfig.contact?.headName || ''} onChange={(e) => setDeptConfig({ ...deptConfig, contact: { ...(deptConfig.contact || {}), headName: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Role / Designation</label>
+                    <input type="text" value={deptConfig.contact?.headRole || ''} onChange={(e) => setDeptConfig({ ...deptConfig, contact: { ...(deptConfig.contact || {}), headRole: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Phone Number</label>
+                    <input type="text" value={deptConfig.contact?.phone || ''} onChange={(e) => setDeptConfig({ ...deptConfig, contact: { ...(deptConfig.contact || {}), phone: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Email Address</label>
+                    <input type="email" value={deptConfig.contact?.email || ''} onChange={(e) => setDeptConfig({ ...deptConfig, contact: { ...(deptConfig.contact || {}), email: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Office Hours</label>
+                    <input type="text" value={deptConfig.contact?.officeHours || ''} onChange={(e) => setDeptConfig({ ...deptConfig, contact: { ...(deptConfig.contact || {}), officeHours: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Address</label>
+                    <input type="text" value={deptConfig.contact?.address || ''} onChange={(e) => setDeptConfig({ ...deptConfig, contact: { ...(deptConfig.contact || {}), address: e.target.value } })} className="input-field text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={savingHomepage || uploadingAsset}
+                  className="btn-primary px-6 py-3 text-sm inline-flex items-center gap-2 disabled:opacity-60"
+                >
+                  <Save className="w-4 h-4" />
+                  {savingHomepage ? 'Saving...' : 'Save Logo & Homepage'}
+                </button>
+              </div>
+            </form>
           )}
         </main>
       </div>
