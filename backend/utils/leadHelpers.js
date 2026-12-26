@@ -2,6 +2,7 @@ const Inquiry = require('../models/Inquiry');
 const LeadSettings = require('../models/LeadSettings');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
+const { inferDepartmentSlugFromLead } = require('./departmentMatcher');
 
 const STAGE_TO_STATUS = {
   new: 'new',
@@ -155,6 +156,11 @@ async function createOrMergePublicLead(payload = {}) {
     throw new Error('Name and phone are required');
   }
 
+  const resolvedDepartmentSlug =
+    departmentSlug ||
+    unitScope ||
+    (await inferDepartmentSlugFromLead({ courseInterest, courseId }));
+
   const normalizedPhone = normalizePhone(phone);
   const settings = await getLeadSettings();
 
@@ -178,7 +184,7 @@ async function createOrMergePublicLead(payload = {}) {
       if (state && !existing.state) existing.state = state;
       if (courseId && !existing.courseId) existing.courseId = courseId;
       if (courseInterest) existing.courseInterest = courseInterest;
-      if (departmentSlug && !existing.departmentSlug) existing.departmentSlug = departmentSlug;
+      if (resolvedDepartmentSlug && !existing.departmentSlug) existing.departmentSlug = resolvedDepartmentSlug;
 
       // Escalate priority on repeat enquiry
       if (existing.priority === 'cold') existing.priority = 'warm';
@@ -243,7 +249,7 @@ async function createOrMergePublicLead(payload = {}) {
     stage: 'new',
     priority: priority || (type === 'partner' ? 'hot' : 'warm'),
     source,
-    departmentSlug,
+    departmentSlug: resolvedDepartmentSlug,
     utmSource,
     utmMedium,
     utmCampaign,

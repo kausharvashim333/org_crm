@@ -805,14 +805,12 @@ router.post('/admin/certificates', protect, unitAdminOnly, async (req, res) => {
 
 // ---- Inquiries / Leads (Unit Isolated with Counsellor Assignment & Reports) ----
 const { createOrMergePublicLead, stageToStatus, statusToStage } = require('../utils/leadHelpers');
-
-const unitLeadScope = () => ({
-  $or: [{ unitScope: UNIT_SCOPE }, { departmentSlug: UNIT_SCOPE }],
-});
+const { buildUnitLeadScopeFilter } = require('../utils/departmentMatcher');
 
 router.get('/admin/inquiries', protect, unitAdminOnly, async (req, res) => {
   try {
-    const inquiries = await Inquiry.find(unitLeadScope())
+    const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
+    const inquiries = await Inquiry.find(scopeFilter)
       .populate('assignedTo', 'name email phone role staffType')
       .populate('assignedBy', 'name role')
       .populate('telecallerId', 'name role')
@@ -858,7 +856,7 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
     else if (range === '30d') rangeStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     else if (range === '90d') rangeStart = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
 
-    const baseScope = unitLeadScope();
+    const baseScope = await buildUnitLeadScopeFilter(UNIT_SCOPE);
     const matchFilter = rangeStart
       ? { $and: [baseScope, { createdAt: { $gte: rangeStart } }] }
       : baseScope;
@@ -978,7 +976,8 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
 router.put('/admin/inquiries/:id/assign', protect, unitAdminOnly, async (req, res) => {
   try {
     const { assignedTo } = req.body;
-    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...unitLeadScope() });
+    const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
+    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...scopeFilter });
     if (!inquiry) return res.status(404).json({ success: false, message: 'Lead not found in this unit' });
 
     let targetUser = null;
@@ -1044,7 +1043,8 @@ router.post('/admin/inquiries', protect, unitAdminOnly, async (req, res) => {
 
 router.put('/admin/inquiries/:id', protect, unitAdminOnly, async (req, res) => {
   try {
-    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...unitLeadScope() });
+    const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
+    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...scopeFilter });
     if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' });
 
     const { status, stage, priority } = req.body;
@@ -1078,7 +1078,8 @@ router.put('/admin/inquiries/:id', protect, unitAdminOnly, async (req, res) => {
 router.post('/admin/inquiries/:id/followup', protect, unitAdminOnly, async (req, res) => {
   try {
     const { note, outcome, followUpType, nextFollowUpAt, priority } = req.body;
-    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...unitLeadScope() });
+    const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
+    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...scopeFilter });
     if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' });
 
     const noteText = note || outcome || 'Follow-up logged';
