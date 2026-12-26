@@ -410,6 +410,7 @@ export default function UnitModernHomepageView({
   const [courseSearch, setCourseSearch] = useState('');
   const [courseTrack, setCourseTrack] = useState('all');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
@@ -534,6 +535,13 @@ export default function UnitModernHomepageView({
 
           {/* Desktop Portal & Apply CTAs */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setEnquiryModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5" /> Enquiry
+            </button>
             <Link
               to={`${portalPrefix}/student-login`}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-bold transition-opacity hover:opacity-95 shadow-sm"
@@ -760,9 +768,10 @@ export default function UnitModernHomepageView({
                   <span>{hero.ctaSecondaryText || preset.ctaSecondaryFallback}</span>
                 </a>
 
-                <a
-                  href="#unit-contact"
-                  className={`inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm shadow-xs transition-all ${
+                <button
+                  type="button"
+                  onClick={() => setEnquiryModalOpen(true)}
+                  className={`inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm shadow-xs transition-all cursor-pointer ${
                     isDarkHero
                       ? 'bg-white/10 hover:bg-white/15 border-white/20 text-white'
                       : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'
@@ -770,7 +779,7 @@ export default function UnitModernHomepageView({
                 >
                   <Phone className="w-4 h-4" style={{ color: isDarkHero ? preset.snapAccent : themeColor }} />
                   <span>Enquire Now</span>
-                </a>
+                </button>
               </div>
 
               {/* Trust Badges Row */}
@@ -1689,6 +1698,101 @@ export default function UnitModernHomepageView({
           <p>{department.name} · Lili Organization</p>
         </div>
       </footer>
+
+      {/* Floating Enquiry Button (Available across every Department Homepage) */}
+      <button
+        type="button"
+        onClick={() => setEnquiryModalOpen(true)}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-5 py-3 rounded-full text-white text-xs sm:text-sm font-extrabold shadow-2xl hover:scale-105 transition-transform cursor-pointer"
+        style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+      >
+        <Phone className="w-4 h-4" />
+        <span>Enquire Now</span>
+      </button>
+
+      {/* Department Quick Enquiry Modal */}
+      {enquiryModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+            <button
+              type="button"
+              onClick={() => setEnquiryModalOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              aria-label="Close Enquiry Modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: themeColor }}>
+              {department.name}
+            </span>
+            <h3 className="text-xl font-black text-slate-900 mt-0.5">{preset.formTitle}</h3>
+            <p className="text-xs text-slate-500 mb-4">
+              Enquiry seedhe <strong>{department.name}</strong> ke counsellors ko assign hogi.
+            </p>
+            <form
+              onSubmit={async (e) => {
+                await onInquirySubmit(e);
+                setEnquiryModalOpen(false);
+              }}
+              className="space-y-3.5"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={inquiryForm.name}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
+                    placeholder="Your name"
+                    className="input-field text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                  <input
+                    type="tel"
+                    required
+                    value={inquiryForm.phone}
+                    onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
+                    placeholder="10-digit mobile number"
+                    className="input-field text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
+                <input
+                  type="email"
+                  value={inquiryForm.email}
+                  onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
+                  placeholder="you@example.com"
+                  className="input-field text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Program / Enquiry Details</label>
+                <textarea
+                  rows="3"
+                  value={inquiryForm.message}
+                  onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })}
+                  placeholder={preset.messagePlaceholder}
+                  className="input-field text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition-all disabled:opacity-60 cursor-pointer"
+                style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+              >
+                <Send className="w-4 h-4" />
+                {submitting ? 'Submitting...' : 'Submit Enquiry'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
