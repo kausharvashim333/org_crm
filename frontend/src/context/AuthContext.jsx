@@ -28,21 +28,11 @@ const getRoleKeysForPath = (path = window.location.pathname) => {
     return { tokenKey: 'counsellor_token', userKey: 'counsellor_user', role: 'counsellor' };
   }
   if (path.startsWith('/lead-admin')) {
-    // Super Admin navigating from /admin to /lead-admin only has admin_token in storage
-    if (!localStorage.getItem('lead_admin_token') && localStorage.getItem('admin_token')) {
-      return { tokenKey: 'admin_token', userKey: 'admin_user', role: 'super_admin' };
-    }
+    // Lead Desk always requires its own login session
     return { tokenKey: 'lead_admin_token', userKey: 'lead_admin_user', role: 'lead_admin' };
   }
   if (path.startsWith('/staff')) {
-    if (!localStorage.getItem('staff_token')) {
-      if (localStorage.getItem('lead_admin_token')) {
-        return { tokenKey: 'lead_admin_token', userKey: 'lead_admin_user', role: 'lead_admin' };
-      }
-      if (localStorage.getItem('admin_token')) {
-        return { tokenKey: 'admin_token', userKey: 'admin_user', role: 'super_admin' };
-      }
-    }
+    // Staff Desk always requires its own login session
     return { tokenKey: 'staff_token', userKey: 'staff_user', role: 'staff' };
   }
   if (path.startsWith('/trainer')) {
@@ -79,14 +69,8 @@ export const AuthProvider = ({ children }) => {
 
     const { tokenKey, userKey } = getRoleKeysForPath();
     const token = localStorage.getItem(tokenKey);
-    const cachedUserStr = localStorage.getItem(userKey);
 
-    if (cachedUserStr) {
-      try {
-        setUser(JSON.parse(cachedUserStr));
-      } catch (e) {}
-    }
-
+    // Never trust a cached user object alone: the session must be confirmed by the server.
     if (token) {
       getMe()
         .then((res) => {
@@ -98,20 +82,16 @@ export const AuthProvider = ({ children }) => {
           }
         })
         .catch((err) => {
-          // Only clear token on 401 with actual token-invalid message.
-          // Don't clear on "no token" 401s (token wasn't sent, not invalid)
-          // or on network errors / 500s.
+          // Invalid/expired token -> clear it. Network/server errors -> keep token but don't grant access.
           if (err.response?.status === 401) {
-            const msg = err.response?.data?.message || '';
-            if (!msg.includes('no token')) {
-              localStorage.removeItem(tokenKey);
-              localStorage.removeItem(userKey);
-              setUser(null);
-            }
+            localStorage.removeItem(tokenKey);
+            localStorage.removeItem(userKey);
           }
+          setUser(null);
         })
         .finally(() => setLoading(false));
     } else {
+      localStorage.removeItem(userKey);
       setUser(null);
       setLoading(false);
     }

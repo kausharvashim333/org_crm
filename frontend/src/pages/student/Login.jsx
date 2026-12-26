@@ -55,7 +55,7 @@ export default function StudentLogin() {
               });
               const userInfo = await userInfoRes.json();
               if (userInfo.email) {
-                const res = await googleLogin({ email: userInfo.email, name: userInfo.name, role: 'student' });
+                const res = await googleLogin({ accessToken: tokenResponse.access_token, name: userInfo.name, role: 'student' });
                 authLogin(res.data);
                 showSuccess(`Welcome back, ${res.data.user.name || userInfo.name || 'User'}!`);
                 if (res.data.user.role === 'super_admin') navigate('/admin/dashboard');

@@ -28,47 +28,33 @@ router.post('/login', async (req, res) => {
     const cleanPassword = typeof password === 'string' ? password.trim() : password;
 
     let user = await User.findOne({ email: cleanEmail }).select('+password');
-    
-    // If not found by email and trying to login as admin, find any super_admin
-    if (!user && (role === 'super_admin' || role === 'admin' || cleanEmail === 'admin@liliorg.in')) {
-      user = await User.findOne({ role: 'super_admin' }).select('+password');
-    }
 
-    // Auto-create super admin if none exists and using valid master credentials
-    if (!user && (cleanEmail === 'admin@liliorg.in' || cleanEmail === 'admin@skillindia.com') && cleanPassword === 'Abc@12345') {
-      user = await User.create({
-        name: 'Super Admin',
-        email: 'admin@liliorg.in',
-        password: 'Abc@12345',
-        phone: '9999999999',
-        role: 'super_admin',
-        isActive: true,
-      });
+    // First-run bootstrap only: create the initial Super Admin when the system has NO super admin at all.
+    if (!user && cleanEmail === 'admin@liliorg.in' && cleanPassword === 'Abc@12345') {
+      const anySuperAdmin = await User.exists({ role: 'super_admin' });
+      if (!anySuperAdmin) {
+        user = await User.create({
+          name: 'Super Admin',
+          email: 'admin@liliorg.in',
+          password: 'Abc@12345',
+          phone: '9999999999',
+          role: 'super_admin',
+          isActive: true,
+        });
+      }
     }
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    let isMatch = await user.matchPassword(cleanPassword);
-    
-    // Auto-recovery for Super Admin with requested credentials
-    if (!isMatch && (cleanEmail === 'admin@liliorg.in' || user.role === 'super_admin') && cleanPassword === 'Abc@12345') {
-      user.password = 'Abc@12345';
-      user.email = 'admin@liliorg.in';
-      user.role = 'super_admin';
-      user.isActive = true;
-      await user.save();
-      isMatch = true;
-    }
-
+    const isMatch = await user.matchPassword(cleanPassword);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
     if (!user.isActive) {
-      user.isActive = true;
-      await user.save();
+      return res.status(401).json({ success: false, message: 'Your account is deactivated. Contact administrator.' });
     }
 
     if (role && user.role !== role) {
@@ -397,32 +383,54 @@ router.post('/reset-password', async (req, res) => {
 });
 
 // Google OAuth Login Route
+// The Google token is verified server-side; an email sent in the request body is NEVER trusted.
+const PRIVILEGED_ROLES = ['super_admin', 'admin', 'lead_admin', 'unit_admin', 'staff'];
+
+const verifyGoogleIdentity = async ({ credential, accessToken }) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  let url = '';
+  if (credential) url = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`;
+  else if (accessToken) url = `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`;
+  else return null;
+
+  const googleRes = await fetch(url);
+  if (!googleRes.ok) return null;
+  const data = await googleRes.json();
+  const audience = data.aud || data.azp || data.issued_to;
+  if (clientId && audience !== clientId && data.azp !== clientId) return null;
+  const verified = data.email_verified === true || data.email_verified === 'true';
+  if (!data.email || !verified) return null;
+  return { email: data.email, name: data.name || '' };
+};
+
 router.post('/google-login', async (req, res) => {
   try {
-    const { credential, email: directEmail, name: directName, role } = req.body;
-    let email = directEmail;
-    let name = directName;
+    const { credential, accessToken, name: directName, role } = req.body;
 
-    if (credential) {
-      try {
-        const googleRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`);
-        if (googleRes.ok) {
-          const googleData = await googleRes.json();
-          if (googleData.email) {
-            email = googleData.email;
-            name = googleData.name || name;
-          }
-        }
-      } catch (gErr) {
-        console.error('Google token verification error:', gErr);
-      }
+    let identity = null;
+    try {
+      identity = await verifyGoogleIdentity({ credential, accessToken });
+    } catch (gErr) {
+      console.error('Google token verification error:', gErr);
     }
+
+    if (!identity) {
+      return res.status(401).json({ success: false, message: 'Google authentication failed. Please sign in with Google again.' });
+    }
+
+    const email = identity.email;
+    const name = identity.name || directName;
 
     if (!email) {
       return res.status(400).json({ success: false, message: 'Google authentication failed. No valid email received.' });
     }
 
     let user = await User.findOne({ email: email.toLowerCase().trim() });
+
+    // Admin-level accounts must use their password login, never Google sign-in
+    if (user && PRIVILEGED_ROLES.includes(user.role)) {
+      return res.status(403).json({ success: false, message: 'Google sign-in is not available for admin accounts. Please use email and password.' });
+    }
     
     // If User account is missing, check if a Partner or Student record exists with this email and auto-provision User login
     if (!user) {

@@ -10,6 +10,10 @@ const connectDB = require('./config/db');
 const fs = require('fs');
 dotenv.config();
 
+if (!process.env.JWT_SECRET) {
+  console.warn('⚠️  SECURITY WARNING: JWT_SECRET is not set. A built-in fallback secret is being used, which allows anyone with the source code to forge login tokens. Set a long random JWT_SECRET in your .env.');
+}
+
 // Ensure critical environment variables always have solid fallbacks
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'liliorg_production_jwt_secret_key_9876543210';
 process.env.JWT_EXPIRE = process.env.JWT_EXPIRE || '7d';
