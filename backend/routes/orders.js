@@ -15,6 +15,7 @@ const OrgHomepage = require('../models/OrgHomepage');
 const sendEmail = require('../utils/sendEmail');
 const { protect, authorize } = require('../middleware/auth');
 const { escapeRegex } = require('../utils/sanitize');
+const { markLeadConverted } = require('../utils/leadHelpers');
 
 const router = express.Router();
 
@@ -314,6 +315,13 @@ router.post('/verify', async (req, res) => {
       }
       await student.save();
     }
+
+    await markLeadConverted({
+      phone: student.phone,
+      email: student.email,
+      studentId: student._id,
+      user: null,
+    });
 
     // 4. Initialize StudentProgress for LMS
     let progress = await StudentProgress.findOne({
@@ -774,6 +782,13 @@ router.put('/admin/:id/status', protect, authorize('super_admin', 'admin', 'staf
         }
         await student.save();
       }
+
+      await markLeadConverted({
+        phone: student.phone,
+        email: student.email,
+        studentId: student._id,
+        user: null,
+      });
 
       // 3. Create StudentProgress if not exists
       if (course) {

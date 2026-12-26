@@ -208,6 +208,7 @@ router.post('/', protect, partnerOrAdmin, async (req, res) => {
     await markLeadConverted({
       leadId: req.body.leadId,
       phone: student.phone,
+      email: student.email,
       unitScope: student.unitScope,
       studentId: student._id,
       user: req.user,
@@ -558,6 +559,7 @@ router.post('/public/apply', upload.fields([
     await markLeadConverted({
       leadId: req.body.leadId,
       phone: student.phone,
+      email: student.email,
       unitScope: student.unitScope,
       studentId: student._id,
       user: null,
@@ -1154,6 +1156,7 @@ router.post('/partner-center/submit', protect, upload.fields([
     await markLeadConverted({
       leadId: req.body.leadId,
       phone: student.phone,
+      email: student.email,
       unitScope: student.unitScope,
       studentId: student._id,
       user: null,

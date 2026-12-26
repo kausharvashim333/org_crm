@@ -307,38 +307,60 @@ async function createOrMergePublicLead(payload = {}) {
   return { inquiry, isDuplicate: false };
 }
 
-async function markLeadConverted({ leadId, phone, unitScope, studentId, user }) {
+async function markLeadConverted({ leadId, phone, email, unitScope, studentId, user }) {
   try {
-    let lead = null;
-    if (leadId) {
-      lead = await Inquiry.findById(leadId);
-    } else if (phone) {
+    const orConditions = [];
+    if (leadId) orConditions.push({ _id: leadId });
+    if (phone) {
       const normalized = normalizePhone(phone);
-      if (normalized) {
-        const filter = { normalizedPhone: normalized, stage: { $ne: 'converted' } };
-        if (unitScope) filter.unitScope = unitScope;
-        lead = await Inquiry.findOne(filter).sort({ createdAt: -1 });
-      }
+      if (normalized) orConditions.push({ normalizedPhone: normalized });
     }
-    if (!lead) return null;
+    if (email) {
+      const cleanEmail = String(email).trim().toLowerCase();
+      if (cleanEmail) orConditions.push({ email: cleanEmail });
+    }
+    if (orConditions.length === 0) return null;
 
-    const stageFrom = lead.stage || 'new';
-    lead.stage = 'converted';
-    lead.status = 'admitted';
-    lead.convertedStudentId = studentId || lead.convertedStudentId;
-    lead.convertedAt = new Date();
-    lead.activities.push({
-      action: 'converted',
-      summary: 'Lead converted to Student Admission',
-      stageFrom,
-      stageTo: 'converted',
-      addedBy: user?._id,
-      addedByName: user?.name || 'Admission System',
-      addedByRole: user?.role || 'system',
-      createdAt: new Date(),
-    });
-    await lead.save();
-    return lead;
+    const filter = {
+      stage: { $ne: 'converted' },
+      $or: orConditions,
+    };
+    if (unitScope) {
+      filter.$and = [
+        {
+          $or: [
+            { unitScope },
+            { departmentSlug: unitScope },
+            { unitScope: { $in: [null, ''] } },
+            { unitScope: { $exists: false } },
+          ],
+        },
+      ];
+    }
+
+    const leads = await Inquiry.find(filter).sort({ createdAt: -1 });
+    if (!leads || leads.length === 0) return null;
+
+    const now = new Date();
+    for (const lead of leads) {
+      const stageFrom = lead.stage || 'new';
+      lead.stage = 'converted';
+      lead.status = 'admitted';
+      lead.convertedStudentId = studentId || lead.convertedStudentId;
+      lead.convertedAt = now;
+      lead.activities.push({
+        action: 'converted',
+        summary: 'Lead converted to Student Admission',
+        stageFrom,
+        stageTo: 'converted',
+        addedBy: user?._id,
+        addedByName: user?.name || 'Admission System',
+        addedByRole: user?.role || 'system',
+        createdAt: now,
+      });
+      await lead.save();
+    }
+    return leads[0];
   } catch (err) {
     console.error('[Mark Lead Converted Error]', err.message);
     return null;

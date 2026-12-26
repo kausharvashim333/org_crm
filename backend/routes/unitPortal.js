@@ -337,6 +337,15 @@ router.post('/admin/students', protect, unitAdminOnly, async (req, res) => {
       sharedAt: sharedWithSuperAdmin ? new Date() : undefined,
     });
 
+    await markLeadConverted({
+      leadId: req.body.leadId,
+      phone: student.phone,
+      email: student.email,
+      unitScope: UNIT_SCOPE,
+      studentId: student._id,
+      user: req.user,
+    });
+
     const populated = await Student.findById(student._id).populate('courseId', 'name code');
     res.status(201).json({ success: true, student: populated });
   } catch (error) {
@@ -367,6 +376,15 @@ router.put('/admin/students/:id', protect, unitAdminOnly, async (req, res) => {
         await u.save();
       }
     }
+
+    await markLeadConverted({
+      leadId: req.body.leadId,
+      phone: student.phone,
+      email: student.email,
+      unitScope: UNIT_SCOPE,
+      studentId: student._id,
+      user: req.user,
+    });
 
     const populated = await Student.findById(student._id).populate('courseId', 'name code');
     res.json({ success: true, student: populated });
@@ -823,7 +841,7 @@ router.post('/admin/certificates', protect, unitAdminOnly, async (req, res) => {
 });
 
 // ---- Inquiries / Leads (Unit Isolated with Counsellor Assignment & Reports) ----
-const { createOrMergePublicLead, stageToStatus, statusToStage, appendCounsellorRemark } = require('../utils/leadHelpers');
+const { createOrMergePublicLead, stageToStatus, statusToStage, appendCounsellorRemark, markLeadConverted } = require('../utils/leadHelpers');
 const { buildUnitLeadScopeFilter } = require('../utils/departmentMatcher');
 
 router.get('/admin/inquiries', protect, unitAdminOnly, async (req, res) => {
