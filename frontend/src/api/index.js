@@ -402,6 +402,9 @@ export const getExcelAdminInquiries = () => API.get(`${unitApi()}/admin/inquirie
 export const createExcelAdminInquiry = (data) => API.post(`${unitApi()}/admin/inquiries`, data);
 export const updateExcelAdminInquiry = (id, data) => API.put(`${unitApi()}/admin/inquiries/${id}`, data);
 export const addExcelAdminInquiryFollowUp = (id, data) => API.post(`${unitApi()}/admin/inquiries/${id}/followup`, data);
+export const getUnitAdminLeadTeam = () => API.get(`${unitApi()}/admin/inquiries/team`);
+export const assignUnitAdminLead = (id, assignedTo) => API.put(`${unitApi()}/admin/inquiries/${id}/assign`, { assignedTo });
+export const getUnitAdminLeadReports = (range = '30d') => API.get(`${unitApi()}/admin/inquiries/reports`, { params: { range } });
 export const toggleExcelShareWithSuperAdmin = (model, id, shared) => API.patch(`${unitApi()}/admin/share/${model}/${id}`, { shared });
 export const bulkExcelShareWithSuperAdmin = (model, ids, shared) => API.post(`${unitApi()}/admin/share/bulk`, { model, ids, shared });
 export const getUnitAdminHomepage = () => API.get(`${unitApi()}/admin/homepage`);
