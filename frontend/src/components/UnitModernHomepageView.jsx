@@ -468,20 +468,23 @@ export default function UnitModernHomepageView({
   const isSubdomainHost = Boolean(getUnitByHost());
 
   const deptProgramOptions = useMemo(() => {
-    const fallbackBySlug = {
-      'excel-skill-development-center': ['Computer & IT Training', 'Tally Prime with GST', 'ADCA Pro'],
-      'stock-masters-academy': ['Stock Market Courses', 'Technical Analysis & Price Action', 'Options & Risk Management'],
-      'lili-allied-health-center': ['Allied Health Courses', 'DMLT (Medical Lab Technology)', 'Nursing & Patient Care'],
-      'career-placement': ['Career & Placement Readiness', 'Campus Placement Registration', 'Interview & Resume Clinic'],
-      'skill-development-programs': ['Skill Development Courses', 'NSQF Vocational Training', 'RPL Certification'],
+    const primaryBySlug = {
+      'excel-skill-development-center': 'Computer & IT',
+      'stock-masters-academy': 'Stock Market Courses',
+      'lili-allied-health-center': 'Allied Health Courses',
+      'career-placement': 'Career & Placement',
+      'skill-development-programs': 'Skill Development Courses',
     };
-    const raw = [
-      ...courses.map((c) => c.name).filter(Boolean),
-      ...services.map((s) => s.title).filter(Boolean),
-      ...(fallbackBySlug[department.slug] || [department.name]),
+    const primary = primaryBySlug[department.slug] || department.name;
+    const allClean = [
+      'Computer & IT',
+      'Stock Market Courses',
+      'Allied Health Courses',
+      'Career & Placement',
+      'Skill Development Courses',
     ];
-    return Array.from(new Set(raw));
-  }, [courses, services, department.slug, department.name]);
+    return [primary, ...allClean.filter((o) => o !== primary)];
+  }, [department.slug, department.name]);
 
   useEffect(() => {
     if (deptProgramOptions.length > 0 && !inquiryForm.service) {
