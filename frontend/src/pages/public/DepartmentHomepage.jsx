@@ -98,14 +98,14 @@ export default function DepartmentHomepage({ slug: slugProp }) {
         name: inquiryForm.name,
         phone: inquiryForm.phone,
         email: inquiryForm.email,
-        courseInterest: `[${department.name}] Department Enquiry`,
+        courseInterest: inquiryForm.service || `[${department.name}] Department Enquiry`,
         message: inquiryForm.message,
         departmentSlug: department.slug || slug,
         unitScope: getUnitBySlug(department.slug || slug) ? (department.slug || slug) : '',
         ...getLeadAttribution(getUnitBySlug(department.slug || slug) ? `${getUnitBySlug(department.slug || slug).key}_unit_homepage` : 'department_page'),
       });
       showSuccess(`Your enquiry for ${department.name} has been submitted! Our unit coordinator will contact you shortly.`);
-      setInquiryForm({ name: '', phone: '', email: '', message: '' });
+      setInquiryForm({ name: '', phone: '', email: '', service: '', message: '' });
     } catch (err) {
       showError(err.response?.data?.message || 'Failed to submit enquiry');
     } finally {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from './SEO';
 import Lightbox from './ui/Lightbox';
@@ -9,7 +9,7 @@ import {
   Sparkles, Zap, Shield, Rocket, FileText, Bell, CheckCircle2,
   Compass, Layers, ArrowUpRight, Send, UserCheck, Image as ImageIcon,
   Search, ShieldCheck, Laptop, Code2, Cpu, BadgeCheck, PlayCircle, LogIn, Lock,
-  BarChart3, Microscope, Stethoscope, HeartPulse, Menu, X, ExternalLink
+  BarChart3, Microscope, Stethoscope, HeartPulse, Menu, X, ExternalLink, MessageSquare
 } from 'lucide-react';
 
 const iconMap = {
@@ -414,6 +414,44 @@ export default function UnitModernHomepageView({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
+  const tickerMessages = [
+    'Namaste! May I help you?',
+    'Need Admission Help?',
+    'Ask About Courses & Fees',
+  ];
+  const [tickerText, setTickerText] = useState(tickerMessages[0]);
+
+  useEffect(() => {
+    let msgIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let pauseTicks = 0;
+    const timer = setInterval(() => {
+      const current = tickerMessages[msgIdx];
+      if (pauseTicks > 0) {
+        pauseTicks -= 1;
+        return;
+      }
+      if (!deleting) {
+        charIdx += 1;
+        setTickerText(current.slice(0, charIdx));
+        if (charIdx >= current.length) {
+          deleting = true;
+          pauseTicks = 28;
+        }
+      } else {
+        charIdx -= 1;
+        setTickerText(current.slice(0, Math.max(0, charIdx)));
+        if (charIdx <= 0) {
+          deleting = false;
+          msgIdx = (msgIdx + 1) % tickerMessages.length;
+          pauseTicks = 4;
+        }
+      }
+    }, 68);
+    return () => clearInterval(timer);
+  }, []);
+
   const preset = UNIT_PRESETS[department.slug] || UNIT_PRESETS['excel-skill-development-center'];
   const themeColor = department.themeColor || preset.defaultTheme;
   const hero = department.hero || {};
@@ -428,6 +466,28 @@ export default function UnitModernHomepageView({
   const FallbackPanelIcon = preset.fallbackPanelIcon || PlayCircle;
   const portalPrefix = getUnitBySlug(department.slug)?.pathPrefix || '/excel-skill';
   const isSubdomainHost = Boolean(getUnitByHost());
+
+  const deptProgramOptions = useMemo(() => {
+    const fallbackBySlug = {
+      'excel-skill-development-center': ['Computer & IT Training', 'Tally Prime with GST', 'ADCA Pro'],
+      'stock-masters-academy': ['Stock Market Courses', 'Technical Analysis & Price Action', 'Options & Risk Management'],
+      'lili-allied-health-center': ['Allied Health Courses', 'DMLT (Medical Lab Technology)', 'Nursing & Patient Care'],
+      'career-placement': ['Career & Placement Readiness', 'Campus Placement Registration', 'Interview & Resume Clinic'],
+      'skill-development-programs': ['Skill Development Courses', 'NSQF Vocational Training', 'RPL Certification'],
+    };
+    const raw = [
+      ...courses.map((c) => c.name).filter(Boolean),
+      ...services.map((s) => s.title).filter(Boolean),
+      ...(fallbackBySlug[department.slug] || [department.name]),
+    ];
+    return Array.from(new Set(raw));
+  }, [courses, services, department.slug, department.name]);
+
+  useEffect(() => {
+    if (deptProgramOptions.length > 0 && !inquiryForm.service) {
+      setInquiryForm((prev) => ({ ...prev, service: deptProgramOptions[0] }));
+    }
+  }, [deptProgramOptions, inquiryForm.service, setInquiryForm]);
 
   const filteredCourses = courses.filter((c) => {
     const isFree =
@@ -1699,96 +1759,162 @@ export default function UnitModernHomepageView({
         </div>
       </footer>
 
-      {/* Floating Enquiry Button (Available across every Department Homepage) */}
-      <button
-        type="button"
-        onClick={() => setEnquiryModalOpen(true)}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-5 py-3 rounded-full text-white text-xs sm:text-sm font-extrabold shadow-2xl hover:scale-105 transition-transform cursor-pointer"
-        style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
-      >
-        <Phone className="w-4 h-4" />
-        <span>Enquire Now</span>
-      </button>
-
-      {/* Department Quick Enquiry Modal */}
-      {enquiryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
-            <button
-              type="button"
-              onClick={() => setEnquiryModalOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-              aria-label="Close Enquiry Modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: themeColor }}>
-              {department.name}
+      {/* Floating Namaskar Counselor + Enquiry Button (Same as Main Website) */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[999] flex flex-col items-end no-print">
+        <div className="relative z-0 flex flex-col items-end -mb-6 sm:-mb-8 mr-0.5 sm:mr-2">
+          <button
+            type="button"
+            onClick={() => setEnquiryModalOpen(true)}
+            className="mb-1 mr-1 px-3 py-1.5 rounded-2xl bg-white text-slate-900 border border-indigo-200 shadow-lg text-[11px] font-extrabold whitespace-nowrap relative flex items-center gap-1.5 animate-ticker-float cursor-pointer"
+          >
+            <span className="text-sm leading-none">🙏</span>
+            <span className="min-w-[132px] text-left">
+              {tickerText}
+              <span className="inline-block w-[1.5px] h-3 bg-indigo-600 align-middle ml-0.5 animate-typing-cursor" />
             </span>
-            <h3 className="text-xl font-black text-slate-900 mt-0.5">{preset.formTitle}</h3>
-            <p className="text-xs text-slate-500 mb-4">
-              Enquiry seedhe <strong>{department.name}</strong> ke counsellors ko assign hogi.
-            </p>
+            <div className="w-2.5 h-2.5 bg-white border-r border-b border-indigo-200 rotate-45 absolute -bottom-1.5 right-8 sm:right-10" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEnquiryModalOpen(true)}
+            className="cursor-pointer focus:outline-none relative"
+            title="Namaste! May I help you? Click to Enquire!"
+          >
+            <img
+              src="/mascot-female.png"
+              alt="Admission Counselor"
+              className="w-20 h-24 sm:w-28 sm:h-32 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(15,23,42,0.22)] select-none pointer-events-none"
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            />
+          </button>
+        </div>
+
+        <div className="relative z-10 flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setEnquiryModalOpen(true)}
+            className="hidden sm:flex relative bg-slate-900/95 hover:bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-800/80 backdrop-blur-md items-center gap-1.5 select-none cursor-pointer"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>Enquiry here</span>
+            <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-slate-900/95 border-r border-t border-slate-800/80 rotate-45" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEnquiryModalOpen(true)}
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-white shadow-2xl transition-colors duration-200 cursor-pointer border border-white/20"
+            style={{ backgroundColor: themeColor }}
+            title="Make an Enquiry"
+          >
+            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
+          </button>
+        </div>
+      </div>
+
+      {/* Department Enquiry Modal (Matches Main Website Style with Pre-Selected Department Courses) */}
+      {enquiryModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-5 text-white text-center relative" style={{ backgroundColor: themeColor }}>
+              <button
+                type="button"
+                onClick={() => setEnquiryModalOpen(false)}
+                className="absolute right-4 top-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-1.5 rounded-lg text-sm transition-all"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <h3 className="text-lg font-black">{department.name} — Admission Enquiry</h3>
+              <p className="text-xs opacity-90 mt-0.5">Fill out your details to get instant counseling</p>
+            </div>
+
             <form
               onSubmit={async (e) => {
                 await onInquirySubmit(e);
                 setEnquiryModalOpen(false);
               }}
-              className="space-y-3.5"
+              className="p-6 space-y-4"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Candidate Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={inquiryForm.name}
+                  onChange={(e) => setInquiryForm((prev) => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g. Amit Kumar"
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={inquiryForm.name}
-                    onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
-                    placeholder="Your name"
-                    className="input-field text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Phone Number *</label>
                   <input
                     type="tel"
                     required
                     value={inquiryForm.phone}
-                    onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
-                    placeholder="10-digit mobile number"
-                    className="input-field text-sm"
+                    onChange={(e) => setInquiryForm((prev) => ({ ...prev, phone: e.target.value }))}
+                    placeholder="e.g. 9876543210"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    value={inquiryForm.email}
+                    onChange={(e) => setInquiryForm((prev) => ({ ...prev, email: e.target.value }))}
+                    placeholder="e.g. amit@example.com"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
                   />
                 </div>
               </div>
+
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
-                <input
-                  type="email"
-                  value={inquiryForm.email}
-                  onChange={(e) => setInquiryForm({ ...inquiryForm, email: e.target.value })}
-                  placeholder="you@example.com"
-                  className="input-field text-sm"
-                />
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Program / Course *</label>
+                <select
+                  required
+                  value={inquiryForm.service || deptProgramOptions[0] || ''}
+                  onChange={(e) => setInquiryForm((prev) => ({ ...prev, service: e.target.value }))}
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                >
+                  {deptProgramOptions.map((prog, idx) => (
+                    <option key={`${prog}-${idx}`} value={prog}>{prog}</option>
+                  ))}
+                </select>
               </div>
+
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Program / Enquiry Details</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Message / Questions</label>
                 <textarea
-                  rows="3"
+                  rows="2"
                   value={inquiryForm.message}
-                  onChange={(e) => setInquiryForm({ ...inquiryForm, message: e.target.value })}
+                  onChange={(e) => setInquiryForm((prev) => ({ ...prev, message: e.target.value }))}
                   placeholder={preset.messagePlaceholder}
-                  className="input-field text-sm"
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition-all disabled:opacity-60 cursor-pointer"
-                style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
-              >
-                <Send className="w-4 h-4" />
-                {submitting ? 'Submitting...' : 'Submit Enquiry'}
-              </button>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEnquiryModalOpen(false)}
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="px-5 py-2.5 text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 shadow-lg hover:opacity-95 transition-all disabled:opacity-60 cursor-pointer"
+                  style={{ backgroundColor: themeColor }}
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {submitting ? 'Submitting...' : 'Submit Enquiry'}
+                </button>
+              </div>
             </form>
           </div>
         </div>
