@@ -386,10 +386,20 @@ router.delete('/admin/students/:id', protect, unitAdminOnly, async (req, res) =>
 });
 
 // ---- Courses (Unit Isolated) ----
+const unitCourseScope = () => ({
+  $or: [
+    { unitScope: UNIT_SCOPE },
+    {
+      centerType: { $in: [UNIT.name, UNIT.shortName] },
+      $or: [{ unitScope: { $in: [null, ''] } }, { unitScope: { $exists: false } }],
+    },
+  ],
+});
+
 router.get('/admin/courses', protect, unitAdminOnly, async (req, res) => {
   try {
     const [rawCourses, enrollAgg] = await Promise.all([
-      Course.find({ unitScope: UNIT_SCOPE }).sort({ createdAt: -1 }).lean(),
+      Course.find(unitCourseScope()).sort({ createdAt: -1 }).lean(),
       Student.aggregate([
         { $match: { unitScope: UNIT_SCOPE } },
         { $unwind: '$courseId' },
@@ -447,11 +457,11 @@ router.post('/admin/courses', protect, unitAdminOnly, async (req, res) => {
 
 router.put('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
   try {
-    const course = await Course.findOne({ _id: req.params.id, unitScope: UNIT_SCOPE });
+    const course = await Course.findOne({ _id: req.params.id, ...unitCourseScope() });
     if (!course) return res.status(404).json({ success: false, message: 'Course not found' });
     const allowed = [
       'name', 'code', 'duration', 'fee', 'monthlyFee', 'feeDisplayType', 'feeNote',
-      'certificateFee', 'registrationFee', 'isFree', 'category', 'description', 'sharedWithSuperAdmin',
+      'certificateFee', 'registrationFee', 'isFree', 'isActive', 'category', 'description', 'sharedWithSuperAdmin',
     ];
     for (const key of allowed) {
       if (req.body[key] !== undefined) course[key] = req.body[key];
@@ -481,7 +491,7 @@ router.put('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
 
 router.delete('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
   try {
-    const deleted = await Course.findOneAndDelete({ _id: req.params.id, unitScope: UNIT_SCOPE });
+    const deleted = await Course.findOneAndDelete({ _id: req.params.id, ...unitCourseScope() });
     if (!deleted) return res.status(404).json({ success: false, message: 'Course not found' });
     res.json({ success: true, message: 'Course deleted' });
   } catch (error) {

@@ -343,7 +343,10 @@ router.get('/public/:slug', async (req, res) => {
       Course.find({
         isActive: true,
         approvalStatus: 'approved',
-        centerType: { $in: [matchName, department.name] },
+        $or: [
+          { unitScope: slug },
+          { centerType: { $in: [matchName, department.name] } },
+        ],
       })
         .sort({ displayOrder: 1, enrolledCount: -1, createdAt: -1 })
         .select('name code description duration durationMonths fee salePrice originalPrice isFree badge category centerType image level rating enrolledCount')
