@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Navbar from './Navbar';
-import Footer from './Footer';
 import SEO from './SEO';
 import Lightbox from './ui/Lightbox';
 import { getUnitBySlug, getUnitByHost, mainSiteUrl } from '../config/units';
@@ -9,9 +7,9 @@ import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
   Phone, Mail, MapPin, Target, Heart, TrendingUp, Monitor, Clock,
   Sparkles, Zap, Shield, Rocket, FileText, Bell, CheckCircle2,
-  Compass, Layers, ArrowLeft, ArrowUpRight, Send, UserCheck, Image as ImageIcon,
+  Compass, Layers, ArrowUpRight, Send, UserCheck, Image as ImageIcon,
   Search, ShieldCheck, Laptop, Code2, Cpu, BadgeCheck, PlayCircle, LogIn, Lock,
-  BarChart3, Microscope, Stethoscope, HeartPulse
+  BarChart3, Microscope, Stethoscope, HeartPulse, Menu, X, ExternalLink
 } from 'lucide-react';
 
 const iconMap = {
@@ -44,20 +42,24 @@ const fixUrl = (url) => {
 };
 
 /**
- * Tailored theme, curriculum pillars, accreditation standards, and copy presets
- * for each of the four flagship organization units while keeping a unified modern layout.
+ * Per-unit standalone website visual identities (`heroMode`, header/footer styling)
+ * combined with domain-specific copy, pillars, standards, and methodology.
  */
 const UNIT_PRESETS = {
   'excel-skill-development-center': {
+    heroMode: 'tech-light',
+    isDarkHero: false,
+    isDarkHeader: false,
     defaultTheme: '#2563eb',
     accentColor: '#0284c7',
     snapAccent: '#06b6d4',
-    heroGradient: 'from-slate-50 via-blue-50/60 to-cyan-50/50',
+    heroGradient: 'from-slate-50 via-blue-50/70 to-cyan-50/60',
     glowClass: 'bg-cyan-400',
     dotRgba: 'rgba(37,99,235,0.16)',
+    tagline: 'IT, Accounting & Practical Skill Institute',
     seoSubtitle: 'Modern Skill & IT Training',
     seoDescription: 'Industry-aligned computer education, Tally Prime GST, Advanced Excel, and vocational skill programs.',
-    heroBadgeFallback: 'IT & Vocational Skill Unit',
+    heroBadgeFallback: 'IT & Vocational Skill Institute',
     heroDescFallback: 'Industry-aligned computer education, modern practical labs, vocational skill trades, and job-ready certification programs.',
     ctaPrimaryFallback: 'Apply for Skill Training',
     ctaSecondaryFallback: 'Explore Programs',
@@ -114,20 +116,24 @@ const UNIT_PRESETS = {
   },
 
   'stock-masters-academy': {
+    heroMode: 'fintech-dark',
+    isDarkHero: true,
+    isDarkHeader: true,
     defaultTheme: '#7c3aed',
-    accentColor: '#4f46e5',
-    snapAccent: '#6366f1',
-    heroGradient: 'from-slate-50 via-violet-50/65 to-indigo-50/50',
-    glowClass: 'bg-violet-400',
-    dotRgba: 'rgba(124,58,237,0.15)',
+    accentColor: '#10b981',
+    snapAccent: '#a78bfa',
+    heroGradient: 'from-[#070a14] via-[#0f1326] to-[#191233]',
+    glowClass: 'bg-emerald-500',
+    dotRgba: 'rgba(167,139,250,0.16)',
+    tagline: 'Capital Markets, Charting & Risk Literacy',
     seoSubtitle: 'Financial Markets & Technical Analysis Academy',
     seoDescription: 'Structured stock market literacy covering technical analysis, candlestick charting, fundamental research, and disciplined risk management.',
-    heroBadgeFallback: 'Financial Markets & Trading Unit',
+    heroBadgeFallback: 'Institutional Market Academy',
     heroDescFallback: 'Structured capital market education covering equity analysis, live charting tools, derivatives concepts, and disciplined risk management.',
     ctaPrimaryFallback: 'Apply for Admission',
     ctaSecondaryFallback: 'Explore Market Programs',
     hasUnitPortals: true,
-    snapshotLabel: 'Market Academy Snapshot',
+    snapshotLabel: 'Market Desk Snapshot',
     snapshotStatus: 'Live Batches',
     snapshotIcon: BarChart3,
     kpiCoursesLabel: 'Market Programs',
@@ -143,9 +149,9 @@ const UNIT_PRESETS = {
       { label: 'All Market Modules', icon: Briefcase, query: '' },
     ],
     trustBadges: [
-      { label: 'Live Charting & Market Labs', icon: Monitor, iconColor: 'text-violet-600' },
-      { label: 'Risk & Capital Discipline', icon: ShieldCheck, iconColor: 'text-emerald-600' },
-      { label: 'Verified Market Certification', icon: BadgeCheck, iconColor: 'text-indigo-600' },
+      { label: 'Live Charting & Market Labs', icon: Monitor, iconColor: 'text-emerald-400' },
+      { label: 'Risk & Capital Discipline', icon: ShieldCheck, iconColor: 'text-violet-400' },
+      { label: 'Verified Market Certification', icon: BadgeCheck, iconColor: 'text-sky-400' },
     ],
     standardsLabel: 'Core Market Curriculum:',
     standards: ['Equity Mechanics', 'Technical Charting', 'Fundamental Analysis', 'Risk Discipline', 'Trading Psychology'],
@@ -179,20 +185,24 @@ const UNIT_PRESETS = {
   },
 
   'lili-allied-health-center': {
+    heroMode: 'clinical-clean',
+    isDarkHero: false,
+    isDarkHeader: false,
     defaultTheme: '#dc2626',
-    accentColor: '#e11d48',
-    snapAccent: '#f43f5e',
-    heroGradient: 'from-slate-50 via-rose-50/60 to-orange-50/40',
-    glowClass: 'bg-rose-400',
-    dotRgba: 'rgba(220,38,38,0.14)',
+    accentColor: '#0d9488',
+    snapAccent: '#0d9488',
+    heroGradient: 'from-white via-rose-50/50 to-teal-50/40',
+    glowClass: 'bg-teal-400',
+    dotRgba: 'rgba(220,38,38,0.12)',
+    tagline: 'Paramedical, Diagnostics & Healthcare Academy',
     seoSubtitle: 'Paramedical & Allied Health Sciences',
     seoDescription: 'Practical healthcare, medical laboratory technology, nursing assistance, and allied health education preparing compassionate professionals.',
-    heroBadgeFallback: 'Allied Health & Paramedical Unit',
+    heroBadgeFallback: 'Allied Health & Paramedical Institute',
     heroDescFallback: 'Practical healthcare, diagnostic lab, and allied health training preparing compassionate professionals for hospitals, clinics, and wellness centers.',
     ctaPrimaryFallback: 'Apply for Allied Health',
     ctaSecondaryFallback: 'Explore Health Courses',
     hasUnitPortals: true,
-    snapshotLabel: 'Allied Health Snapshot',
+    snapshotLabel: 'Clinical Institute Snapshot',
     snapshotStatus: 'Admissions Open',
     snapshotIcon: HeartPulse,
     kpiCoursesLabel: 'Health Programs',
@@ -209,7 +219,7 @@ const UNIT_PRESETS = {
     ],
     trustBadges: [
       { label: 'Clinical Diagnostic Labs', icon: Microscope, iconColor: 'text-rose-600' },
-      { label: 'Hospital Hygiene Standards', icon: ShieldCheck, iconColor: 'text-emerald-600' },
+      { label: 'Hospital Hygiene Standards', icon: ShieldCheck, iconColor: 'text-teal-600' },
       { label: 'Qualified Clinical Faculty', icon: UserCheck, iconColor: 'text-indigo-600' },
     ],
     standardsLabel: 'Clinical Training Focus:',
@@ -244,15 +254,19 @@ const UNIT_PRESETS = {
   },
 
   'career-placement': {
+    heroMode: 'corporate-split',
+    isDarkHero: true,
+    isDarkHeader: true,
     defaultTheme: '#059669',
-    accentColor: '#0d9488',
-    snapAccent: '#10b981',
-    heroGradient: 'from-slate-50 via-emerald-50/60 to-teal-50/50',
-    glowClass: 'bg-emerald-400',
-    dotRgba: 'rgba(5,150,105,0.15)',
+    accentColor: '#14b8a6',
+    snapAccent: '#34d399',
+    heroGradient: 'from-slate-950 via-[#0a1916] to-[#062e24]',
+    glowClass: 'bg-emerald-500',
+    dotRgba: 'rgba(52,211,153,0.14)',
+    tagline: 'Campus Drives, Interview Prep & Corporate Connect',
     seoSubtitle: 'Career Guidance, Interview Prep & Placement Cell',
     seoDescription: 'Dedicated career mentorship, employer tie-ups, campus placement drives, resume building, and internship support for graduates.',
-    heroBadgeFallback: 'Placement & Career Guidance Unit',
+    heroBadgeFallback: 'Corporate Placement & Career Hub',
     heroDescFallback: 'Dedicated career mentorship, employer tie-ups, campus placement drives, and internship support connecting trained graduates with hiring organizations.',
     ctaPrimaryFallback: 'Register for Placement',
     ctaSecondaryFallback: 'Explore Career Tracks',
@@ -273,9 +287,9 @@ const UNIT_PRESETS = {
       { label: 'All Career Tracks', icon: Target, query: '' },
     ],
     trustBadges: [
-      { label: 'Employer Tie-Ups & Drives', icon: Building, iconColor: 'text-emerald-600' },
-      { label: '1-on-1 Mock Interviews', icon: Users, iconColor: 'text-teal-600' },
-      { label: 'Dedicated Career Mentorship', icon: BadgeCheck, iconColor: 'text-indigo-600' },
+      { label: 'Employer Tie-Ups & Drives', icon: Building, iconColor: 'text-emerald-400' },
+      { label: '1-on-1 Mock Interviews', icon: Users, iconColor: 'text-teal-300' },
+      { label: 'Dedicated Career Mentorship', icon: BadgeCheck, iconColor: 'text-lime-400' },
     ],
     standardsLabel: 'Placement Ecosystem:',
     standards: ['IT & Software Roles', 'Accounts & GST Jobs', 'Healthcare Staffing', 'Corporate Internships', 'Interview Readiness'],
@@ -309,15 +323,19 @@ const UNIT_PRESETS = {
   },
 
   'skill-development-programs': {
+    heroMode: 'mission-warm',
+    isDarkHero: false,
+    isDarkHeader: false,
     defaultTheme: '#ea580c',
     accentColor: '#d97706',
     snapAccent: '#f59e0b',
-    heroGradient: 'from-slate-50 via-orange-50/60 to-amber-50/50',
+    heroGradient: 'from-amber-50/75 via-white to-orange-50/70',
     glowClass: 'bg-amber-400',
     dotRgba: 'rgba(234,88,12,0.14)',
+    tagline: 'NSQF, NSDC & Livelihood Skilling Mission',
     seoSubtitle: 'Govt & Industry Skill Development Projects',
     seoDescription: 'NSDC & NSQF-aligned short-term vocational skill programs, RPL certification, entrepreneurship trades, and livelihood projects.',
-    heroBadgeFallback: 'Govt & Industry Skill Projects Unit',
+    heroBadgeFallback: 'National Skill & Vocational Mission',
     heroDescFallback: 'Structured national & state skill development schemes, NSQF trade certifications, RPL upskilling, and employment-linked workshops.',
     ctaPrimaryFallback: 'Apply for Skill Program',
     ctaSecondaryFallback: 'Explore Skill Schemes',
@@ -386,6 +404,7 @@ export default function UnitModernHomepageView({
 }) {
   const [courseSearch, setCourseSearch] = useState('');
   const [courseTrack, setCourseTrack] = useState('all');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
@@ -402,6 +421,7 @@ export default function UnitModernHomepageView({
   const SnapshotIcon = preset.snapshotIcon || Cpu;
   const FallbackPanelIcon = preset.fallbackPanelIcon || PlayCircle;
   const portalPrefix = getUnitBySlug(department.slug)?.pathPrefix || '/excel-skill';
+  const isSubdomainHost = Boolean(getUnitByHost());
 
   const filteredCourses = courses.filter((c) => {
     const isFree =
@@ -425,107 +445,201 @@ export default function UnitModernHomepageView({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const navLinks = [
+    { label: 'Programs', href: '#unit-courses' },
+    { label: 'About', href: '#unit-about' },
+    ...(services.length > 0 ? [{ label: 'Domains', href: '#unit-domains' }] : []),
+    ...(notices.length > 0 ? [{ label: 'Circulars', href: '#unit-notices' }] : []),
+    ...(gallery.length > 0 ? [{ label: 'Gallery', href: '#unit-gallery' }] : []),
+    { label: 'Contact', href: '#unit-contact' },
+  ];
+
+  const isDarkHero = preset.isDarkHero;
+  const isDarkHeader = preset.isDarkHeader;
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
       <SEO
         title={`${department.name} | ${preset.seoSubtitle}`}
         description={hero.description || about.description || preset.seoDescription}
       />
-      <Navbar />
 
-      {/* Top Unit Navigation & Quick Switcher */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            {getUnitByHost() ? (
-              <a href={mainSiteUrl('/')} className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors">
-                <ArrowLeft className="w-3.5 h-3.5" /> Organization Home
-              </a>
-            ) : (
-              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors">
-                <ArrowLeft className="w-3.5 h-3.5" /> Organization Home
-              </Link>
-            )}
-            <span className="text-slate-300">/</span>
-            <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: themeColor }} />
-              {department.shortLabel || department.name}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {otherDepartments.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5" style={{ scrollbarWidth: 'none' }}>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
-                  Other Units:
+      {/* Dedicated Standalone Unit Website Header */}
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
+          isDarkHeader
+            ? 'bg-[#070b14]/92 border-white/10 text-white'
+            : 'bg-white/95 border-slate-200/90 text-slate-900'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+          {/* Unit Brand Identity */}
+          <a href="#top" className="flex items-center gap-3 min-w-0 group">
+            <div
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0 transition-transform group-hover:scale-105"
+              style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+            >
+              <SnapshotIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-black text-sm sm:text-base tracking-tight truncate">
+                  {department.name}
                 </span>
-                {otherDepartments.map((od) => {
-                  const OdIcon = iconMap[od.icon] || Building;
-                  return (
-                    <Link
-                      key={od._id || od.slug}
-                      to={`/department/${od.slug}`}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-[11px] font-bold whitespace-nowrap transition-colors shrink-0"
-                    >
-                      <OdIcon className="w-3 h-3" style={{ color: od.themeColor || themeColor }} />
-                      {od.shortLabel || od.name}
-                    </Link>
-                  );
-                })}
+                {department.code && (
+                  <span
+                    className={`hidden sm:inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+                      isDarkHeader ? 'bg-white/10 text-slate-200' : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {department.code}
+                  </span>
+                )}
               </div>
-            )}
+              <p className={`text-[11px] font-semibold truncate ${isDarkHeader ? 'text-slate-400' : 'text-slate-500'}`}>
+                {preset.tagline}
+              </p>
+            </div>
+          </a>
 
-            {preset.hasUnitPortals ? (
-              <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
-                <Link
-                  to={`${portalPrefix}/student-login`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:opacity-95 text-white text-[11px] font-bold whitespace-nowrap transition-opacity shadow-2xs"
-                  style={{ backgroundColor: themeColor }}
-                >
-                  <LogIn className="w-3 h-3" /> Student Login
-                </Link>
-                <Link
-                  to={`${portalPrefix}/admin-login`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold whitespace-nowrap transition-colors shadow-2xs"
-                >
-                  <Lock className="w-3 h-3" /> Admin Login
-                </Link>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
-                <a
-                  href="#unit-contact"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-[11px] font-bold whitespace-nowrap transition-opacity hover:opacity-95 shadow-2xs"
-                  style={{ backgroundColor: themeColor }}
-                >
-                  <Send className="w-3 h-3" /> Unit Enquiry
-                </a>
-              </div>
-            )}
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navLinks.map((lnk) => (
+              <a
+                key={lnk.href}
+                href={lnk.href}
+                className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
+                  isDarkHeader
+                    ? 'text-slate-300 hover:text-white hover:bg-white/10'
+                    : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
+                }`}
+              >
+                {lnk.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Desktop Portal & Apply CTAs */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <Link
+              to={`${portalPrefix}/student-login`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-bold transition-opacity hover:opacity-95 shadow-sm"
+              style={{ backgroundColor: themeColor }}
+            >
+              <LogIn className="w-3.5 h-3.5" /> Student Login
+            </Link>
+            <Link
+              to={`${portalPrefix}/admin-login`}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                isDarkHeader
+                  ? 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-900 text-white'
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5" /> Admin Login
+            </Link>
           </div>
-        </div>
-      </div>
 
-      {/* Modern Light-Editorial Hero Banner Section */}
-      <section className={`relative overflow-hidden bg-gradient-to-br ${preset.heroGradient} text-slate-900 border-b border-slate-200/80`}>
-        {/* Subtle Dot Grid & Ambient Mesh */}
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            className={`lg:hidden p-2 rounded-xl border ${
+              isDarkHeader ? 'border-white/15 text-white hover:bg-white/10' : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+            }`}
+            aria-label="Toggle Menu"
+          >
+            {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileNavOpen && (
+          <div
+            className={`lg:hidden border-t px-4 py-4 space-y-3 ${
+              isDarkHeader ? 'bg-[#070b14] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className="grid grid-cols-2 gap-2">
+              {navLinks.map((lnk) => (
+                <a
+                  key={lnk.href}
+                  href={lnk.href}
+                  onClick={() => setMobileNavOpen(false)}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold ${
+                    isDarkHeader ? 'bg-white/5 text-slate-200' : 'bg-slate-50 text-slate-700'
+                  }`}
+                >
+                  {lnk.label}
+                </a>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/20">
+              <Link
+                to={`${portalPrefix}/student-login`}
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-white text-xs font-bold"
+                style={{ backgroundColor: themeColor }}
+              >
+                <LogIn className="w-3.5 h-3.5" /> Student Login
+              </Link>
+              <Link
+                to={`${portalPrefix}/admin-login`}
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold border border-white/15"
+              >
+                <Lock className="w-3.5 h-3.5" /> Admin Login
+              </Link>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Hero Section — Tailored Per Unit Visual Identity */}
+      <section
+        id="top"
+        className={`relative overflow-hidden bg-gradient-to-br ${preset.heroGradient} ${
+          isDarkHero ? 'text-white border-b border-white/10' : 'text-slate-900 border-b border-slate-200/80'
+        }`}
+      >
+        {/* Geometric / Grid Background Accent */}
         <div
-          className="absolute inset-0 opacity-[0.35] pointer-events-none"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, ${preset.dotRgba} 1px, transparent 0)`,
-            backgroundSize: '28px 28px',
-          }}
+          className="absolute inset-0 pointer-events-none"
+          style={
+            preset.heroMode === 'fintech-dark'
+              ? {
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(167,139,250,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.08) 1px, transparent 1px)',
+                  backgroundSize: '36px 36px',
+                }
+              : preset.heroMode === 'corporate-split'
+              ? {
+                  backgroundImage:
+                    'repeating-linear-gradient(135deg, rgba(16,185,129,0.05) 0px, rgba(16,185,129,0.05) 1px, transparent 1px, transparent 28px)',
+                }
+              : {
+                  backgroundImage: `radial-gradient(circle at 1px 1px, ${preset.dotRgba} 1px, transparent 0)`,
+                  backgroundSize: '28px 28px',
+                  opacity: 0.45,
+                }
+          }
         />
         <div
-          className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[120px] opacity-20 pointer-events-none"
+          className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[130px] opacity-25 pointer-events-none"
           style={{ backgroundColor: themeColor }}
         />
-        <div className={`absolute -bottom-32 right-0 w-[440px] h-[440px] rounded-full blur-[120px] opacity-20 ${preset.glowClass} pointer-events-none`} />
+        <div
+          className={`absolute -bottom-32 right-0 w-[440px] h-[440px] rounded-full blur-[130px] opacity-20 ${preset.glowClass} pointer-events-none`}
+        />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 space-y-8">
-          {/* Dedicated Crisp Framed Banner Showcase (when bannerImage is uploaded in Admin) */}
+          {/* Framed Hero Banner (when uploaded in Admin) */}
           {hero.bannerImage && (
-            <div className="relative rounded-3xl overflow-hidden bg-white p-1.5 sm:p-2 shadow-xl shadow-slate-900/10 border border-slate-200/90 group">
+            <div
+              className={`relative rounded-3xl overflow-hidden p-1.5 sm:p-2 shadow-2xl border group ${
+                isDarkHero ? 'bg-white/10 border-white/15' : 'bg-white border-slate-200/90'
+              }`}
+            >
               <div className="relative rounded-2xl overflow-hidden bg-slate-900">
                 <img
                   src={fixUrl(hero.bannerImage)}
@@ -537,11 +651,6 @@ export default function UnitModernHomepageView({
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     {hero.badge || preset.heroBadgeFallback}
                   </span>
-                  {department.code && (
-                    <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold tracking-widest uppercase">
-                      {department.code}
-                    </span>
-                  )}
                 </div>
                 <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4">
                   <Link
@@ -557,15 +666,19 @@ export default function UnitModernHomepageView({
             </div>
           )}
 
-          {/* Split Editorial Hero Content + Visual Showcase Card */}
+          {/* Split Hero Content + Snapshot Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Column (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
               {!hero.bannerImage && (
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold uppercase tracking-wider shadow-xs"
-                    style={{ color: themeColor }}
+                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider shadow-xs ${
+                      isDarkHero
+                        ? 'bg-white/10 border-white/15 text-white'
+                        : 'bg-white border-slate-200'
+                    }`}
+                    style={!isDarkHero ? { color: themeColor } : undefined}
                   >
                     <span className="relative flex h-2 w-2">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -574,7 +687,11 @@ export default function UnitModernHomepageView({
                     {hero.badge || preset.heroBadgeFallback}
                   </span>
                   {department.code && (
-                    <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold tracking-widest uppercase">
+                    <span
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-widest uppercase ${
+                        isDarkHero ? 'bg-white/10 text-slate-200 border border-white/15' : 'bg-slate-900 text-white'
+                      }`}
+                    >
                       {department.code}
                     </span>
                   )}
@@ -582,17 +699,28 @@ export default function UnitModernHomepageView({
               )}
 
               <div className="space-y-2.5">
-                <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black tracking-tight leading-[1.08] text-slate-900">
+                <h1
+                  className={`text-3xl sm:text-5xl lg:text-[52px] font-black tracking-tight leading-[1.08] ${
+                    isDarkHero ? 'text-white' : 'text-slate-900'
+                  }`}
+                >
                   {hero.heading || department.name}
                 </h1>
                 {hero.subheading && (
-                  <p className="text-sm sm:text-base font-bold tracking-wide" style={{ color: themeColor }}>
+                  <p
+                    className="text-sm sm:text-base font-bold tracking-wide"
+                    style={{ color: isDarkHero ? preset.snapAccent : themeColor }}
+                  >
                     {hero.subheading}
                   </p>
                 )}
               </div>
 
-              <p className="text-sm sm:text-base lg:text-lg text-slate-600 max-w-2xl leading-relaxed font-normal">
+              <p
+                className={`text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed font-normal ${
+                  isDarkHero ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
                 {hero.description || about.description || preset.heroDescFallback}
               </p>
 
@@ -605,9 +733,13 @@ export default function UnitModernHomepageView({
                       key={idx}
                       type="button"
                       onClick={() => handlePillarClick(pill.query)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 text-xs font-bold text-slate-700 hover:text-slate-900 shadow-2xs transition-all cursor-pointer"
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold shadow-2xs transition-all cursor-pointer ${
+                        isDarkHero
+                          ? 'bg-white/[0.08] hover:bg-white/[0.14] border-white/15 text-slate-100'
+                          : 'bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 text-slate-700 hover:text-slate-900'
+                      }`}
                     >
-                      <PIcon className="w-3.5 h-3.5" style={{ color: themeColor }} />
+                      <PIcon className="w-3.5 h-3.5" style={{ color: isDarkHero ? preset.snapAccent : themeColor }} />
                       <span>{pill.label}</span>
                     </button>
                   );
@@ -628,49 +760,42 @@ export default function UnitModernHomepageView({
 
                 <a
                   href="#unit-courses"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all"
+                  className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm shadow-md transition-all ${
+                    isDarkHero
+                      ? 'bg-white text-slate-900 hover:bg-slate-100'
+                      : 'bg-slate-900 hover:bg-slate-800 text-white'
+                  }`}
                 >
-                  <BookOpen className="w-4 h-4 text-slate-300" />
+                  <BookOpen className="w-4 h-4" style={{ color: isDarkHero ? themeColor : preset.snapAccent }} />
                   <span>{hero.ctaSecondaryText || preset.ctaSecondaryFallback}</span>
                 </a>
 
-                {preset.hasUnitPortals ? (
-                  <>
-                    <Link
-                      to={`${portalPrefix}/student-login`}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
-                    >
-                      <LogIn className="w-4 h-4" style={{ color: themeColor }} />
-                      <span>Student Login</span>
-                    </Link>
-                    <Link
-                      to={`${portalPrefix}/admin-login`}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
-                    >
-                      <Lock className="w-4 h-4 text-slate-700" />
-                      <span>Admin Login</span>
-                    </Link>
-                  </>
-                ) : (
-                  <a
-                    href="#unit-contact"
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all"
-                  >
-                    <Phone className="w-4 h-4" style={{ color: themeColor }} />
-                    <span>Enquire Now</span>
-                  </a>
-                )}
+                <a
+                  href="#unit-contact"
+                  className={`inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border font-bold text-sm shadow-xs transition-all ${
+                    isDarkHero
+                      ? 'bg-white/10 hover:bg-white/15 border-white/20 text-white'
+                      : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'
+                  }`}
+                >
+                  <Phone className="w-4 h-4" style={{ color: isDarkHero ? preset.snapAccent : themeColor }} />
+                  <span>Enquire Now</span>
+                </a>
               </div>
 
               {/* Trust Badges Row */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-slate-200/90 text-xs text-slate-600 font-semibold">
+              <div
+                className={`flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t text-xs font-semibold ${
+                  isDarkHero ? 'border-white/10 text-slate-300' : 'border-slate-200/90 text-slate-600'
+                }`}
+              >
                 {preset.trustBadges.map((tb, idx) => {
                   const TbIcon = tb.icon;
                   return (
                     <span key={idx} className="inline-flex items-center gap-1.5">
                       <TbIcon
                         className={`w-4 h-4 ${tb.iconColor || ''}`}
-                        style={!tb.iconColor ? { color: themeColor } : undefined}
+                        style={!tb.iconColor ? { color: isDarkHero ? preset.snapAccent : themeColor } : undefined}
                       />
                       {tb.label}
                     </span>
@@ -679,16 +804,26 @@ export default function UnitModernHomepageView({
               </div>
             </div>
 
-            {/* Right Column (5 cols) — Clean Modern White/Glass Snapshot Card */}
+            {/* Right Column (5 cols) — Unit Showcase Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-white/95 backdrop-blur-xl border border-slate-200/90 p-5 sm:p-6 shadow-xl shadow-slate-200/70 space-y-5 relative overflow-hidden">
+              <div
+                className={`rounded-3xl backdrop-blur-xl border p-5 sm:p-6 shadow-2xl space-y-5 relative overflow-hidden ${
+                  isDarkHero
+                    ? 'bg-white/[0.06] border-white/15 text-white'
+                    : 'bg-white/95 border-slate-200/90 text-slate-900 shadow-slate-200/70'
+                }`}
+              >
                 <div
                   className="absolute top-0 left-0 right-0 h-1.5"
                   style={{ background: `linear-gradient(90deg, ${themeColor}, ${preset.snapAccent}, ${themeColor})` }}
                 />
 
                 {/* Card Header */}
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div
+                  className={`flex items-center justify-between gap-3 pb-4 border-b ${
+                    isDarkHero ? 'border-white/10' : 'border-slate-100'
+                  }`}
+                >
                   <div className="flex items-center gap-3">
                     <div
                       className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-md shrink-0"
@@ -697,37 +832,73 @@ export default function UnitModernHomepageView({
                       <SnapshotIcon className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: themeColor }}>
+                      <p
+                        className="text-[11px] font-bold uppercase tracking-wider"
+                        style={{ color: isDarkHero ? preset.snapAccent : themeColor }}
+                      >
                         {preset.snapshotLabel}
                       </p>
-                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                      <h2 className="text-base sm:text-lg font-extrabold leading-tight">
                         {department.name}
                       </h2>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 border ${
+                      isDarkHero
+                        ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    }`}
+                  >
                     {preset.snapshotStatus}
                   </span>
                 </div>
 
                 {/* Live KPI Bento Grid */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-slate-900 text-white">
+                  <div
+                    className={`p-3.5 rounded-2xl ${
+                      isDarkHero ? 'bg-white/10 text-white' : 'bg-slate-900 text-white'
+                    }`}
+                  >
                     <p className="text-2xl font-black">{courses.length}</p>
                     <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider mt-0.5">
                       {preset.kpiCoursesLabel}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl border" style={{ backgroundColor: `${themeColor}0c`, borderColor: `${themeColor}26` }}>
-                    <p className="text-2xl font-black" style={{ color: themeColor }}>{partnersCount}</p>
-                    <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mt-0.5">
+                  <div
+                    className="p-3.5 rounded-2xl border"
+                    style={{
+                      backgroundColor: isDarkHero ? 'rgba(255,255,255,0.06)' : `${themeColor}0c`,
+                      borderColor: isDarkHero ? 'rgba(255,255,255,0.14)' : `${themeColor}26`,
+                    }}
+                  >
+                    <p className="text-2xl font-black" style={{ color: isDarkHero ? preset.snapAccent : themeColor }}>
+                      {partnersCount}
+                    </p>
+                    <p
+                      className={`text-[11px] font-semibold uppercase tracking-wider mt-0.5 ${
+                        isDarkHero ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
                       {preset.kpiCentersLabel}
                     </p>
                   </div>
                   {stats.slice(0, 2).map((s, idx) => (
-                    <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                      <p className="text-xl font-black text-slate-900">{s.value}</p>
-                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">
+                    <div
+                      key={idx}
+                      className={`p-3.5 rounded-2xl border ${
+                        isDarkHero
+                          ? 'bg-white/[0.04] border-white/10 text-white'
+                          : 'bg-slate-50 border-slate-200/80 text-slate-900'
+                      }`}
+                    >
+                      <p className="text-xl font-black">{s.value}</p>
+                      <p
+                        className={`text-[11px] font-semibold uppercase tracking-wider mt-0.5 ${
+                          isDarkHero ? 'text-slate-300' : 'text-slate-500'
+                        }`}
+                      >
                         {s.label}
                       </p>
                     </div>
@@ -738,17 +909,26 @@ export default function UnitModernHomepageView({
                 {notices.length > 0 ? (
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                        <Bell className="w-3.5 h-3.5 text-amber-500" /> Latest Circulars
+                      <span className="font-bold flex items-center gap-1.5">
+                        <Bell className="w-3.5 h-3.5 text-amber-400" /> Latest Circulars
                       </span>
-                      <a href="#unit-notices" className="font-bold hover:underline" style={{ color: themeColor }}>
+                      <a
+                        href="#unit-notices"
+                        className="font-bold hover:underline"
+                        style={{ color: isDarkHero ? preset.snapAccent : themeColor }}
+                      >
                         View all ({notices.length})
                       </a>
                     </div>
                     {notices.slice(0, 2).map((n, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                      <div
+                        key={i}
+                        className={`p-3 rounded-xl border text-xs ${
+                          isDarkHero ? 'bg-white/[0.05] border-white/10' : 'bg-slate-50 border-slate-200/80'
+                        }`}
+                      >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-slate-900 line-clamp-1">{n.title}</span>
+                          <span className="font-bold line-clamp-1">{n.title}</span>
                           {n.badge && (
                             <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase shrink-0">
                               {n.badge}
@@ -756,7 +936,9 @@ export default function UnitModernHomepageView({
                           )}
                         </div>
                         {n.description && (
-                          <p className="text-slate-500 text-[11px] line-clamp-1 mt-0.5">{n.description}</p>
+                          <p className={`text-[11px] line-clamp-1 mt-0.5 ${isDarkHero ? 'text-slate-300' : 'text-slate-500'}`}>
+                            {n.description}
+                          </p>
                         )}
                       </div>
                     ))}
@@ -764,27 +946,39 @@ export default function UnitModernHomepageView({
                 ) : (
                   <div
                     className="p-4 rounded-2xl border space-y-1.5"
-                    style={{ backgroundColor: `${themeColor}08`, borderColor: `${themeColor}28` }}
+                    style={{
+                      backgroundColor: isDarkHero ? 'rgba(255,255,255,0.05)' : `${themeColor}08`,
+                      borderColor: isDarkHero ? 'rgba(255,255,255,0.12)' : `${themeColor}28`,
+                    }}
                   >
-                    <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                      <FallbackPanelIcon className="w-4 h-4" style={{ color: themeColor }} /> {preset.fallbackPanelTitle}
+                    <p className="text-xs font-bold flex items-center gap-1.5">
+                      <FallbackPanelIcon className="w-4 h-4" style={{ color: isDarkHero ? preset.snapAccent : themeColor }} />{' '}
+                      {preset.fallbackPanelTitle}
                     </p>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                    <p className={`text-[11px] leading-relaxed ${isDarkHero ? 'text-slate-300' : 'text-slate-600'}`}>
                       {preset.fallbackPanelDesc}
                     </p>
                   </div>
                 )}
 
                 {contact.headName && (
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2 text-slate-600">
-                      <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div
+                    className={`pt-3 border-t flex items-center justify-between text-xs ${
+                      isDarkHero ? 'border-white/10' : 'border-slate-100'
+                    }`}
+                  >
+                    <div className={`flex items-center gap-2 ${isDarkHero ? 'text-slate-300' : 'text-slate-600'}`}>
+                      <UserCheck className="w-4 h-4 text-emerald-500 shrink-0" />
                       <span>
-                        <span className="text-slate-400">{contact.headRole || 'Coordinator'}:</span>{' '}
-                        <strong className="text-slate-900">{contact.headName}</strong>
+                        <span className="opacity-75">{contact.headRole || 'Coordinator'}:</span>{' '}
+                        <strong className={isDarkHero ? 'text-white' : 'text-slate-900'}>{contact.headName}</strong>
                       </span>
                     </div>
-                    {contact.phone && <span className="font-bold" style={{ color: themeColor }}>{contact.phone}</span>}
+                    {contact.phone && (
+                      <span className="font-bold" style={{ color: isDarkHero ? preset.snapAccent : themeColor }}>
+                        {contact.phone}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -1008,7 +1202,7 @@ export default function UnitModernHomepageView({
       </section>
 
       {/* Bento About + 4-Step Learning Journey */}
-      <section className="py-14 sm:py-16 bg-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8">
+      <section id="unit-about" className="py-14 sm:py-16 bg-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-14">
           {/* Bento Grid: About + Highlights */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -1019,7 +1213,7 @@ export default function UnitModernHomepageView({
               />
               <div className="space-y-4 relative z-10">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-slate-200">
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: preset.snapAccent }} /> Why Choose This Unit
+                  <Sparkles className="w-3.5 h-3.5" style={{ color: preset.snapAccent }} /> Why Choose {department.shortLabel || department.name}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
                   {about.title || `About ${department.name}`}
@@ -1121,7 +1315,7 @@ export default function UnitModernHomepageView({
 
       {/* Specialized Domains (Department Services) */}
       {services.length > 0 && (
-        <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <section id="unit-domains" className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span
               className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2.5 border"
@@ -1189,7 +1383,7 @@ export default function UnitModernHomepageView({
               >
                 <Bell className="w-3.5 h-3.5" /> Circulars &amp; Announcements
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">Department Notice Board</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">Official Notice Board</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1247,7 +1441,7 @@ export default function UnitModernHomepageView({
 
       {/* Gallery */}
       {gallery.length > 0 && (
-        <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <section id="unit-gallery" className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
           <div className="text-center mb-8">
             <span
               className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border"
@@ -1410,7 +1604,87 @@ export default function UnitModernHomepageView({
         </div>
       </section>
 
-      <Footer />
+      {/* Dedicated Standalone Unit Footer */}
+      <footer className="bg-[#04070d] text-slate-400 border-t border-white/10 px-4 sm:px-6 lg:px-8 py-10">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+          <div className="md:col-span-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
+                style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
+              >
+                <SnapshotIcon className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-sm font-extrabold text-white">{department.name}</p>
+                <p className="text-[11px] text-slate-400">{preset.tagline}</p>
+              </div>
+            </div>
+            <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
+              {about.description || preset.seoDescription}
+            </p>
+          </div>
+
+          <div className="md:col-span-3 space-y-2.5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-white">Portals &amp; Quick Links</p>
+            <div className="flex flex-col gap-1.5 text-xs">
+              <Link to={`${portalPrefix}/student-login`} className="hover:text-white transition-colors">
+                Student Login Portal
+              </Link>
+              <Link to={`${portalPrefix}/admin-login`} className="hover:text-white transition-colors">
+                Unit Admin Portal
+              </Link>
+              <Link to="/admission" className="hover:text-white transition-colors">
+                Online Admission Form
+              </Link>
+              <Link to="/verify-certificate" className="hover:text-white transition-colors">
+                Verify Certificate
+              </Link>
+            </div>
+          </div>
+
+          <div className="md:col-span-4 space-y-2.5">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-white">Sister Units &amp; Parent Portal</p>
+            <div className="flex flex-wrap gap-1.5">
+              {otherDepartments.map((od) => {
+                const OdIcon = iconMap[od.icon] || Building;
+                return (
+                  <Link
+                    key={od._id || od.slug}
+                    to={`/department/${od.slug}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors"
+                  >
+                    <OdIcon className="w-3 h-3" style={{ color: od.themeColor || themeColor }} />
+                    {od.shortLabel || od.name}
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="pt-1">
+              {isSubdomainHost ? (
+                <a
+                  href={mainSiteUrl('/')}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white"
+                >
+                  Main Website: Lili Organization <ExternalLink className="w-3 h-3" />
+                </a>
+              ) : (
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white"
+                >
+                  Main Website: Lili Organization <ExternalLink className="w-3 h-3" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+          <p>© {new Date().getFullYear()} {department.name}. All rights reserved.</p>
+          <p>An Independent Academic &amp; Skill Unit · Lili Organization</p>
+        </div>
+      </footer>
     </div>
   );
 }
