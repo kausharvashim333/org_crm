@@ -309,40 +309,40 @@ export default function ExcelAdminPortal() {
 
       {/* Left Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#070b14] text-white flex flex-col justify-between transition-transform duration-300 ${
+        className={`fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 left-0 z-50 w-64 bg-[#070b14] text-white flex flex-col justify-between transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } border-r border-slate-800 shrink-0`}
       >
-        <div className="p-5 border-b border-slate-800 space-y-4">
+        <div className="px-3.5 py-3 border-b border-slate-800 space-y-2.5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               {deptConfig?.logo ? (
                 <img
                   src={deptConfig.logo.startsWith('/uploads/') ? `/api${deptConfig.logo}` : deptConfig.logo}
                   alt={unit.shortName}
-                  className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shrink-0"
+                  className="w-9 h-9 rounded-xl object-contain bg-white p-0.5 shrink-0"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center font-black">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center font-black text-xs shrink-0">
                   {unit.codePrefix.slice(0, 2)}
                 </div>
               )}
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Unit Admin Panel</p>
-                <h2 className="font-extrabold text-sm leading-tight">{deptConfig?.shortLabel || unit.shortName} Center</h2>
+              <div className="min-w-0">
+                <p className="text-[9px] font-bold uppercase tracking-widest text-cyan-300">Unit Admin Panel</p>
+                <h2 className="font-extrabold text-xs leading-tight truncate">{deptConfig?.shortLabel || unit.shortName} Center</h2>
               </div>
             </div>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
               <X className="w-5 h-5" />
             </button>
           </div>
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
-            <p className="font-bold text-white">{user?.name || `${unit.shortName} Admin`}</p>
-            <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+          <div className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px]">
+            <p className="font-bold text-white truncate">{user?.name || `${unit.shortName} Admin`}</p>
+            <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-2.5 py-2 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.key;
@@ -354,31 +354,31 @@ export default function ExcelAdminPortal() {
                   setActiveTab(item.key);
                   setSidebarOpen(false);
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition-all ${
                   active ? 'bg-blue-600 text-white shadow-md' : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800 space-y-2">
+        <div className="p-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
           <Link
             to={`/department/${unit.slug}`}
             target="_blank"
-            className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-bold flex items-center justify-center gap-2"
+            className="py-1.5 px-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 text-[11px] font-bold flex items-center justify-center gap-1.5"
           >
-            <ExternalLink className="w-3.5 h-3.5" /> Public Unit Page
+            <ExternalLink className="w-3 h-3" /> Unit Page
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full py-2 px-3 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+            className="py-1.5 px-2 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors"
           >
-            <LogOut className="w-3.5 h-3.5" /> Sign Out
+            <LogOut className="w-3 h-3" /> Sign Out
           </button>
         </div>
       </aside>

@@ -179,7 +179,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
       {/* Sidebar Container */}
       <div className={`w-64 bg-slate-900 text-white min-h-screen flex flex-col fixed top-0 left-0 bottom-0 z-50 transition-transform duration-300 ease-in-out md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         {/* Header */}
-        <div className="px-4 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div className="px-3.5 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             {(() => {
               const logo = role === 'super_admin' ? orgSettings?.logo : user?.partner?.logo;
@@ -227,7 +227,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-3 px-2.5 space-y-0.5">
+        <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5">
           {categories.map((cat) => {
             const hasMultiple = cat.links.length > 1;
             const isActive = isCategoryActive(cat);
@@ -240,7 +240,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
                   key={cat.label}
                   to={link.to}
                   onClick={() => onClose?.()}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all ${
+                  className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-all ${
                     isLinkActive(link.to)
                       ? 'bg-primary-600 text-white'
                       : 'text-slate-400 hover:bg-slate-800 hover:text-white'
@@ -256,7 +256,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
               <div key={cat.label}>
                 <button
                   onClick={() => toggleCategory(cat.label)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-all ${
                     isActive ? 'text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
@@ -265,13 +265,13 @@ export default function Sidebar({ role, isOpen, onClose }) {
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpenCat ? 'rotate-180' : ''}`} />
                 </button>
                 {isOpenCat && (
-                  <div className="ml-4 mt-0.5 space-y-0.5 border-l border-slate-800 pl-2.5">
+                  <div className="ml-3.5 mt-0.5 space-y-0.5 border-l border-slate-800 pl-2">
                     {cat.links.map((link) => (
                       <Link
                         key={link.to}
                         to={link.to}
                         onClick={() => onClose?.()}
-                        className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[13px] transition-all ${
+                        className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-xs transition-all ${
                           isLinkActive(link.to)
                             ? 'bg-primary-600/90 text-white'
                             : 'text-slate-500 hover:bg-slate-800 hover:text-white'
@@ -289,7 +289,7 @@ export default function Sidebar({ role, isOpen, onClose }) {
         </nav>
 
       {/* Footer */}
-      <div className="px-2.5 py-3 border-t border-slate-800">
+      <div className="px-2.5 py-2 border-t border-slate-800">
         <div className="flex items-center gap-2 mb-2.5 px-1">
           <div className="relative">
             <button onClick={() => setNotifOpen(!notifOpen)} className="relative p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
