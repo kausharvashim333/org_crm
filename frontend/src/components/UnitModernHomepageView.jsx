@@ -618,7 +618,8 @@ export default function UnitModernHomepageView({
               src={fixUrl(hero.bannerImage || preset.heroBannerFallback)}
               alt=""
               aria-hidden="true"
-              className="w-full h-full object-cover object-center opacity-40"
+              className="w-full h-full object-cover object-center"
+              style={{ opacity: Math.min(1, Math.max(0, Number(hero.bannerOpacity ?? 40) / 100)) }}
             />
             <div
               className={`absolute inset-0 ${

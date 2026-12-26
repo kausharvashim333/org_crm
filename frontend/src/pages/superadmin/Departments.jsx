@@ -539,6 +539,20 @@ export default function Departments() {
                     />
                   </label>
                 </div>
+                <div className="flex items-center gap-3 mt-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <label className="text-xs font-bold text-slate-600 whitespace-nowrap">
+                    Background Opacity: <span className="text-indigo-600">{hero.bannerOpacity ?? 40}%</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value={hero.bannerOpacity ?? 40}
+                    onChange={(e) => setDeptDetail({ ...deptDetail, hero: { ...hero, bannerOpacity: Number(e.target.value) } })}
+                    className="flex-1 accent-indigo-600 cursor-pointer"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>

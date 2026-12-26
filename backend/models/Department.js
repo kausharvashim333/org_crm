@@ -19,6 +19,7 @@ const departmentSchema = new mongoose.Schema({
     subheading: { type: String, default: '' },
     description: { type: String, default: '' },
     bannerImage: { type: String, default: '' },
+    bannerOpacity: { type: Number, default: 40 },
     ctaPrimaryText: { type: String, default: 'Apply for Admission' },
     ctaPrimaryLink: { type: String, default: '/admission' },
     ctaSecondaryText: { type: String, default: 'Explore Courses' },

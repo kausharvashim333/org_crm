@@ -1214,6 +1214,20 @@ export default function ExcelAdminPortal() {
                       </button>
                     </>
                   )}
+                  <div className="flex items-center gap-2.5 ml-auto bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                    <label className="text-[11px] font-bold text-slate-600 whitespace-nowrap">
+                      Background Opacity: <span className="text-indigo-600">{deptConfig.hero?.bannerOpacity ?? 40}%</span>
+                    </label>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="5"
+                      value={deptConfig.hero?.bannerOpacity ?? 40}
+                      onChange={(e) => setDeptConfig({ ...deptConfig, hero: { ...(deptConfig.hero || {}), bannerOpacity: Number(e.target.value) } })}
+                      className="w-28 accent-indigo-600 cursor-pointer"
+                    />
+                  </div>
                 </div>
               </div>
 
