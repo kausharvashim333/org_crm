@@ -129,6 +129,7 @@ const UNIT_PRESETS = {
     seoSubtitle: 'Financial Markets & Technical Analysis Academy',
     seoDescription: 'Structured stock market literacy covering technical analysis, candlestick charting, fundamental research, and disciplined risk management.',
     heroBadgeFallback: 'Institutional Market Academy',
+    heroBannerFallback: '/images/stock-candlestick-hero.jpg',
     heroDescFallback: 'Structured capital market education covering equity analysis, live charting tools, derivatives concepts, and disciplined risk management.',
     ctaPrimaryFallback: 'Apply for Admission',
     ctaSecondaryFallback: 'Explore Market Programs',
@@ -637,8 +638,8 @@ export default function UnitModernHomepageView({
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 space-y-8">
-          {/* Framed Hero Banner (when uploaded in Admin) */}
-          {hero.bannerImage && (
+          {/* Framed Hero Banner (uploaded in Admin or preset candlestick chart) */}
+          {(hero.bannerImage || preset.heroBannerFallback) && (
             <div
               className={`relative rounded-3xl overflow-hidden p-1.5 sm:p-2 shadow-2xl border group ${
                 isDarkHero ? 'bg-white/10 border-white/15' : 'bg-white border-slate-200/90'
@@ -646,7 +647,7 @@ export default function UnitModernHomepageView({
             >
               <div className="relative rounded-2xl overflow-hidden bg-slate-900">
                 <img
-                  src={fixUrl(hero.bannerImage)}
+                  src={fixUrl(hero.bannerImage || preset.heroBannerFallback)}
                   alt={hero.heading || department.name}
                   className="w-full h-[200px] sm:h-[300px] lg:h-[380px] object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
                 />
@@ -674,7 +675,7 @@ export default function UnitModernHomepageView({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Column (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
-              {!hero.bannerImage && (
+              {!(hero.bannerImage || preset.heroBannerFallback) && (
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span
                     className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider shadow-xs ${

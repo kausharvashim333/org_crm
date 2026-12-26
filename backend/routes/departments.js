@@ -38,6 +38,7 @@ const DEFAULT_DEPARTMENTS = [
       heading: "Stock Master's Academy",
       subheading: 'Technical Analysis • Fundamental Research • Price Action • Risk Management',
       description: 'Structured capital market education covering equity analysis, charting tools, derivatives concepts, and disciplined risk management.',
+      bannerImage: '/images/stock-candlestick-hero.jpg',
       ctaPrimaryText: 'Apply for Admission',
       ctaPrimaryLink: '/admission',
       ctaSecondaryText: 'Explore Courses',
