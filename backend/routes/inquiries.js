@@ -799,7 +799,7 @@ router.get('/reports', protect, leadAdminOrSuperAdmin, async (req, res) => {
         { $match: baseScope },
         { $group: { _id: { $ifNull: ['$stage', 'new'] }, count: { $sum: 1 } } },
       ]),
-      User.find({ role: { $in: ['staff', 'lead_admin'] } })
+      User.find({ role: { $in: ['staff', 'counsellor', 'lead_admin'] } })
         .select('name email phone role staffType isActive autoAssignLeads dailyLeadCap lastLogin')
         .sort({ createdAt: 1 })
         .lean(),

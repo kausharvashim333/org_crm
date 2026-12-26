@@ -115,7 +115,7 @@ export default function LeadAdminDashboard() {
         },
         {
           id: 'sec-telecallers',
-          label: 'Telecaller Progress',
+          label: 'Telecallers & Sales Report',
           icon: Award,
           badge: meta.teamCount || null,
           active: activeSection === 'telecaller_progress',

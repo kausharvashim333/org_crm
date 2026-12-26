@@ -103,6 +103,9 @@ export default function LeadReportsPanel({ view = 'reports', onInspectMemberLead
 
   const filteredMembers = (telecallerProgress || []).filter((m) => {
     if (roleFilter === 'all') return true;
+    if (roleFilter === 'telecaller') {
+      return m.staffType === 'telecaller' || m.role === 'counsellor' || (!m.staffType && m.role === 'staff');
+    }
     return m.staffType === roleFilter;
   });
 
@@ -326,8 +329,8 @@ export default function LeadReportsPanel({ view = 'reports', onInspectMemberLead
         </>
       )}
 
-      {/* VIEW B: TELECALLER & SALES PROGRESS REPORT */}
-      {view === 'telecallers' && (
+      {/* VIEW B: TELECALLER & SALES PROGRESS REPORT (Also shown in Executive Reports) */}
+      {(view === 'telecallers' || view === 'reports') && (
         <>
           {/* Filter + Top Performers Podium */}
           <div className="flex flex-wrap items-center justify-between gap-3">
