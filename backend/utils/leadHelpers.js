@@ -345,6 +345,38 @@ async function markLeadConverted({ leadId, phone, unitScope, studentId, user }) 
   }
 }
 
+/**
+ * Appends a counsellor/admin remark to an inquiry and syncs latestRemark + timeline.
+ */
+function appendCounsellorRemark(inquiry, user, remarkText) {
+  const clean = String(remarkText || '').trim();
+  if (!clean || !inquiry) return false;
+  const now = new Date();
+  const byName = user?.name || 'Counsellor';
+  const byRole = user?.staffType || user?.role || 'counsellor';
+  inquiry.counsellorRemarks = inquiry.counsellorRemarks || [];
+  inquiry.counsellorRemarks.push({
+    remark: clean,
+    addedBy: user?._id,
+    addedByName: byName,
+    addedByRole: byRole,
+    createdAt: now,
+  });
+  inquiry.latestRemark = clean;
+  inquiry.latestRemarkBy = byName;
+  inquiry.latestRemarkAt = now;
+  inquiry.activities = inquiry.activities || [];
+  inquiry.activities.push({
+    action: 'remark_added',
+    summary: `Remark: ${clean}`,
+    addedBy: user?._id,
+    addedByName: byName,
+    addedByRole: byRole,
+    createdAt: now,
+  });
+  return true;
+}
+
 module.exports = {
   normalizePhone,
   generateLeadCode,
@@ -355,4 +387,5 @@ module.exports = {
   pickRoundRobinAssignee,
   createOrMergePublicLead,
   markLeadConverted,
+  appendCounsellorRemark,
 };

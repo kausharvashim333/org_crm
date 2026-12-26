@@ -43,6 +43,7 @@ export default function LeadDetailDrawer({
   partnerSlug = '',
   onStageChange,
   onAddFollowUp,
+  onAddRemark,
   onAssign,
   onHandover,
 }) {
@@ -53,6 +54,8 @@ export default function LeadDetailDrawer({
     nextFollowUpAt: '',
     priority: lead?.priority || 'warm',
   });
+  const [remarkText, setRemarkText] = useState('');
+  const [savingRemark, setSavingRemark] = useState(false);
   const [handoverExecId, setHandoverExecId] = useState('');
   const [handoverNote, setHandoverNote] = useState('');
   const [saving, setSaving] = useState(false);
@@ -108,6 +111,23 @@ export default function LeadDetailDrawer({
       setFollowUpForm((prev) => ({ ...prev, note: '', nextFollowUpAt: '' }));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleRemarkSubmit = async (e) => {
+    e.preventDefault();
+    const clean = remarkText.trim();
+    if (!clean) return;
+    setSavingRemark(true);
+    try {
+      if (onAddRemark) {
+        await onAddRemark(lead._id, clean);
+      } else if (onAddFollowUp) {
+        await onAddFollowUp(lead._id, { followUpType: 'call', outcome: 'connected', note: clean });
+      }
+      setRemarkText('');
+    } finally {
+      setSavingRemark(false);
     }
   };
 
@@ -258,6 +278,21 @@ export default function LeadDetailDrawer({
                   <option key={s.value} value={s.value}>{s.label}</option>
                 ))}
               </select>
+              {lead.stage === 'lost' && (
+                <select
+                  value={lead.lostReason || ''}
+                  onChange={(e) => onStageChange(lead._id, { stage: 'lost', lostReason: e.target.value })}
+                  className="input-field text-[11px] py-1.5 mt-1.5 border-rose-200 bg-rose-50/60 text-rose-800"
+                >
+                  <option value="">Select Lost Reason...</option>
+                  <option value="Fee High">Fee High</option>
+                  <option value="Not Interested">Not Interested</option>
+                  <option value="Joined Elsewhere">Joined Elsewhere</option>
+                  <option value="Wrong Number">Wrong Number</option>
+                  <option value="No Response">No Response</option>
+                  <option value="Other">Other</option>
+                </select>
+              )}
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Priority</label>
@@ -390,6 +425,49 @@ export default function LeadDetailDrawer({
                 <Send className="w-3.5 h-3.5" /> Save Log
               </button>
             </div>
+          </form>
+
+          {/* Counsellor Remarks (visible to Department Admin) */}
+          <form onSubmit={handleRemarkSubmit} className="bg-amber-50/60 rounded-2xl border border-amber-200 p-4 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black uppercase tracking-wider text-amber-950">
+                Counsellor Remarks (Visible to Department Admin)
+              </h3>
+              {lead.counsellorRemarks?.length > 0 && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  {lead.counsellorRemarks.length} remark(s)
+                </span>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Write counsellor remark (e.g., Interested in weekend batch, will visit tomorrow)..."
+                value={remarkText}
+                onChange={(e) => setRemarkText(e.target.value)}
+                className="input-field text-xs py-2 flex-1 bg-white"
+              />
+              <button
+                type="submit"
+                disabled={savingRemark || !remarkText.trim()}
+                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" /> {savingRemark ? 'Saving...' : 'Save Remark'}
+              </button>
+            </div>
+            {Array.isArray(lead.counsellorRemarks) && lead.counsellorRemarks.length > 0 && (
+              <div className="space-y-1.5 max-h-36 overflow-y-auto pt-1">
+                {[...lead.counsellorRemarks].reverse().map((r, i) => (
+                  <div key={i} className="bg-white rounded-xl border border-amber-100 px-3 py-2 text-xs">
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                      <span className="font-bold text-amber-800">{r.addedByName || 'Counsellor'}</span>
+                      <span>{r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</span>
+                    </div>
+                    <p className="text-slate-800 mt-0.5">{r.remark}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </form>
 
           {/* Activity Timeline */}

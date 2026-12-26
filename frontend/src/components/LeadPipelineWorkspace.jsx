@@ -3,6 +3,7 @@ import {
   getInquiries,
   updateInquiryStatus,
   addFollowUp,
+  addLeadRemark,
   deleteInquiry,
   assignInquiry,
   handoverLead,
@@ -233,6 +234,18 @@ export default function LeadPipelineWorkspace({
       getInquiryStats().then((r) => setStats(r.data.stats)).catch(() => {});
     } catch {
       showError('Failed to log activity');
+    }
+  };
+
+  const handleAddRemark = async (leadId, remark) => {
+    try {
+      const res = await addLeadRemark(leadId, remark);
+      const updated = res.data.inquiry;
+      setLeads((prev) => prev.map((l) => (l._id === leadId ? updated : l)));
+      if (activeLead?._id === leadId) setActiveLead(updated);
+      showSuccess('Remark saved');
+    } catch {
+      showError('Failed to save remark');
     }
   };
 
@@ -1104,6 +1117,7 @@ export default function LeadPipelineWorkspace({
           canHandover={!isTelecaller || isManager || isTelecaller}
           onStageChange={handleStageChange}
           onAddFollowUp={handleAddFollowUp}
+          onAddRemark={handleAddRemark}
           onAssign={handleAssignOne}
           onHandover={handleHandover}
         />

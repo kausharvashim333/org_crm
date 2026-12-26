@@ -804,7 +804,7 @@ router.post('/admin/certificates', protect, unitAdminOnly, async (req, res) => {
 });
 
 // ---- Inquiries / Leads (Unit Isolated with Counsellor Assignment & Reports) ----
-const { createOrMergePublicLead, stageToStatus, statusToStage } = require('../utils/leadHelpers');
+const { createOrMergePublicLead, stageToStatus, statusToStage, appendCounsellorRemark } = require('../utils/leadHelpers');
 const { buildUnitLeadScopeFilter } = require('../utils/departmentMatcher');
 
 router.get('/admin/inquiries', protect, unitAdminOnly, async (req, res) => {
@@ -880,20 +880,49 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
     const counsellorMap = new Map();
     const sourceMap = new Map();
     const courseMap = new Map();
+    const lostReasonMap = new Map();
+    const dailyMap = new Map();
+    let responseMinutesSum = 0;
+    let responseCount = 0;
 
     leads.forEach((l) => {
       const stage = l.stage || 'new';
       const priority = l.priority || 'warm';
       const isClosed = stage === 'converted' || stage === 'lost';
       if (stage === 'converted') convertedLeads += 1;
-      else if (stage === 'lost') lostLeads += 1;
-      else openLeads += 1;
+      else if (stage === 'lost') {
+        lostLeads += 1;
+        const reason = String(l.lostReason || '').trim() || 'Not Specified';
+        lostReasonMap.set(reason, (lostReasonMap.get(reason) || 0) + 1);
+      } else openLeads += 1;
 
       stageMap.set(stage, (stageMap.get(stage) || 0) + 1);
       priorityMap.set(priority, (priorityMap.get(priority) || 0) + 1);
 
       const calls = Number(l.callCount || 0);
       totalCalls += calls;
+
+      // Daily trend bucket
+      const dayKey = l.createdAt ? new Date(l.createdAt).toISOString().slice(0, 10) : 'unknown';
+      const dayEntry = dailyMap.get(dayKey) || { date: dayKey, count: 0, converted: 0 };
+      dayEntry.count += 1;
+      if (stage === 'converted') dayEntry.converted += 1;
+      dailyMap.set(dayKey, dayEntry);
+
+      // First response time (minutes from createdAt to first call/remark/contact)
+      const firstResponseAct = (l.activities || []).find((a) =>
+        ['call_logged', 'whatsapp_sent', 'note_added', 'remark_added'].includes(a.action)
+      );
+      const firstTouch = l.lastContactedAt || firstResponseAct?.createdAt;
+      let leadRespMin = null;
+      if (firstTouch && l.createdAt) {
+        const diffMin = Math.max(0, Math.round((new Date(firstTouch) - new Date(l.createdAt)) / 60000));
+        if (diffMin <= 60 * 24 * 60) {
+          leadRespMin = diffMin;
+          responseMinutesSum += diffMin;
+          responseCount += 1;
+        }
+      }
 
       const isOverdue = !isClosed && l.nextFollowUpAt && new Date(l.nextFollowUpAt) < now;
       if (isOverdue) overdueFollowUps += 1;
@@ -927,6 +956,8 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
           lost: 0,
           callsLogged: 0,
           overdue: 0,
+          responseSum: 0,
+          responseSamples: 0,
         };
         cEntry.totalAssigned += 1;
         if (stage === 'converted') cEntry.converted += 1;
@@ -934,6 +965,10 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
         else cEntry.openLeads += 1;
         cEntry.callsLogged += calls;
         if (isOverdue) cEntry.overdue += 1;
+        if (leadRespMin !== null) {
+          cEntry.responseSum += leadRespMin;
+          cEntry.responseSamples += 1;
+        }
         counsellorMap.set(cid, cEntry);
       } else {
         unassignedLeads += 1;
@@ -942,10 +977,25 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
 
     const counsellorBreakdown = Array.from(counsellorMap.values())
       .map((c) => ({
-        ...c,
+        _id: c._id,
+        name: c.name,
+        email: c.email,
+        role: c.role,
+        totalAssigned: c.totalAssigned,
+        openLeads: c.openLeads,
+        converted: c.converted,
+        lost: c.lost,
+        callsLogged: c.callsLogged,
+        overdue: c.overdue,
         conversionRate: c.totalAssigned > 0 ? Math.round((c.converted / c.totalAssigned) * 100) : 0,
+        avgResponseMinutes: c.responseSamples > 0 ? Math.round(c.responseSum / c.responseSamples) : null,
       }))
       .sort((a, b) => b.totalAssigned - a.totalAssigned);
+
+    const dailyTrend = Array.from(dailyMap.values())
+      .filter((d) => d.date !== 'unknown')
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-14);
 
     res.json({
       success: true,
@@ -961,12 +1011,15 @@ router.get('/admin/inquiries/reports', protect, unitAdminOnly, async (req, res) 
         overdueFollowUps,
         todayDueFollowUps,
         totalCalls,
+        avgResponseMinutes: responseCount > 0 ? Math.round(responseMinutesSum / responseCount) : null,
       },
       stageBreakdown: Array.from(stageMap.entries()).map(([stage, count]) => ({ stage, count })),
       priorityBreakdown: Array.from(priorityMap.entries()).map(([priority, count]) => ({ priority, count })),
       counsellorBreakdown,
       sourceBreakdown: Array.from(sourceMap.values()).sort((a, b) => b.count - a.count).slice(0, 8),
       courseBreakdown: Array.from(courseMap.values()).sort((a, b) => b.count - a.count).slice(0, 8),
+      lostReasonBreakdown: Array.from(lostReasonMap.entries()).map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count),
+      dailyTrend,
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -1041,13 +1094,114 @@ router.post('/admin/inquiries', protect, unitAdminOnly, async (req, res) => {
   }
 });
 
+router.post('/admin/inquiries/bulk-assign', protect, unitAdminOnly, async (req, res) => {
+  try {
+    const { leadIds = [], assignedTo, mode = 'single' } = req.body;
+    const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
+
+    const targetLeads = leadIds.length > 0
+      ? await Inquiry.find({ _id: { $in: leadIds }, ...scopeFilter })
+      : await Inquiry.find({ ...scopeFilter, assignedTo: null, stage: { $nin: ['converted', 'lost'] } });
+
+    if (targetLeads.length === 0) {
+      return res.json({ success: true, updatedCount: 0, message: 'No matching leads found' });
+    }
+
+    let assignees = [];
+    if (mode === 'auto_distribute') {
+      assignees = await User.find({
+        role: { $in: ['counsellor', 'staff', 'lead_admin'] },
+        isActive: { $ne: false },
+        $or: [
+          { unitScope: UNIT_SCOPE },
+          { unitScope: { $in: [null, ''] } },
+          { unitScope: { $exists: false } },
+        ],
+      }).select('name role staffType');
+      if (assignees.length === 0) {
+        return res.status(400).json({ success: false, message: 'No active counsellors available for auto-distribution' });
+      }
+    } else if (assignedTo) {
+      const targetUser = await User.findById(assignedTo).select('name role staffType');
+      if (!targetUser) return res.status(404).json({ success: false, message: 'Counsellor / staff not found' });
+      assignees = [targetUser];
+    }
+
+    const now = new Date();
+    for (let i = 0; i < targetLeads.length; i += 1) {
+      const lead = targetLeads[i];
+      const chosen = assignees.length > 0 ? assignees[i % assignees.length] : null;
+      lead.assignedTo = chosen ? chosen._id : null;
+      lead.assignedBy = req.user._id;
+      lead.assignedAt = chosen ? now : null;
+      if (chosen) {
+        if (chosen.staffType === 'sales_executive') lead.salesExecutiveId = chosen._id;
+        else lead.telecallerId = chosen._id;
+      }
+      lead.activities.push({
+        action: 'assigned',
+        summary: chosen
+          ? `${mode === 'auto_distribute' ? 'Auto-distributed' : 'Bulk assigned'} to ${chosen.name} (${chosen.staffType || chosen.role})`
+          : 'Bulk unassigned',
+        addedBy: req.user._id,
+        addedByName: req.user.name,
+        addedByRole: req.user.role,
+        createdAt: now,
+      });
+      await lead.save();
+    }
+
+    res.json({ success: true, updatedCount: targetLeads.length });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post('/admin/inquiries/import', protect, unitAdminOnly, async (req, res) => {
+  try {
+    const { leads = [], assignedTo = '' } = req.body;
+    if (!Array.isArray(leads) || leads.length === 0) {
+      return res.status(400).json({ success: false, message: 'No leads provided to import' });
+    }
+    let created = 0;
+    let merged = 0;
+    let skipped = 0;
+    for (const row of leads.slice(0, 500)) {
+      if (!row?.name || !row?.phone) {
+        skipped += 1;
+        continue;
+      }
+      const { isDuplicate } = await createOrMergePublicLead({
+        type: 'student',
+        name: String(row.name).trim(),
+        phone: String(row.phone).trim(),
+        email: row.email ? String(row.email).trim() : '',
+        city: row.city ? String(row.city).trim() : '',
+        courseInterest: row.courseInterest || row.course || '',
+        message: row.message || row.remark || '',
+        priority: ['hot', 'warm', 'cold'].includes(row.priority) ? row.priority : 'warm',
+        source: row.source || `${UNIT.key}_csv_import`,
+        departmentSlug: UNIT_SCOPE,
+        unitScope: UNIT_SCOPE,
+        assignedTo: assignedTo || undefined,
+        addedByUser: req.user,
+      });
+      if (isDuplicate) merged += 1;
+      else created += 1;
+    }
+    res.status(201).json({ success: true, created, merged, skipped });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.put('/admin/inquiries/:id', protect, unitAdminOnly, async (req, res) => {
   try {
     const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
     const inquiry = await Inquiry.findOne({ _id: req.params.id, ...scopeFilter });
     if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' });
 
-    const { status, stage, priority } = req.body;
+    const { status, stage, priority, lostReason } = req.body;
     const prevStage = inquiry.stage || 'new';
     const nextStage = stage || (status ? statusToStage(status) : prevStage);
     const nextStatus = status || stageToStatus(nextStage);
@@ -1055,11 +1209,12 @@ router.put('/admin/inquiries/:id', protect, unitAdminOnly, async (req, res) => {
     inquiry.stage = nextStage;
     inquiry.status = nextStatus;
     if (priority) inquiry.priority = priority;
+    if (lostReason !== undefined) inquiry.lostReason = lostReason;
     if (nextStage === 'converted' && !inquiry.convertedAt) inquiry.convertedAt = new Date();
-    if (prevStage !== nextStage || priority) {
+    if (prevStage !== nextStage || priority || lostReason) {
       inquiry.activities.push({
         action: 'stage_changed',
-        summary: `Updated stage: ${prevStage} → ${nextStage}${priority ? ` • Priority: ${priority}` : ''}`,
+        summary: `Updated stage: ${prevStage} → ${nextStage}${priority ? ` • Priority: ${priority}` : ''}${lostReason ? ` • Reason: ${lostReason}` : ''}`,
         stageFrom: prevStage,
         stageTo: nextStage,
         addedBy: req.user._id,
@@ -1075,6 +1230,29 @@ router.put('/admin/inquiries/:id', protect, unitAdminOnly, async (req, res) => {
   }
 });
 
+router.post('/admin/inquiries/:id/remark', protect, unitAdminOnly, async (req, res) => {
+  try {
+    const { remark } = req.body;
+    if (!remark || !String(remark).trim()) {
+      return res.status(400).json({ success: false, message: 'Remark text is required' });
+    }
+    const scopeFilter = await buildUnitLeadScopeFilter(UNIT_SCOPE);
+    const inquiry = await Inquiry.findOne({ _id: req.params.id, ...scopeFilter });
+    if (!inquiry) return res.status(404).json({ success: false, message: 'Inquiry not found' });
+
+    appendCounsellorRemark(inquiry, req.user, remark);
+    await inquiry.save();
+    const populated = await Inquiry.findById(inquiry._id)
+      .populate('assignedTo', 'name email phone role staffType')
+      .populate('assignedBy', 'name role')
+      .populate('telecallerId', 'name role')
+      .populate('salesExecutiveId', 'name role');
+    res.json({ success: true, inquiry: populated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.post('/admin/inquiries/:id/followup', protect, unitAdminOnly, async (req, res) => {
   try {
     const { note, outcome, followUpType, nextFollowUpAt, priority } = req.body;
@@ -1084,6 +1262,19 @@ router.post('/admin/inquiries/:id/followup', protect, unitAdminOnly, async (req,
 
     const noteText = note || outcome || 'Follow-up logged';
     inquiry.followUpNotes.push({ note: noteText, date: new Date(), addedBy: req.user._id });
+    if (note && String(note).trim()) {
+      inquiry.latestRemark = String(note).trim();
+      inquiry.latestRemarkBy = req.user.name;
+      inquiry.latestRemarkAt = new Date();
+      inquiry.counsellorRemarks = inquiry.counsellorRemarks || [];
+      inquiry.counsellorRemarks.push({
+        remark: String(note).trim(),
+        addedBy: req.user._id,
+        addedByName: req.user.name,
+        addedByRole: req.user.role,
+        createdAt: new Date(),
+      });
+    }
     inquiry.lastContactedAt = new Date();
     if (!followUpType || followUpType === 'call') inquiry.callCount = (inquiry.callCount || 0) + 1;
     if (followUpType) inquiry.followUpType = followUpType;

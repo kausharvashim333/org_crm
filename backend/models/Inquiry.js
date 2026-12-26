@@ -89,6 +89,18 @@ const inquirySchema = new mongoose.Schema({
     createdAt: { type: Date, default: Date.now },
   }],
 
+  // Counsellor Remarks (visible across Staff Desk & Department Admin Panel)
+  latestRemark: { type: String, default: '' },
+  latestRemarkBy: { type: String, default: '' },
+  latestRemarkAt: { type: Date },
+  counsellorRemarks: [{
+    remark: { type: String, required: true, trim: true },
+    addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    addedByName: { type: String, default: 'Counsellor' },
+    addedByRole: { type: String, default: 'counsellor' },
+    createdAt: { type: Date, default: Date.now },
+  }],
+
   // Unit Isolation & Selective Sharing
   unitScope: { type: String, default: '' },
   sharedWithSuperAdmin: { type: Boolean, default: false },

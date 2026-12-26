@@ -17,6 +17,7 @@ const {
   getLeadSettings,
   notifyAssignee,
   createOrMergePublicLead,
+  appendCounsellorRemark,
 } = require('../utils/leadHelpers');
 
 const router = express.Router();
@@ -1043,6 +1044,34 @@ router.put('/:id/status', protect, partnerOrAdmin, async (req, res) => {
   }
 });
 
+// Add dedicated counsellor remark (visible in Staff Desk & Department Admin Panel)
+router.post('/:id/remark', protect, partnerOrAdmin, async (req, res) => {
+  try {
+    const { remark } = req.body;
+    if (!remark || !String(remark).trim()) {
+      return res.status(400).json({ success: false, message: 'Remark text is required' });
+    }
+    const inquiry = await Inquiry.findById(req.params.id);
+    if (!inquiry) return res.status(404).json({ success: false, message: 'Lead not found' });
+
+    if (req.user.role === 'partner' && (!req.user.partnerId || String(inquiry.partnerId) !== String(req.user.partnerId))) {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+    if (req.user.role === 'staff') {
+      const uid = String(req.user._id);
+      const isMine = [inquiry.assignedTo, inquiry.telecallerId, inquiry.salesExecutiveId].some((v) => v && String(v) === uid);
+      if (!isMine) return res.status(403).json({ success: false, message: 'Not authorized for this lead' });
+    }
+
+    appendCounsellorRemark(inquiry, req.user, remark);
+    await inquiry.save();
+    const populated = await Inquiry.findById(inquiry._id).populate(POPULATE_FIELDS);
+    res.json({ success: true, inquiry: populated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.post('/:id/followup', protect, partnerOrAdmin, async (req, res) => {
   try {
     const { note, outcome, followUpType, nextFollowUpAt, stage, priority } = req.body;
@@ -1060,6 +1089,19 @@ router.post('/:id/followup', protect, partnerOrAdmin, async (req, res) => {
 
     const noteText = note || outcome || 'Follow-up logged';
     inquiry.followUpNotes.push({ note: noteText, date: new Date(), addedBy: req.user._id });
+    if (note && String(note).trim()) {
+      inquiry.latestRemark = String(note).trim();
+      inquiry.latestRemarkBy = req.user.name;
+      inquiry.latestRemarkAt = new Date();
+      inquiry.counsellorRemarks = inquiry.counsellorRemarks || [];
+      inquiry.counsellorRemarks.push({
+        remark: String(note).trim(),
+        addedBy: req.user._id,
+        addedByName: req.user.name,
+        addedByRole: req.user.staffType || req.user.role,
+        createdAt: new Date(),
+      });
+    }
 
     const prevStage = inquiry.stage || 'new';
     let nextStage = stage || prevStage;
@@ -1091,6 +1133,34 @@ router.post('/:id/followup', protect, partnerOrAdmin, async (req, res) => {
       createdAt: new Date(),
     });
 
+    await inquiry.save();
+    const populated = await Inquiry.findById(inquiry._id).populate(POPULATE_FIELDS);
+    res.json({ success: true, inquiry: populated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Add dedicated counsellor remark (visible in Staff Desk & Department Admin Panel)
+router.post('/:id/remark', protect, partnerOrAdmin, async (req, res) => {
+  try {
+    const { remark } = req.body;
+    if (!remark || !String(remark).trim()) {
+      return res.status(400).json({ success: false, message: 'Remark text is required' });
+    }
+    const inquiry = await Inquiry.findById(req.params.id);
+    if (!inquiry) return res.status(404).json({ success: false, message: 'Lead not found' });
+
+    if (req.user.role === 'partner' && (!req.user.partnerId || String(inquiry.partnerId) !== String(req.user.partnerId))) {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+    if (req.user.role === 'staff') {
+      const uid = String(req.user._id);
+      const isMine = [inquiry.assignedTo, inquiry.telecallerId, inquiry.salesExecutiveId].some((v) => v && String(v) === uid);
+      if (!isMine) return res.status(403).json({ success: false, message: 'Not authorized for this lead' });
+    }
+
+    appendCounsellorRemark(inquiry, req.user, remark);
     await inquiry.save();
     const populated = await Inquiry.findById(inquiry._id).populate(POPULATE_FIELDS);
     res.json({ success: true, inquiry: populated });
