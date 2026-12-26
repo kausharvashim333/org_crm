@@ -23,6 +23,12 @@ class ErrorBoundary extends Component {
       if (this.props.fallback) {
         return this.props.fallback(this.state.error, this.handleReset);
       }
+      const msg = this.state.error?.message || '';
+      const isChunkError =
+        msg.includes('Failed to fetch dynamically imported module') ||
+        msg.includes('is not a valid JavaScript MIME type') ||
+        msg.includes('Loading chunk') ||
+        msg.includes('Importing a module script failed');
       return (
         <div className="min-h-[300px] flex items-center justify-center p-6">
           <div className="text-center max-w-md">
@@ -31,15 +37,19 @@ class ErrorBoundary extends Component {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h3 className="text-base font-bold text-slate-900 mb-1">Something went wrong</h3>
+            <h3 className="text-base font-bold text-slate-900 mb-1">
+              {isChunkError ? 'New update available' : 'Something went wrong'}
+            </h3>
             <p className="text-sm text-slate-500 mb-4">
-              {this.state.error?.message || 'An unexpected error occurred while rendering this section.'}
+              {isChunkError
+                ? 'A newer version of the application was deployed. Please reload the page to load the latest files.'
+                : (msg || 'An unexpected error occurred while rendering this section.')}
             </p>
             <button
-              onClick={this.handleReset}
+              onClick={isChunkError ? () => window.location.reload() : this.handleReset}
               className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
             >
-              Try Again
+              {isChunkError ? 'Reload Page' : 'Try Again'}
             </button>
           </div>
         </div>

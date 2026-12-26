@@ -1,6 +1,40 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy as reactLazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { getCachedSettings, applySettings } from './hooks/useOrgSettings';
+
+// Auto-recover when a new deployment replaces chunk filenames while a tab has old index.html cached
+const triggerStaleChunkReload = () => {
+  try {
+    const last = Number(sessionStorage.getItem('chunk_reload_ts') || 0);
+    if (Date.now() - last > 10000) {
+      sessionStorage.setItem('chunk_reload_ts', String(Date.now()));
+      window.location.reload();
+      return true;
+    }
+  } catch {}
+  return false;
+};
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    triggerStaleChunkReload();
+  });
+}
+
+const lazy = (importFn) =>
+  reactLazy(async () => {
+    try {
+      const mod = await importFn();
+      try { sessionStorage.removeItem('chunk_reload_ts'); } catch {}
+      return mod;
+    } catch (err) {
+      if (triggerStaleChunkReload()) {
+        return new Promise(() => {});
+      }
+      throw err;
+    }
+  });
 
 import { SuperAdminRoute, PartnerRoute, CounsellorRoute, TrainerRoute, ExcelAdminRoute, ExcelStudentRoute, LeadAdminRoute, StaffRoute } from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
