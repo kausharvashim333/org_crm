@@ -60,6 +60,7 @@ const UNIT_PRESETS = {
     seoSubtitle: 'Modern Skill & IT Training',
     seoDescription: 'Industry-aligned computer education, Tally Prime GST, Advanced Excel, and vocational skill programs.',
     heroBadgeFallback: 'IT & Vocational Skill Institute',
+    heroBannerFallback: '/images/excel-skill-hero.jpg',
     heroDescFallback: 'Industry-aligned computer education, modern practical labs, vocational skill trades, and job-ready certification programs.',
     ctaPrimaryFallback: 'Apply for Skill Training',
     ctaSecondaryFallback: 'Explore Programs',
@@ -199,6 +200,7 @@ const UNIT_PRESETS = {
     seoSubtitle: 'Paramedical & Allied Health Sciences',
     seoDescription: 'Practical healthcare, medical laboratory technology, nursing assistance, and allied health education preparing compassionate professionals.',
     heroBadgeFallback: 'Allied Health & Paramedical Institute',
+    heroBannerFallback: '/images/lili-health-hero.jpg',
     heroDescFallback: 'Practical healthcare, diagnostic lab, and allied health training preparing compassionate professionals for hospitals, clinics, and wellness centers.',
     ctaPrimaryFallback: 'Apply for Allied Health',
     ctaSecondaryFallback: 'Explore Health Courses',
@@ -268,6 +270,7 @@ const UNIT_PRESETS = {
     seoSubtitle: 'Career Guidance, Interview Prep & Placement Cell',
     seoDescription: 'Dedicated career mentorship, employer tie-ups, campus placement drives, resume building, and internship support for graduates.',
     heroBadgeFallback: 'Corporate Placement & Career Hub',
+    heroBannerFallback: '/images/career-placement-hero.jpg',
     heroDescFallback: 'Dedicated career mentorship, employer tie-ups, campus placement drives, and internship support connecting trained graduates with hiring organizations.',
     ctaPrimaryFallback: 'Register for Placement',
     ctaSecondaryFallback: 'Explore Career Tracks',
@@ -337,6 +340,7 @@ const UNIT_PRESETS = {
     seoSubtitle: 'Govt & Industry Skill Development Projects',
     seoDescription: 'NSDC & NSQF-aligned short-term vocational skill programs, RPL certification, entrepreneurship trades, and livelihood projects.',
     heroBadgeFallback: 'National Skill & Vocational Mission',
+    heroBannerFallback: '/images/skill-programs-hero.jpg',
     heroDescFallback: 'Structured national & state skill development schemes, NSQF trade certifications, RPL upskilling, and employment-linked workshops.',
     ctaPrimaryFallback: 'Apply for Skill Program',
     ctaSecondaryFallback: 'Explore Skill Schemes',
@@ -607,6 +611,25 @@ export default function UnitModernHomepageView({
           isDarkHero ? 'text-white border-b border-white/10' : 'text-slate-900 border-b border-slate-200/80'
         }`}
       >
+        {/* Department-Specific Full-Bleed Background Image */}
+        {(hero.bannerImage || preset.heroBannerFallback) && (
+          <div className="absolute inset-0 pointer-events-none">
+            <img
+              src={fixUrl(hero.bannerImage || preset.heroBannerFallback)}
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover object-center opacity-40"
+            />
+            <div
+              className={`absolute inset-0 ${
+                isDarkHero
+                  ? 'bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/55'
+                  : 'bg-gradient-to-r from-white/95 via-white/80 to-white/45'
+              }`}
+            />
+          </div>
+        )}
+
         {/* Geometric / Grid Background Accent */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -637,46 +660,12 @@ export default function UnitModernHomepageView({
           className={`absolute -bottom-32 right-0 w-[440px] h-[440px] rounded-full blur-[130px] opacity-20 ${preset.glowClass} pointer-events-none`}
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 space-y-8">
-          {/* Framed Hero Banner (uploaded in Admin or preset candlestick chart) */}
-          {(hero.bannerImage || preset.heroBannerFallback) && (
-            <div
-              className={`relative rounded-3xl overflow-hidden p-1.5 sm:p-2 shadow-2xl border group ${
-                isDarkHero ? 'bg-white/10 border-white/15' : 'bg-white border-slate-200/90'
-              }`}
-            >
-              <div className="relative rounded-2xl overflow-hidden bg-slate-900">
-                <img
-                  src={fixUrl(hero.bannerImage || preset.heroBannerFallback)}
-                  alt={hero.heading || department.name}
-                  className="w-full h-[200px] sm:h-[300px] lg:h-[380px] object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
-                />
-                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-md">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    {hero.badge || preset.heroBadgeFallback}
-                  </span>
-                </div>
-                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4">
-                  <Link
-                    to={hero.ctaPrimaryLink || '/admission'}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-lg transition-transform hover:scale-105"
-                    style={{ background: `linear-gradient(135deg, ${themeColor}, ${preset.accentColor})` }}
-                  >
-                    <span>{hero.ctaPrimaryText || 'Apply Now'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
-
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           {/* Split Hero Content + Snapshot Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Column (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
-              {!(hero.bannerImage || preset.heroBannerFallback) && (
-                <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                   <span
                     className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider shadow-xs ${
                       isDarkHero
@@ -701,7 +690,6 @@ export default function UnitModernHomepageView({
                     </span>
                   )}
                 </div>
-              )}
 
               <div className="space-y-2.5">
                 <h1
