@@ -141,12 +141,25 @@ router.get('/', protect, async (req, res) => {
       filter.centerType = { $in: [req.query.centerType, 'All'] };
     }
 
-    applySuperAdminScopeFilter(filter, req.user);
+    // Super Admin sees all courses across Main CRM & all Department Units (with enrollment counts)
+    if (req.user.role !== 'super_admin') {
+      applySuperAdminScopeFilter(filter, req.user);
+    }
 
-    const rawCourses = await Course.find(filter).sort({ displayOrder: 1, isStandard: -1, createdAt: -1 });
+    const Student = require('../models/Student');
+    const [rawCourses, enrollAgg] = await Promise.all([
+      Course.find(filter).sort({ displayOrder: 1, isStandard: -1, createdAt: -1 }),
+      Student.aggregate([
+        { $unwind: '$courseId' },
+        { $group: { _id: '$courseId', count: { $sum: 1 } } },
+      ]),
+    ]);
+    const enrollMap = new Map(enrollAgg.map((e) => [String(e._id), e.count]));
+
     const targetPartnerId = req.user.role === 'partner' ? req.user.partnerId : (req.query.partnerId || null);
     const courses = rawCourses.map(c => {
       const cObj = c.toObject();
+      cObj.enrolledCount = enrollMap.get(String(cObj._id)) || 0;
       if (targetPartnerId && Array.isArray(cObj.partnerCustomFees)) {
         const match = cObj.partnerCustomFees.find(p => p.partnerId && p.partnerId.toString() === targetPartnerId.toString());
         if (match && match.customStudentFee !== undefined) {

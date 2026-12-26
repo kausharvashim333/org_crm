@@ -10,6 +10,7 @@ import {
   deleteExcelAdminStudent,
   getExcelAdminCourses,
   createExcelAdminCourse,
+  updateExcelAdminCourse,
   deleteExcelAdminCourse,
   getExcelAdminExams,
   createExcelAdminExam,
@@ -37,7 +38,7 @@ import {
   LayoutDashboard, Users, BookOpen, ClipboardList, IndianRupee, Award,
   MessageSquare, Share2, LogOut, Plus, Trash2, Printer, CheckCircle2,
   Eye, EyeOff, RefreshCw, Menu, X, Calendar, Clock, MapPin, Save,
-  ExternalLink, ShieldCheck, AlertCircle, Lock
+  ExternalLink, ShieldCheck, AlertCircle, Lock, Edit
 } from 'lucide-react';
 
 function ShareBadgeButton({ shared, onToggle, label = '' }) {
@@ -84,9 +85,23 @@ export default function ExcelAdminPortal() {
   });
 
   const [showCourseModal, setShowCourseModal] = useState(false);
-  const [courseForm, setCourseForm] = useState({
-    name: '', code: '', duration: '6 Months', fee: 0, isFree: false, category: 'Computer & IT', description: '', sharedWithSuperAdmin: false,
-  });
+  const [editingCourseId, setEditingCourseId] = useState(null);
+  const emptyCourseForm = {
+    name: '',
+    code: '',
+    duration: '6 Months',
+    fee: '',
+    monthlyFee: '',
+    feeDisplayType: 'full',
+    feeNote: '',
+    certificateFee: '',
+    registrationFee: '',
+    isFree: false,
+    category: unit.shortName,
+    description: '',
+    sharedWithSuperAdmin: true,
+  };
+  const [courseForm, setCourseForm] = useState(emptyCourseForm);
 
   const [showExamModal, setShowExamModal] = useState(false);
   const [examForm, setExamForm] = useState({
@@ -429,9 +444,17 @@ export default function ExcelAdminPortal() {
           {activeTab === 'courses' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Courses ({courses.length})</h2>
-                <button type="button" onClick={() => setShowCourseModal(true)} className="btn-primary text-xs inline-flex items-center gap-1.5">
-                  <Plus className="w-4 h-4" /> Add Course
+                <h2 className="text-lg font-extrabold text-slate-900">{unit.shortName} Courses &amp; Fees ({courses.length})</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingCourseId(null);
+                    setCourseForm(emptyCourseForm);
+                    setShowCourseModal(true);
+                  }}
+                  className="btn-primary text-xs inline-flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" /> Add Course &amp; Fee
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -440,27 +463,89 @@ export default function ExcelAdminPortal() {
                     No {unit.shortName} courses created yet.
                   </div>
                 ) : courses.map((c) => (
-                  <div key={c._id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-blue-600">{c.code || c.category}</span>
-                        <h3 className="font-bold text-slate-900 text-base">{c.name}</h3>
-                        <p className="text-xs text-slate-500">{c.duration} · {c.isFree ? 'Free' : `₹${c.fee}`}</p>
+                  <div key={c._id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 flex flex-col justify-between">
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-blue-600">{c.code || c.category || unit.shortName}</span>
+                          <h3 className="font-bold text-slate-900 text-base leading-snug">{c.name}</h3>
+                          <p className="text-xs text-slate-500 mt-0.5">{c.duration || 'Flexible'}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            title="Edit Course & Fee"
+                            onClick={() => {
+                              setEditingCourseId(c._id);
+                              setCourseForm({
+                                name: c.name || '',
+                                code: c.code || '',
+                                duration: c.duration || '6 Months',
+                                fee: c.fee ?? c.studentFee ?? '',
+                                monthlyFee: c.monthlyFee || '',
+                                feeDisplayType: c.feeDisplayType || 'full',
+                                feeNote: c.feeNote || '',
+                                certificateFee: c.certificateFee || '',
+                                registrationFee: c.registrationFee || '',
+                                isFree: Boolean(c.isFree),
+                                category: c.category || unit.shortName,
+                                description: c.description || '',
+                                sharedWithSuperAdmin: c.sharedWithSuperAdmin !== false,
+                              });
+                              setShowCourseModal(true);
+                            }}
+                            className="text-indigo-600 hover:bg-indigo-50 p-1.5 rounded-lg"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Delete Course"
+                            onClick={async () => {
+                              if (!window.confirm('Delete course?')) return;
+                              await deleteExcelAdminCourse(c._id);
+                              showSuccess('Course deleted');
+                              loadAll();
+                            }}
+                            className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (!window.confirm('Delete course?')) return;
-                          await deleteExcelAdminCourse(c._id);
-                          showSuccess('Course deleted');
-                          loadAll();
-                        }}
-                        className="text-red-500 hover:text-red-700 p-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-500 font-semibold">Course Fee:</span>
+                          <span className="font-extrabold text-slate-900">
+                            {c.isFree ? 'Free Course' : `₹${Number(c.studentFee || c.fee || 0).toLocaleString('en-IN')}`}
+                          </span>
+                        </div>
+                        {!c.isFree && Number(c.monthlyFee || 0) > 0 && (
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-slate-500">Monthly Fee:</span>
+                            <span className="font-bold text-emerald-700">₹{Number(c.monthlyFee).toLocaleString('en-IN')}/mo</span>
+                          </div>
+                        )}
+                        {!c.isFree && Number(c.certificateFee || 0) > 0 && (
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-slate-500">Certificate Fee:</span>
+                            <span className="font-bold text-slate-700">₹{Number(c.certificateFee).toLocaleString('en-IN')}</span>
+                          </div>
+                        )}
+                        {!c.isFree && Number(c.registrationFee || 0) > 0 && (
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-slate-500">Registration Fee:</span>
+                            <span className="font-bold text-slate-700">₹{Number(c.registrationFee).toLocaleString('en-IN')}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <Users className="w-3 h-3" /> {c.enrolledCount || 0} Enrolled
+                      </span>
                       <ShareBadgeButton
                         shared={c.sharedWithSuperAdmin}
                         onToggle={() => handleToggleShare('course', c._id, c.sharedWithSuperAdmin)}
@@ -991,36 +1076,110 @@ export default function ExcelAdminPortal() {
         </div>
       )}
 
-      {/* Add Course Modal */}
+      {/* Add / Edit Course & Fee Modal */}
       {showCourseModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-base">Add {unit.shortName} Course</h3>
-              <button type="button" onClick={() => setShowCourseModal(false)}><X className="w-4 h-4" /></button>
+              <h3 className="font-extrabold text-base">
+                {editingCourseId ? `Edit ${unit.shortName} Course & Fee` : `Add ${unit.shortName} Course & Fee`}
+              </h3>
+              <button type="button" onClick={() => { setShowCourseModal(false); setEditingCourseId(null); }}><X className="w-4 h-4" /></button>
             </div>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                await createExcelAdminCourse(courseForm);
-                showSuccess('Course created');
-                setShowCourseModal(false);
-                loadAll();
+                try {
+                  if (editingCourseId) {
+                    await updateExcelAdminCourse(editingCourseId, courseForm);
+                    showSuccess('Course & fee updated');
+                  } else {
+                    await createExcelAdminCourse(courseForm);
+                    showSuccess('Course created');
+                  }
+                  setShowCourseModal(false);
+                  setEditingCourseId(null);
+                  setCourseForm(emptyCourseForm);
+                  loadAll();
+                } catch (err) {
+                  showError(err.response?.data?.message || 'Failed to save course');
+                }
               }}
               className="space-y-3"
             >
-              <input type="text" required placeholder="Course Name *" value={courseForm.name} onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })} className="input-field text-sm" />
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" placeholder="Code (e.g. ADCA)" value={courseForm.code} onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })} className="input-field text-sm" />
-                <input type="text" placeholder="Duration (e.g. 6 Months)" value={courseForm.duration} onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })} className="input-field text-sm" />
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Course Name *</label>
+                <input type="text" required placeholder="Course Name *" value={courseForm.name} onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })} className="input-field text-sm" />
               </div>
-              <input type="number" placeholder="Fee (₹)" value={courseForm.fee} onChange={(e) => setCourseForm({ ...courseForm, fee: e.target.value })} className="input-field text-sm" />
-              <textarea rows="2" placeholder="Description" value={courseForm.description} onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })} className="input-field text-sm" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Code</label>
+                  <input type="text" placeholder={`e.g. ${unit.codePrefix}-01`} value={courseForm.code} onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })} className="input-field text-sm" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Duration</label>
+                  <input type="text" placeholder="e.g. 6 Months" value={courseForm.duration} onChange={(e) => setCourseForm({ ...courseForm, duration: e.target.value })} className="input-field text-sm" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Category</label>
+                  <input type="text" placeholder="Category" value={courseForm.category} onChange={(e) => setCourseForm({ ...courseForm, category: e.target.value })} className="input-field text-sm" />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                <input type="checkbox" checked={courseForm.isFree} onChange={(e) => setCourseForm({ ...courseForm, isFree: e.target.checked })} />
+                Free Course (₹0 Fee)
+              </label>
+
+              {!courseForm.isFree && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Course Fee Structure</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Total Student Fee (₹) *</label>
+                      <input type="number" min="0" required placeholder="e.g. 6500" value={courseForm.fee} onChange={(e) => setCourseForm({ ...courseForm, fee: e.target.value })} className="input-field text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Monthly Fee (₹)</label>
+                      <input type="number" min="0" placeholder="Optional" value={courseForm.monthlyFee} onChange={(e) => setCourseForm({ ...courseForm, monthlyFee: e.target.value })} className="input-field text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Certificate Fee (₹)</label>
+                      <input type="number" min="0" placeholder="Optional" value={courseForm.certificateFee} onChange={(e) => setCourseForm({ ...courseForm, certificateFee: e.target.value })} className="input-field text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Registration Fee (₹)</label>
+                      <input type="number" min="0" placeholder="Optional" value={courseForm.registrationFee} onChange={(e) => setCourseForm({ ...courseForm, registrationFee: e.target.value })} className="input-field text-sm" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Fee Display Mode</label>
+                      <select value={courseForm.feeDisplayType} onChange={(e) => setCourseForm({ ...courseForm, feeDisplayType: e.target.value })} className="input-field text-sm">
+                        <option value="full">Full Course Fee</option>
+                        <option value="monthly">Monthly Installment</option>
+                        <option value="both">Both (Full + Monthly)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Fee Note</label>
+                      <input type="text" placeholder="e.g. Exam fee included" value={courseForm.feeNote} onChange={(e) => setCourseForm({ ...courseForm, feeNote: e.target.value })} className="input-field text-sm" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Description</label>
+                <textarea rows="2" placeholder="Course details & outcomes..." value={courseForm.description} onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })} className="input-field text-sm" />
+              </div>
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                 <input type="checkbox" checked={courseForm.sharedWithSuperAdmin} onChange={(e) => setCourseForm({ ...courseForm, sharedWithSuperAdmin: e.target.checked })} />
-                Share with Super Admin Panel
+                Share &amp; Show in Super Admin Panel
               </label>
-              <button type="submit" className="btn-primary w-full text-xs py-2.5">Save Course</button>
+              <button type="submit" className="btn-primary w-full text-xs py-2.5">
+                {editingCourseId ? 'Update Course & Fee' : 'Save Course & Fee'}
+              </button>
             </form>
           </div>
         </div>

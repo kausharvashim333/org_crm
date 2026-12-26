@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { getCourses, createStandardCourse, updateCourse, approveCourse, deleteCourse, reorderCourses, getAllCourseCategories, createCourseCategory, updateCourseCategory, deleteCourseCategory, uploadOrgImage, getCenterTypes, createCenterType, renameCenterType, deleteCenterType } from '../../api';
+import { UNITS, getUnitBySlug } from '../../config/units';
 import { useToast } from '../../context/ToastContext';
 import Modal from '../../components/Modal';
 import { Table, TableRow, TableCell } from '../../components/Table';
 import ChapterManagerModal from '../../components/ChapterManagerModal';
 import AIDescriptionModal from '../../components/AIDescriptionModal';
-import { Plus, Check, X, Trash2, BookOpen, Video, Edit, FileText, Sparkles, ChevronUp, ChevronDown, Clock, Tag, Settings2, Image as ImageIcon, Upload, Star, ListOrdered, Layers, CheckCircle2, AlertCircle, HelpCircle } from 'lucide-react';
+import { Plus, Check, X, Trash2, BookOpen, Video, Edit, FileText, Sparkles, ChevronUp, ChevronDown, Clock, Tag, Settings2, Image as ImageIcon, Upload, Star, ListOrdered, Layers, CheckCircle2, AlertCircle, HelpCircle, Users } from 'lucide-react';
 
 const initialCourseState = {
   name: '',
@@ -53,6 +54,7 @@ export default function AdminCourses() {
   const [showChapterModal, setShowChapterModal] = useState(false);
   const [showAIModal, setShowAIModal] = useState(false);
   const [selectedCenterFilter, setSelectedCenterFilter] = useState('All');
+  const [selectedUnitFilter, setSelectedUnitFilter] = useState('All');
   const [categories, setCategories] = useState([]);
   const [showCatModal, setShowCatModal] = useState(false);
   const [catForm, setCatForm] = useState({ name: '', description: '', icon: 'BookOpen', color: '#2563eb', order: 0 });
@@ -343,8 +345,24 @@ export default function AdminCourses() {
     setFormData(prev => ({ ...prev, highlights: prev.highlights.filter((_, i) => i !== idx) }));
   };
 
+  const filterCoursesList = (list) =>
+    list.filter((c) => {
+      const centerOk =
+        selectedCenterFilter === 'All' ||
+        c.centerType === selectedCenterFilter ||
+        c.centerType === 'All' ||
+        !c.centerType;
+      const unitOk =
+        selectedUnitFilter === 'All'
+          ? true
+          : selectedUnitFilter === 'main'
+            ? !c.unitScope
+            : c.unitScope === selectedUnitFilter;
+      return centerOk && unitOk;
+    });
+
   const handleReorder = async (index, direction) => {
-    const visibleCourses = courses.filter(c => selectedCenterFilter === 'All' || c.centerType === selectedCenterFilter || c.centerType === 'All' || !c.centerType);
+    const visibleCourses = filterCoursesList(courses);
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= visibleCourses.length) return;
     const reordered = [...visibleCourses];
@@ -430,7 +448,18 @@ export default function AdminCourses() {
           <h1 className="text-2xl font-bold text-gray-800">Courses & Document Requirements</h1>
           <p className="text-gray-500">Manage standard courses, center-type verticals, video lessons, and required upload documents</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={selectedUnitFilter}
+            onChange={(e) => setSelectedUnitFilter(e.target.value)}
+            className="input-field py-2 text-xs font-bold text-slate-800 border-slate-200 bg-white"
+          >
+            <option value="All">All Units / Sources</option>
+            <option value="main">Main Organization / Standard</option>
+            {UNITS.map((u) => (
+              <option key={u.slug} value={u.slug}>{u.name}</option>
+            ))}
+          </select>
           <select
             value={selectedCenterFilter}
             onChange={(e) => setSelectedCenterFilter(e.target.value)}
@@ -455,10 +484,10 @@ export default function AdminCourses() {
 
       <div className="card overflow-hidden">
         {loading ? <div className="text-center py-8 text-gray-400">Loading courses...</div> : (
-          <Table headers={['Course Details', 'Duration & Vertical', 'Pricing Breakdown (3-Tier)', 'Required Documents', 'Actions & Status']}>
-            {courses
-              .filter(c => selectedCenterFilter === 'All' || c.centerType === selectedCenterFilter || c.centerType === 'All' || !c.centerType)
-              .map((c, idx) => (
+          <Table headers={['Course Details', 'Duration & Unit', 'Pricing Breakdown (3-Tier)', 'Enrolled Students', 'Required Documents', 'Actions & Status']}>
+            {filterCoursesList(courses).map((c, idx, filteredArr) => {
+              const unitMeta = c.unitScope ? getUnitBySlug(c.unitScope) : null;
+              return (
               <TableRow key={c._id}>
                 {/* Column 1: Course Details */}
                 <TableCell>
@@ -474,7 +503,7 @@ export default function AdminCourses() {
                       </button>
                       <button
                         onClick={() => handleReorder(idx, 'down')}
-                        disabled={idx === courses.filter(c2 => selectedCenterFilter === 'All' || c2.centerType === selectedCenterFilter || c2.centerType === 'All' || !c2.centerType).length - 1}
+                        disabled={idx === filteredArr.length - 1}
                         className="text-slate-400 hover:text-indigo-600 disabled:opacity-30 disabled:hover:text-slate-400 p-0.5"
                         title="Move Down"
                       >
@@ -498,44 +527,91 @@ export default function AdminCourses() {
                   </div>
                 </TableCell>
 
-                {/* Column 2: Duration & Vertical */}
+                {/* Column 2: Duration & Unit */}
                 <TableCell>
-                  <div className="space-y-1 py-1">
+                  <div className="space-y-1.5 py-1">
                     <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-slate-400" /> {c.duration || 'Flexible'}
                     </div>
-                    <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
-                      {c.centerType === 'All' || !c.centerType ? '🌐 All Center Types' : c.centerType}
-                    </span>
+                    {unitMeta ? (
+                      <span
+                        className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border whitespace-nowrap"
+                        style={{
+                          backgroundColor: `${unitMeta.themeColor}14`,
+                          borderColor: `${unitMeta.themeColor}35`,
+                          color: unitMeta.themeColor,
+                        }}
+                      >
+                        {unitMeta.name}
+                      </span>
+                    ) : (
+                      <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                        {c.centerType === 'All' || !c.centerType ? '🌐 All Center Types' : c.centerType}
+                      </span>
+                    )}
                   </div>
                 </TableCell>
 
                 {/* Column 3: 3-Tier Pricing Breakdown */}
                 <TableCell>
                   <div className="p-2 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1 min-w-[170px]">
-                    {(c.feeDisplayType === 'monthly' || c.feeDisplayType === 'both') && (
-                      <div className="flex items-center justify-between text-[11px] pb-1 border-b border-slate-200">
-                        <span className="text-slate-500 font-semibold flex items-center gap-1">📅 Monthly:</span>
-                        <span className="font-black text-emerald-700">₹{c.monthlyFee || 0}</span>
+                    {c.isFree ? (
+                      <div className="text-center py-1">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">
+                          Free Course (₹0)
+                        </span>
                       </div>
+                    ) : (
+                      <>
+                        {(c.feeDisplayType === 'monthly' || c.feeDisplayType === 'both') && (
+                          <div className="flex items-center justify-between text-[11px] pb-1 border-b border-slate-200">
+                            <span className="text-slate-500 font-semibold flex items-center gap-1">📅 Monthly:</span>
+                            <span className="font-black text-emerald-700">₹{c.monthlyFee || 0}</span>
+                          </div>
+                        )}
+                        {!unitMeta && (
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-slate-500 font-semibold flex items-center gap-1">🏛️ Org Royalty:</span>
+                            <span className="font-black text-indigo-700">₹{c.organizationFee || 0}</span>
+                          </div>
+                        )}
+                        {Number(c.registrationFee || 0) > 0 && (
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-slate-500 font-semibold">📝 Reg Fee:</span>
+                            <span className="font-black text-slate-700">₹{c.registrationFee}</span>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-500 font-semibold flex items-center gap-1">📜 Cert Fee:</span>
+                          <span className="font-black text-blue-700">₹{c.certificateFee || 0}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200">
+                          <span className="text-slate-900 font-extrabold flex items-center gap-1">🎓 Student Price:</span>
+                          <span className="font-black text-slate-900">₹{c.studentFee || c.fee || 0}</span>
+                        </div>
+                        {c.feeDisplayType && c.feeDisplayType !== 'full' && (
+                          <div className="text-[9px] text-slate-400 font-bold pt-0.5">
+                            Display: {c.feeDisplayType === 'monthly' ? 'Monthly Only' : 'Monthly + Full'}
+                          </div>
+                        )}
+                      </>
                     )}
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-semibold flex items-center gap-1">🏛️ Org Royalty:</span>
-                      <span className="font-black text-indigo-700">₹{c.organizationFee || 0}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-semibold flex items-center gap-1">📜 Cert Fee:</span>
-                      <span className="font-black text-blue-700">₹{c.certificateFee || 0}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200">
-                      <span className="text-slate-900 font-extrabold flex items-center gap-1">🎓 Student Price:</span>
-                      <span className="font-black text-slate-900">₹{c.studentFee || c.fee || 0}</span>
-                    </div>
-                    {c.feeDisplayType && c.feeDisplayType !== 'full' && (
-                      <div className="text-[9px] text-slate-400 font-bold pt-0.5">
-                        Display: {c.feeDisplayType === 'monthly' ? 'Monthly Only' : 'Monthly + Full'}
-                      </div>
-                    )}
+                  </div>
+                </TableCell>
+
+                {/* Column 4: Enrolled Students Count */}
+                <TableCell>
+                  <div className="py-1">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border whitespace-nowrap ${
+                        (c.enrolledCount || 0) > 0
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-slate-100 text-slate-500 border-slate-200'
+                      }`}
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      <span>{c.enrolledCount || 0} Enrolled</span>
+                    </span>
                   </div>
                 </TableCell>
 
@@ -632,7 +708,8 @@ export default function AdminCourses() {
                   </div>
                 </TableCell>
               </TableRow>
-            ))}
+              );
+            })}
           </Table>
         )}
       </div>

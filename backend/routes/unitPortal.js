@@ -386,7 +386,19 @@ router.delete('/admin/students/:id', protect, unitAdminOnly, async (req, res) =>
 // ---- Courses (Unit Isolated) ----
 router.get('/admin/courses', protect, unitAdminOnly, async (req, res) => {
   try {
-    const courses = await Course.find({ unitScope: UNIT_SCOPE }).sort({ createdAt: -1 });
+    const [rawCourses, enrollAgg] = await Promise.all([
+      Course.find({ unitScope: UNIT_SCOPE }).sort({ createdAt: -1 }).lean(),
+      Student.aggregate([
+        { $match: { unitScope: UNIT_SCOPE } },
+        { $unwind: '$courseId' },
+        { $group: { _id: '$courseId', count: { $sum: 1 } } },
+      ]),
+    ]);
+    const enrollMap = new Map(enrollAgg.map((e) => [String(e._id), e.count]));
+    const courses = rawCourses.map((c) => ({
+      ...c,
+      enrolledCount: enrollMap.get(String(c._id)) || 0,
+    }));
     res.json({ success: true, courses });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -395,10 +407,14 @@ router.get('/admin/courses', protect, unitAdminOnly, async (req, res) => {
 
 router.post('/admin/courses', protect, unitAdminOnly, async (req, res) => {
   try {
-    const { name, code, duration, fee, isFree, category, description, sharedWithSuperAdmin } = req.body;
+    const {
+      name, code, duration, fee, monthlyFee, feeDisplayType, feeNote,
+      certificateFee, registrationFee, isFree, category, description, sharedWithSuperAdmin,
+    } = req.body;
     if (!name) return res.status(400).json({ success: false, message: 'Course name is required' });
 
     const numericFee = isFree ? 0 : Number(fee || 0);
+    const shouldShare = sharedWithSuperAdmin !== false;
     const course = await Course.create({
       name: name.trim(),
       code: code || '',
@@ -406,17 +422,22 @@ router.post('/admin/courses', protect, unitAdminOnly, async (req, res) => {
       fee: numericFee,
       studentFee: numericFee,
       salePrice: numericFee,
+      monthlyFee: isFree ? 0 : Number(monthlyFee || 0),
+      feeDisplayType: feeDisplayType || 'full',
+      feeNote: feeNote || '',
+      certificateFee: isFree ? 0 : Number(certificateFee || 0),
+      registrationFee: isFree ? 0 : Number(registrationFee || 0),
       isFree: Boolean(isFree),
-      category: category || 'Computer & IT',
-      centerType: 'Skill Development Projects',
+      category: category || UNIT.shortName,
+      centerType: UNIT.name,
       description: description || '',
       isActive: true,
       approvalStatus: 'approved',
       unitScope: UNIT_SCOPE,
-      sharedWithSuperAdmin: Boolean(sharedWithSuperAdmin),
-      sharedAt: sharedWithSuperAdmin ? new Date() : undefined,
+      sharedWithSuperAdmin: shouldShare,
+      sharedAt: shouldShare ? new Date() : undefined,
     });
-    res.status(201).json({ success: true, course });
+    res.status(201).json({ success: true, course: { ...course.toObject(), enrolledCount: 0 } });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -426,14 +447,28 @@ router.put('/admin/courses/:id', protect, unitAdminOnly, async (req, res) => {
   try {
     const course = await Course.findOne({ _id: req.params.id, unitScope: UNIT_SCOPE });
     if (!course) return res.status(404).json({ success: false, message: 'Course not found' });
-    Object.assign(course, req.body);
-    if (req.body.isFree) {
+    const allowed = [
+      'name', 'code', 'duration', 'fee', 'monthlyFee', 'feeDisplayType', 'feeNote',
+      'certificateFee', 'registrationFee', 'isFree', 'category', 'description', 'sharedWithSuperAdmin',
+    ];
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) course[key] = req.body[key];
+    }
+    if (course.isFree) {
       course.fee = 0;
       course.studentFee = 0;
       course.salePrice = 0;
+      course.monthlyFee = 0;
+      course.certificateFee = 0;
+      course.registrationFee = 0;
     } else if (req.body.fee !== undefined) {
-      course.studentFee = Number(req.body.fee);
-      course.salePrice = Number(req.body.fee);
+      const f = Number(req.body.fee || 0);
+      course.fee = f;
+      course.studentFee = f;
+      course.salePrice = f;
+    }
+    if (req.body.sharedWithSuperAdmin !== undefined) {
+      course.sharedAt = req.body.sharedWithSuperAdmin ? new Date() : undefined;
     }
     await course.save();
     res.json({ success: true, course });
