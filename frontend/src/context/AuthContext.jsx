@@ -28,7 +28,10 @@ const getRoleKeysForPath = (path = window.location.pathname) => {
     return { tokenKey: 'counsellor_token', userKey: 'counsellor_user', role: 'counsellor' };
   }
   if (path.startsWith('/lead-admin')) {
-    // Lead Desk always requires its own login session
+    // Allow an already-authenticated Super Admin to enter Lead Desk without logging in again
+    if (!localStorage.getItem('lead_admin_token') && localStorage.getItem('admin_token')) {
+      return { tokenKey: 'admin_token', userKey: 'admin_user', role: 'super_admin' };
+    }
     return { tokenKey: 'lead_admin_token', userKey: 'lead_admin_user', role: 'lead_admin' };
   }
   if (path.startsWith('/staff')) {

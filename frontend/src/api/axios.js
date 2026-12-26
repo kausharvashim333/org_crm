@@ -29,7 +29,7 @@ API.interceptors.request.use((config) => {
   } else if (path.startsWith('/counsellor') && !path.includes('/login')) {
     token = localStorage.getItem('counsellor_token');
   } else if (path.startsWith('/lead-admin') && !path.includes('/login')) {
-    token = localStorage.getItem('lead_admin_token');
+    token = localStorage.getItem('lead_admin_token') || localStorage.getItem('admin_token');
   } else if (path.startsWith('/staff') && !path.includes('/login')) {
     token = localStorage.getItem('staff_token');
   } else if (path.startsWith('/trainer') && !path.includes('/login')) {
@@ -87,8 +87,13 @@ API.interceptors.response.use(
           window.location.href = '/counsellor/login';
         } else if (path.startsWith('/lead-admin') && !path.includes('/login')) {
           isRedirecting = true;
+          const hadLeadAdminToken = Boolean(localStorage.getItem('lead_admin_token'));
           localStorage.removeItem('lead_admin_token');
           localStorage.removeItem('lead_admin_user');
+          if (!hadLeadAdminToken) {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+          }
           window.location.href = '/lead-admin/login';
         } else if (path.startsWith('/staff') && !path.includes('/login')) {
           isRedirecting = true;
