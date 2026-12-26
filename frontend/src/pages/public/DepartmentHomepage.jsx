@@ -157,6 +157,7 @@ export default function DepartmentHomepage({ slug: slugProp }) {
     'stock-masters-academy',
     'lili-allied-health-center',
     'career-placement',
+    'skill-development-programs',
   ]);
 
   if (MODERN_UNIT_SLUGS.has(department.slug)) {

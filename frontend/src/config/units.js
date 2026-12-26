@@ -59,6 +59,20 @@ export const UNITS = [
     themeColor: '#059669',
     labVenue: 'Placement Assessment Hall',
   },
+  {
+    key: 'skilling',
+    subdomain: 'skillingprograms',
+    slug: 'skill-development-programs',
+    name: 'Skill Development Programs',
+    shortName: 'Skill Programs',
+    pathPrefix: '/skilling-programs',
+    apiPrefix: '/skilling-programs',
+    tokenPrefix: 'skilling',
+    codePrefix: 'SDP',
+    adminEmailHint: 'skilladmin@liliorg.in',
+    themeColor: '#ea580c',
+    labVenue: 'Skill Development Workshop',
+  },
 ];
 
 export const DEFAULT_UNIT = UNITS[0];

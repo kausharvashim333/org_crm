@@ -52,6 +52,18 @@ const UNITS = {
     codePrefix: 'CPC',
     apiPath: '/api/career-placement',
   },
+  skilling: {
+    key: 'skilling',
+    scope: 'skill-development-programs',
+    name: 'Skill Development Programs',
+    shortName: 'Skill Programs',
+    adminRoleName: 'Skill Programs Admin',
+    adminEmail: 'skilladmin@liliorg.in',
+    adminPassword: 'Skill@12345',
+    adminPhone: '9999999994',
+    codePrefix: 'SDP',
+    apiPath: '/api/skilling-programs',
+  },
 };
 
 const UNIT_SCOPES = Object.values(UNITS).map((u) => u.scope);

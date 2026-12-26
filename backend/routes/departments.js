@@ -216,6 +216,58 @@ const DEFAULT_DEPARTMENTS = [
       },
     ],
   },
+  {
+    name: 'Skill Development Programs',
+    slug: 'skill-development-programs',
+    shortLabel: 'Skill Development Programs',
+    code: 'UNIT-SDP',
+    centerTypeMatch: 'Skill Development Programs',
+    icon: 'award',
+    themeColor: '#ea580c',
+    order: 5,
+    showInHero: false,
+    hero: {
+      badge: 'Govt & Industry Skill Projects Unit',
+      heading: 'Skill Development Programs',
+      subheading: 'NSDC & PMKVY Aligned • Short-Term Skilling • RPL • Self-Employment Trades',
+      description: 'Dedicated unit for structured national & state skill development schemes, trade certifications, entrepreneurship training, and employment-linked skilling.',
+      ctaPrimaryText: 'Apply for Skill Program',
+      ctaPrimaryLink: '/admission',
+      ctaSecondaryText: 'Explore Skill Schemes',
+      ctaSecondaryLink: '/courses',
+    },
+    stats: [
+      { label: 'Skill Trades', value: '30+', icon: 'award' },
+      { label: 'Practical Training', value: '100%', icon: 'monitor' },
+      { label: 'Project Batches', value: 'Active', icon: 'rocket' },
+      { label: 'Youth Trained', value: '5,000+', icon: 'users' },
+    ],
+    about: {
+      title: 'About Skill Development Programs',
+      description: 'Implements employment-linked vocational projects, short-term skill training, Recognition of Prior Learning (RPL), and community empowerment drives across urban and rural centers.',
+      mission: 'Deliver accessible, NSQF-aligned skill development programs that create measurable livelihoods.',
+      vision: 'Empower youth and women with industry-certified vocational competencies across India.',
+      highlights: [
+        { icon: 'award', title: 'NSQF & NSDC Aligned', description: 'Structured trade modules designed around national occupational standards.' },
+        { icon: 'rocket', title: 'Project & Scheme Execution', description: 'End-to-end batch mobilization, biometric/lab training, and assessment readiness.' },
+        { icon: 'briefcase', title: 'Livelihood & Self-Employment', description: 'Supports wage employment and micro-enterprise setup for trained candidates.' },
+      ],
+    },
+    services: [
+      {
+        title: 'Short-Term Skilling & Govt Projects',
+        duration: '2 - 6 Months',
+        description: 'Domain-specific vocational batches with practical workshops, soft skills, and assessment preparation.',
+        topics: ['Trade Practicals', 'Employability Skills', 'Digital Literacy', 'Assessment Prep'],
+      },
+      {
+        title: 'RPL & Entrepreneurship Development',
+        duration: '1 - 3 Months',
+        description: 'Upskilling, certification for experienced workers, and micro-business readiness.',
+        topics: ['Skill Certification', 'Workplace Safety', 'Financial Literacy', 'Enterprise Setup'],
+      },
+    ],
+  },
 ];
 
 const CANONICAL_SLUGS = new Set([
@@ -223,6 +275,7 @@ const CANONICAL_SLUGS = new Set([
   'excel-skill-development-center',
   'lili-allied-health-center',
   'career-placement',
+  'skill-development-programs',
 ]);
 
 const ensureDefaultDepartments = async () => {
@@ -236,8 +289,7 @@ const ensureDefaultDepartments = async () => {
     return;
   }
 
-  // If none of the 4 canonical units exist yet (e.g. old auto-seeded CenterTypes are present),
-  // clean out legacy defaults and seed the 4 canonical units.
+  const existingSlugs = new Set(existing.map((d) => d.slug));
   const hasCanonical = existing.some((d) => CANONICAL_SLUGS.has(d.slug));
   if (!hasCanonical) {
     await Department.deleteMany({ slug: { $in: Array.from(LEGACY_DEFAULT_SLUGS) } });
@@ -245,6 +297,19 @@ const ensureDefaultDepartments = async () => {
       await Department.insertMany(DEFAULT_DEPARTMENTS, { ordered: false });
     } catch (e) {
       // Ignore duplicate key races
+    }
+    return;
+  }
+
+  // Ensure the newly added 5th unit (Skill Development Programs) exists on upgraded DBs
+  if (!existingSlugs.has('skill-development-programs')) {
+    const sdp = DEFAULT_DEPARTMENTS.find((d) => d.slug === 'skill-development-programs');
+    if (sdp) {
+      try {
+        await Department.create(sdp);
+      } catch (e) {
+        // Ignore duplicate key race
+      }
     }
   }
 };
