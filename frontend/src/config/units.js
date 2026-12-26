@@ -5,6 +5,7 @@
 export const UNITS = [
   {
     key: 'excel',
+    subdomain: 'excelskill',
     slug: 'excel-skill-development-center',
     name: 'Excel Skill Development Center',
     shortName: 'Excel Skill',
@@ -18,6 +19,7 @@ export const UNITS = [
   },
   {
     key: 'stock',
+    subdomain: 'stockmasters',
     slug: 'stock-masters-academy',
     name: "Stock Master's Academy",
     shortName: 'Stock Masters',
@@ -31,6 +33,7 @@ export const UNITS = [
   },
   {
     key: 'lili',
+    subdomain: 'alliedhealth',
     slug: 'lili-allied-health-center',
     name: 'Lili Allied Health Center',
     shortName: 'Lili Allied Health',
@@ -44,6 +47,7 @@ export const UNITS = [
   },
   {
     key: 'career',
+    subdomain: 'careers',
     slug: 'career-placement',
     name: 'Career & Placement',
     shortName: 'Career & Placement',
@@ -58,6 +62,27 @@ export const UNITS = [
 ];
 
 export const DEFAULT_UNIT = UNITS[0];
+
+// ---- Subdomain support -------------------------------------------------------
+// Each unit can be served on its own subdomain, e.g. stockmasters.liliorg.in.
+// Visiting a unit subdomain always works. Redirecting old /department/<slug> URLs
+// from the main domain to the subdomain only happens when VITE_UNIT_SUBDOMAINS=true
+// (turn it on after DNS + SSL for all subdomains are live).
+export const ROOT_DOMAIN = import.meta.env.VITE_ROOT_DOMAIN || 'liliorg.in';
+export const SUBDOMAINS_ENABLED = import.meta.env.VITE_UNIT_SUBDOMAINS === 'true';
+
+const currentHost = () => (typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '');
+const currentProtocol = () => (typeof window !== 'undefined' ? window.location.protocol : 'https:');
+
+/** Unit whose subdomain is currently open (e.g. stockmasters.liliorg.in), else null. */
+export const getUnitByHost = (host = currentHost()) =>
+  UNITS.find((u) => host === `${u.subdomain}.${ROOT_DOMAIN}` || host === `www.${u.subdomain}.${ROOT_DOMAIN}`) || null;
+
+/** Absolute URL of a unit's own site. */
+export const unitSiteUrl = (unit, path = '/') => `${currentProtocol()}//${unit.subdomain}.${ROOT_DOMAIN}${path}`;
+
+/** Absolute URL on the main organization site. */
+export const mainSiteUrl = (path = '/') => `${currentProtocol()}//${ROOT_DOMAIN}${path}`;
 
 /** Resolve unit from a URL path: `/stock-masters/...` or `/department/<slug>/...`. */
 export const getUnitByPath = (path = window.location.pathname) =>

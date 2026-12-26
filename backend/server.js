@@ -189,32 +189,26 @@ app.use((err, req, res, next) => {
 
 const User = require('./models/User');
 
+// First-run bootstrap only: creates the initial Super Admin when NO super admin exists.
+// Never overwrites an existing admin's password/email (that would be a permanent backdoor).
 const ensureAdminUser = async () => {
   try {
+    const anySuperAdmin = await User.exists({ role: 'super_admin' });
+    if (anySuperAdmin) return;
     const adminEmail = 'admin@liliorg.in';
-    let admin = await User.findOne({ email: adminEmail });
-    if (!admin) {
-      admin = await User.findOne({ role: 'super_admin' });
+    if (await User.exists({ email: adminEmail })) {
+      console.warn(`[ADMIN BOOTSTRAP] No super admin exists, but ${adminEmail} is used by another account. Create a super admin manually.`);
+      return;
     }
-    if (admin) {
-      admin.name = 'Super Admin';
-      admin.email = adminEmail;
-      admin.password = 'Abc@12345';
-      admin.role = 'super_admin';
-      admin.isActive = true;
-      await admin.save();
-      console.log('✅ Super Admin credentials auto-synced:', adminEmail);
-    } else {
-      await User.create({
-        name: 'Super Admin',
-        email: adminEmail,
-        password: 'Abc@12345',
-        phone: '9999999999',
-        role: 'super_admin',
-        isActive: true,
-      });
-      console.log('✅ Super Admin created on startup:', adminEmail);
-    }
+    await User.create({
+      name: 'Super Admin',
+      email: adminEmail,
+      password: 'Abc@12345',
+      phone: '9999999999',
+      role: 'super_admin',
+      isActive: true,
+    });
+    console.log('✅ Initial Super Admin created:', adminEmail, '— change this password immediately after first login.');
   } catch (err) {
     console.error('[ADMIN AUTO-SYNC ERROR]', err.message);
   }

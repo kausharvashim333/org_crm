@@ -7,7 +7,7 @@ import Footer from '../../components/Footer';
 import SEO from '../../components/SEO';
 import Lightbox from '../../components/ui/Lightbox';
 import UnitModernHomepageView from '../../components/UnitModernHomepageView';
-import { getUnitBySlug } from '../../config/units';
+import { getUnitBySlug, getUnitByHost, unitSiteUrl, SUBDOMAINS_ENABLED } from '../../config/units';
 import { useToast } from '../../context/ToastContext';
 import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
@@ -42,8 +42,18 @@ const fixUrl = (url) => {
   return url;
 };
 
-export default function DepartmentHomepage() {
-  const { slug } = useParams();
+export default function DepartmentHomepage({ slug: slugProp }) {
+  const params = useParams();
+  const slug = slugProp || params.slug;
+
+  // Once unit subdomains are live, send /department/<unit> visitors to the unit's own subdomain.
+  const redirectUnit = getUnitBySlug(slug);
+  const shouldRedirect =
+    SUBDOMAINS_ENABLED && redirectUnit && getUnitByHost()?.slug !== redirectUnit.slug;
+  useEffect(() => {
+    if (shouldRedirect) window.location.replace(unitSiteUrl(redirectUnit, '/'));
+  }, [shouldRedirect]);
+
   const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(true);
   const [department, setDepartment] = useState(null);

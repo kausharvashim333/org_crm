@@ -4,7 +4,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import SEO from './SEO';
 import Lightbox from './ui/Lightbox';
-import { getUnitBySlug } from '../config/units';
+import { getUnitBySlug, getUnitByHost, mainSiteUrl } from '../config/units';
 import {
   GraduationCap, BookOpen, Users, Award, Briefcase, ArrowRight, Building,
   Phone, Mail, MapPin, Target, Heart, TrendingUp, Monitor, Clock,
@@ -372,9 +372,15 @@ export default function UnitModernHomepageView({
       <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <Link to="/" className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors">
-              <ArrowLeft className="w-3.5 h-3.5" /> Organization Home
-            </Link>
+            {getUnitByHost() ? (
+              <a href={mainSiteUrl('/')} className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors">
+                <ArrowLeft className="w-3.5 h-3.5" /> Organization Home
+              </a>
+            ) : (
+              <Link to="/" className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors">
+                <ArrowLeft className="w-3.5 h-3.5" /> Organization Home
+              </Link>
+            )}
             <span className="text-slate-300">/</span>
             <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: themeColor }} />

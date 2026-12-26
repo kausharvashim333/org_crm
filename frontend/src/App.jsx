@@ -5,6 +5,7 @@ import { getCachedSettings, applySettings } from './hooks/useOrgSettings';
 import { SuperAdminRoute, PartnerRoute, CounsellorRoute, TrainerRoute, ExcelAdminRoute, ExcelStudentRoute, LeadAdminRoute, StaffRoute } from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import ErrorBoundary from './components/ErrorBoundary';
+import { getUnitByHost } from './config/units';
 import ScrollProgress from './components/ui/ScrollProgress';
 import ScrollToTop from './components/ui/ScrollToTop';
 import Spotlight from './components/ui/Spotlight';
@@ -126,6 +127,7 @@ function PageLoader() {
 
 export default function App() {
   const location = useLocation();
+  const hostUnit = getUnitByHost();
 
   useEffect(() => {
     applySettings(getCachedSettings());
@@ -160,7 +162,10 @@ export default function App() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Public Routes */}
-        <Route path="/" element={<OrgHomepage />} />
+        <Route path="/" element={hostUnit ? <DepartmentHomepage slug={hostUnit.slug} /> : <OrgHomepage />} />
+        {/* Short login links on unit subdomains: stockmasters.liliorg.in/admin-login etc. */}
+        <Route path="/admin-login" element={<Navigate to={hostUnit ? `${hostUnit.pathPrefix}/admin-login` : '/'} replace />} />
+        <Route path="/student-login" element={<Navigate to={hostUnit ? `${hostUnit.pathPrefix}/student-login` : '/'} replace />} />
         <Route path="/about" element={<OrgAboutPage />} />
         <Route path="/contact" element={<OrgContactPage />} />
         <Route path="/services" element={<OrgServicesPage />} />
